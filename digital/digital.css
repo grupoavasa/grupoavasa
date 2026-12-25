@@ -106,3 +106,58 @@
 #av-app .av-enter label{margin:0}
 .av-enter button{background:#0a6565}
 @media(max-width:700px){#av-app .av-access{grid-template-columns:1fr;margin:14px auto}.av-intro ul{display:none}.av-intro h1{margin:10px 0}.av-intro p{margin-bottom:0}}
+
+.av-candidate{background:#f3f6f6}
+.av-candidate header{padding:17px max(5%,calc((100% - 1040px)/2))}
+.av-candidate header img{width:174px}
+.av-candidate main{max-width:1000px;margin-top:34px}
+.av-candidate main:has(.join)>h1{display:none}
+.join{background:white;border-radius:24px;box-shadow:0 18px 55px #0b3a4b10;display:grid;grid-template-columns:35% minmax(0,1fr);overflow:hidden;border:1px solid #d7e4e6}
+.join aside{position:relative;background:linear-gradient(154deg,#072b43,#105663);color:white;padding:42px 11% 155px}
+.join-brand{font-size:12px;letter-spacing:.2em;font-weight:bold;color:#f4ce91}
+.join aside h1{font-size:clamp(32px,4vw,43px);margin:18px 0 34px;color:white}
+.join aside svg{position:absolute;bottom:-1px;left:0;width:100%}
+.join ol{list-style:none;padding:0;margin:0}
+.join li{display:flex;align-items:center;gap:14px;position:relative;font-weight:bold;color:#bcd0d5;padding:10px 0}
+.join li span{border:1px solid #96b4bc;width:33px;height:33px;border-radius:50%;display:grid;place-items:center;font-size:14px}
+.join li.current{color:white}
+.join .current span{background:#f2cf98;color:#092f46;border-color:transparent}
+.join .past span{background:#cbe9dd;color:#0b5e51;border-color:transparent}
+#av-app .join form{display:block;min-width:0;padding:clamp(25px,5vw,56px);scroll-margin:14px}
+.j-top,.j-buttons,#av-review>div{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.j-top{font-size:14px;color:#136962}
+.join progress{width:100%;height:6px;appearance:none;border:0;border-radius:10px;overflow:hidden;accent-color:#137369;background:#e5edee}
+.join progress::-webkit-progress-bar{background:#e5edee}
+.join progress::-webkit-progress-value{background:#137369;border-radius:10px}
+.join h2{font-size:clamp(28px,4vw,36px);margin:25px 0 9px;outline:none}
+.join p,.j-info p{color:#4a626c;margin:6px 0 18px}
+.join label{font-size:15px;margin:17px 0 0}
+.join label small{font-weight:400;margin-left:6px}
+.join input{border:1px solid #aec4cb;border-radius:10px;margin:7px 0 0;font-weight:400;font-size:16px;padding:13px}
+.join input:focus{outline:3px solid #15746926;border-color:#157469}
+.join [name=curp]{letter-spacing:.08em;font-family:monospace}
+.j-buttons{margin-top:26px}
+.join button{border-radius:10px}
+#av-next{background:#09675f;margin-left:auto;min-width:48%;padding:13px}
+#av-next:hover{background:#074d48}
+.join .j-link{background:none;color:#105a63;font-size:14px;padding:8px 0;text-decoration:underline}
+#av-counter{color:#3c6872;font-size:14px;margin:6px 0}
+.j-info{padding:20px;border-radius:14px;background:#eaf5f3;margin:20px 0;border-left:4px solid #177469}
+.j-info p{margin-bottom:4px;font-size:15px}
+#av-identity summary{cursor:pointer;font-weight:bold;padding:12px 0}
+#av-review>div{border-bottom:1px solid #d5e2e4;padding:7px 0}
+#av-app label.vm-consent{display:flex;align-items:start;gap:12px;font-size:14px;font-weight:400;margin:18px 0}
+#av-app label.vm-consent input{width:19px;height:19px;margin:2px 0;flex-shrink:0;accent-color:#09675f}
+@media(max-width:740px){
+.av-candidate main{margin-top:16px;width:94%}
+.av-candidate header{justify-content:center;gap:9px}
+.av-candidate header nav{font-size:12px;gap:10px;justify-content:center}
+.join{display:block;border-radius:17px}
+.join aside{padding:21px}
+.join aside h1{font-size:27px;margin:6px 0 14px}
+.join aside svg{width:115px;bottom:54px;opacity:.55}
+.join ol{display:flex;justify-content:space-between}
+.join li{font-size:11px;flex-direction:column;gap:4px;padding:0}
+.join li span{width:25px;height:25px;font-size:12px}
+#av-app .join form{padding:20px}
+}
