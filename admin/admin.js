@@ -6,7 +6,7 @@ let key='',data,base,tree,busy=false,draft,templates=[],demo=false;
 const hex=b=>Array.from(new Uint8Array(b),v=>v.toString(16).padStart(2,'0')).join(''),hash=b=>crypto.subtle.digest('SHA-256',typeof b==='string'?enc.encode(b):b).then(hex),normalize=s=>s.toUpperCase().replace(/[-\s]/g,'');
 function note(s='',type=''){ $('msg').className=s?'notice '+type:'';$('msg').textContent=s }
 function el(t,s){let n=document.createElement(t);n.textContent=s;return n}
-function guard(fn){return async e=>{e?.preventDefault();if(busy)return;busy=true;note('Procesando…');let b=e?.submitter||e?.currentTarget;const locked=e?.target?.matches?.('#letter,#issue')?[...document.querySelectorAll('#editor input,#editor textarea,#editor select,#editor button')]:[];
+function guard(fn){return async e=>{e?.preventDefault();if(busy)return;busy=true;note('Procesando…');let b=e?.submitter||e?.currentTarget;const locked=e?.target?.matches?.('#letter,#issue,#getPDF')?[...document.querySelectorAll('#editor input,#editor textarea,#editor select,#editor button')]:[];
  locked.forEach(item=>item.disabled=true);if(b?.tagName==='BUTTON')b.disabled=true;try{await fn(e);if($('msg').textContent==='Procesando…')note()}catch(x){note(x.message,'error')}finally{busy=false;locked.forEach(item=>item.disabled=false);if(b)b.disabled=false}}}
 function dateNow(){let parts=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Ciudad_Juarez',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());return ['year','month','day'].map(k=>parts.find(p=>p.type===k).value).join('-')}
 $('date').value=dateNow();
@@ -61,7 +61,8 @@ local().catch(()=>note('Permite el almacenamiento local para importar los membre
 $('templates').onchange=guard(async()=>{let arr=[];let size=0;for(let f of $('templates').files){if(f.size>40000000)throw Error('Máximo 40 MB por archivo.');let b=new Uint8Array(await f.arrayBuffer());if(/\.pdf$/i.test(f.name)){arr.push({name:'Comunicación Social · Mensaje Informativo 2026.docx',bytes:await referenceTemplate(b)})}else if(/\.zip$/i.test(f.name)){const z=fflate.unzipSync(b,{filter:e=>{if(!/\.docx$/i.test(e.name)||e.name.includes('__MACOSX'))return false;size+=e.originalSize;if(size>65000000)throw Error('El ZIP descomprimido excede 65 MB.');return true}});for(let k in z)arr.push({name:k.split('/').pop(),bytes:z[k]})}else if(/\.docx$/i.test(f.name))arr.push({name:f.name,bytes:b})}
  if(!arr.length)throw Error('No se encontraron membretes compatibles.');await local('add',arr);if(arr.length===1)$('template').value=String(templates.findIndex(t=>t.name===arr[0].name));$('templates').value='';note(arr.length+' membretes importados en este navegador. Selecciona uno en Membrete.')});
 $('forget').onclick=guard(async()=>{if(confirm('¿Borrar las copias locales de los membretes importados?')){await local('clear');clearDraft()}});
-function clearDraft(){for(const a of [$('get'),$('getPDF')]){if(a.href)URL.revokeObjectURL(a.href);a.removeAttribute('href')} $('getPDF').hidden=true;draft=null;$('ready').hidden=true;$('issue').reset()}
+let pdfURL='';
+function clearDraft(){if(pdfURL)URL.revokeObjectURL(pdfURL);pdfURL='';if($('get').href)URL.revokeObjectURL($('get').href);$('get').removeAttribute('href'); $('getPDF').hidden=true;draft=null;$('ready').hidden=true;$('issue').reset()}
 $('letter').oninput=clearDraft;
 $('letter').onsubmit=guard(async()=>{
  clearDraft();const area=$('area').value,date=$('date').value,sel=$('template').value;
@@ -77,11 +78,55 @@ $('letter').onsubmit=guard(async()=>{
  let pdf;
  try{pdf=await createLetterPDF(output,values);info.pdf=await hash(pdf)}
  catch(err){note('Se generó el Word. No se pudo crear el PDF con QR. Revisa el membrete y los caracteres especiales del texto.','warn')}
- $('autoInfo').hidden=!pdf;$('manual').hidden=!!pdf;
- if(pdf){$('getPDF').href=URL.createObjectURL(new Blob([pdf],{type:'application/pdf'}));$('getPDF').download=folio+'.pdf';$('getPDF').hidden=false}
+ $('manual').hidden=!!pdf;$('issue').hidden=!!pdf||demo;
+ $('autoInfo').textContent=demo?'Modo de prueba. Las descargas no registran sellos. Conecta GitHub para emitir documentos verificables.':pdf?'Al descargar el PDF se registrará automáticamente el sello del PDF y del Word. Descargar solo el Word no registra el sello.':'Revisa el Word y registra el sello manualmente si deseas emitirlo.';
+ if(pdf){
+  pdfURL=URL.createObjectURL(new Blob([pdf],{type:'application/pdf'}));
+  $('getPDF').textContent=demo?'Descargar PDF de prueba sin registrar':'Descargar PDF con QR';
+  $('getPDF').hidden=false
+ }
  draft=info;
  $('get').href=URL.createObjectURL(new Blob([output],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}));$('get').download=folio+'.docx';$('proof').textContent=stamp+' · Sin registrar';$('ready').hidden=false;$('ready').scrollIntoView({block:'center'})
 });
-$('issue').onsubmit=guard(async()=>{check();if(!draft||data.seals.some(x=>x.id===draft.id))throw Error('Genera un documento nuevo.');if(data.seals.some(s=>s.folio===draft.folio))throw Error('Este folio ya se registró. Genera un documento con otro folio.');const {stamp,...record}=draft;const x={...record,issued:new Date().toISOString()};let pdf=$('final').files[0];if(pdf&&!x.pdf){x.pdf=await hash(await pdfBytes(pdf));if(data.seals.some(s=>s.pdf===x.pdf))throw Error('Este PDF ya tiene otro sello.')}if(!confirm('¿Registrar el sello de '+names[x.area]+' para verificación pública?'))return;await save({...data,seals:[...data.seals,x]},'Registrar sello AVASA');$('proof').textContent=stamp+' · Registrado';$('issue').hidden=true;nextFolio()});
-$('letter').addEventListener('submit',()=>{$('issue').hidden=false});
+async function register(auto){
+ check();
+ const current=draft;
+ if(!current)throw Error('Genera un documento nuevo.');
+ // Reload before writing, including after a lost response to a previous attempt.
+ await load();
+ const {stamp,...record}=current;
+ const existing=data.seals.find(s=>s.id===record.id);
+ if(existing){
+  if(existing.revoked){
+   $('proof').textContent=stamp+' · Revocado';
+   throw Error('El sello está revocado. Genera otro documento con un folio nuevo.')
+  }
+  if(existing.word!==record.word||existing.folio!==record.folio||(auto&&existing.pdf!==record.pdf))throw Error('El sello ya pertenece a otro archivo.');
+ }else{
+  if(data.seals.some(s=>s.folio===record.folio))throw Error('Este folio ya se registró. Genera un documento con otro folio.');
+  const x={...record,issued:new Date().toISOString()};
+  if(!auto&&$('final').files[0])x.pdf=await hash(await pdfBytes($('final').files[0]));
+  if(x.pdf&&data.seals.some(s=>s.pdf===x.pdf))throw Error('Este PDF ya tiene otro sello.');
+  if(!auto&&!confirm('¿Registrar el sello de '+names[x.area]+' para verificación pública?'))return;
+  await save({...data,seals:[...data.seals,x]},'Registrar sello AVASA')
+ }
+ $('proof').textContent=stamp+' · Registrado';
+ $('issue').hidden=true;
+ $('autoInfo').textContent=auto?'Sello registrado para el folio '+record.folio+'. Puedes descargar otra copia sin duplicar el registro.':'Sello registrado para el folio '+record.folio+'.';
+ $('getPDF').textContent='Descargar PDF de nuevo';
+ nextFolio()
+}
+$('issue').onsubmit=guard(()=>register(false));
+$('getPDF').onclick=guard(async()=>{
+ if(!draft?.pdf||!pdfURL)throw Error('Genera el documento antes de descargar.');
+ if(!demo){
+  note('Comprobando y registrando el sello…');
+  try{await register(true)}
+  catch(err){throw Error('Descarga detenida. '+err.message+' No se pudo confirmar un sello vigente.')}
+  note('Sello registrado. Si la descarga no comienza, pulsa Descargar PDF de nuevo.')
+ }
+ const link=document.createElement('a');
+ link.href=pdfURL;link.download=draft.folio+'.pdf';
+ document.body.append(link);link.click();link.remove()
+});
 })();
