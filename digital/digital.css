@@ -265,3 +265,68 @@ body.av-shell{background:#f6f6f0;color:#103548;font-family:Inter,"Segoe UI",Aria
 .av-shell .av-shift{padding:6px 0}
 .av-shell .av-faq h2{font-size:26px}
 }
+
+.av-shell main:has(.talentdesk)>h1{display:none}
+.av-shell main:has(.talentdesk){max-width:1190px;width:93%;margin-top:32px}
+.av-shell:has(.talentdesk){background:#eff4f5}
+.talentdesk{display:grid;grid-template-columns:245px minmax(0,1fr);gap:26px;align-items:start}
+.talentdesk aside,.idblock,#av-track,#av-settings,#av-support{background:white;border:1px solid #dce6e8;border-radius:20px;padding:25px;box-shadow:0 5px 18px #122f4305}
+.talentdesk aside{position:sticky;top:20px;padding:16px}
+.who,.who b,.talentdesk nav button,.emptyjobs,.tracktitle,#av-fast>div{display:flex;align-items:center;gap:12px}
+.who{padding:8px 0 20px;border-bottom:1px solid #e2ecec}
+.who b,.idblock>span,.emptyjobs svg{border-radius:16px;background:#daf2ea;color:#095d57;width:46px;height:46px;flex:none;justify-content:center;display:grid;place-items:center}
+.who b{border-radius:50%;background:#124657;color:#fff0cf}
+.who small,.emptyjobs small{display:block}
+.talentdesk nav{display:grid;grid-template-columns:1fr;margin:20px 0;gap:6px}
+.talentdesk nav button,#av-signout{background:transparent;color:#445f69;margin:0;border-radius:12px;font-size:15px}
+.talentdesk nav button:hover,.talentdesk nav button[aria-current=page]{background:#e0f2ed;color:#095e56}
+.talentdesk #av-signout{border-top:1px solid #e2ecec;border-radius:0;width:100%;text-align:left;font-weight:400}
+.deskhead{position:relative;isolation:isolate;overflow:hidden;border-radius:22px;color:white;background:linear-gradient(110deg,#0a2d47,#0d6567);padding:32px 36px}
+.deskhead svg{position:absolute;bottom:0;right:0;width:34%;z-index:-1}
+.deskhead h1{font:600 clamp(32px,4vw,46px)/1.08 Arial;letter-spacing:-.045em;margin:14px 0 8px}
+.deskhead small{font-size:11px;font-weight:bold;color:#fdd596;letter-spacing:.17em}
+.deskhead p,.deskhead h1{max-width:66%}
+.deskhead a{display:inline-block;color:white;font-weight:bold;padding:11px 15px;font-size:15px}
+.deskhead a:first-of-type{border-radius:12px;background:#ffda94;color:#103749;text-decoration:none}
+.idblock{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;margin:18px 0}
+.talentdesk h3,.talentdesk h2{font:700 21px/1.25 Arial;letter-spacing:-.025em;margin:0}
+.talentdesk p{font-size:15px}
+.idblock p{color:#47636e}
+.talentdesk button,.talentdesk input{border-radius:11px}
+#av-app #av-fast{display:block;max-width:none}
+#av-fast label{font-size:13px;margin:0}
+#av-fast input{margin:6px 0;font-size:16px;letter-spacing:.08em}
+#av-fast button{white-space:nowrap;background:#0b665f}
+.tracktitle{justify-content:space-between;margin-bottom:18px}
+.tracktitle span{display:inline-block;font-size:14px;background:#e8f1f2;padding:4px 9px;border-radius:18px}
+.tracktitle a{font-size:14px;font-weight:bold;text-decoration:none}
+.emptyjobs{padding:20px;background:#f5f8f9;border-radius:14px}
+.emptyjobs svg{padding:11px;background:#fbecd1;color:#825725}
+.emptyjobs a{margin-left:auto;font-weight:bold;font-size:14px}
+#av-support .av-faq{margin:0;border:none;padding:0}
+#av-settings input[type=checkbox]{width:auto;display:inline-block}
+.talentdesk summary{cursor:pointer;font-weight:bold}
+.talentdesk details p{margin:12px 0}
+@media(prefers-reduced-motion:no-preference){.deskbody>div:not([hidden]){animation:enter-step .23s ease-out}}
+@media(max-width:830px){
+.talentdesk{display:block}
+.talentdesk aside{position:static;padding:10px;margin-bottom:12px;display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.talentdesk .who{padding:0;border:none;max-width:64%}
+.talentdesk .who b{width:36px;height:36px}
+.talentdesk .who small{display:none}
+.talentdesk #av-signout{width:auto;font-size:12px;padding:7px;border:none}
+.talentdesk nav{order:3;width:100%;grid-template-columns:repeat(4,1fr);margin:10px 0 0;gap:2px}
+.talentdesk nav button{flex-direction:column;padding:9px 1px;gap:4px;font-size:clamp(10px,2.85vw,14px)}
+.deskhead{padding:22px 18px}
+.deskhead svg{width:29%;bottom:auto;top:0}
+.deskhead a{font-size:14px;padding:10px}
+.deskhead p{max-width:95%}
+.idblock,#av-track,#av-settings,#av-support{padding:18px}
+.idblock{display:block}
+.idblock>span{display:none}
+#av-fast>div,.emptyjobs{flex-wrap:wrap;gap:5px}
+#av-fast button{width:100%}
+.emptyjobs{display:grid;gap:12px}
+.emptyjobs a{margin:0}
+.talentdesk h2,.talentdesk h3{font-size:18px}
+}

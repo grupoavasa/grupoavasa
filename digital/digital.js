@@ -137,7 +137,7 @@ async function identity(p){
  const status=box.querySelector('p'),controls=box.querySelector('div')
  status.textContent=vmLabels[p.vm_estado]||'Pendiente'
  if(p.vm_estado==='confirmada')return
- if(!p.curp){status.textContent='Puedes agregar tu CURP en Editar perfil para solicitar la verificación.';return}
+ if(!p.curp){status.textContent='Agrega tu CURP para iniciar la prueba de vida con Verificamex.';return}
  const info=await talent('vm_info')
  if(!info.enabled){status.textContent='Verificación aún no disponible. Puedes enviar tu CV y volver más tarde.';return}
  const show=async()=>{
@@ -306,8 +306,50 @@ async function account(){
  const session=sessionStorage.getItem(candidateKey)
  if(session){
  const p=await talent('profile')
- view.innerHTML='<section class="av-narrow profile"><div class="profiletop"><small>MI PERFIL · '+p.history.length+' POSTULACIONES</small><h2>'+esc(p.nombre)+'</h2></div><div class="row"><a class="action" href="/postulantes/">Enviar mi CV</a><button class="light" id="av-signout">Cerrar sesión</button></div><div id="av-identity" class="j-info"></div><h3>Mis postulaciones</h3>'+(p.history.some(h=>h.estado==='Contratado')?'<p>Ya eres parte del equipo. <a href="/digital/#ingresar">Entra como empleado</a> con el usuario de alta y tu contraseña actual.</p>':'')+(p.history.map(x=>'<div class="item follow"><small>'+esc(x.estado)+'</small><h3>'+esc(x.puesto)+'</h3><progress max="4" value="'+({Recibida:1,"En revisión":2,Entrevista:3,Finalizada:4,Contratado:4}[x.estado]||1)+'"></progress>'+esc(x.av_empresas?.nombre)+' · '+date(x.creada.slice(0,10))+' · '+esc(x.id.slice(0,12).toUpperCase())+'</div>').join('')||'<p>Tu primera postulación aparecerá aquí. <a href="/bolsa-de-trabajo/">Ver vacantes →</a></p>')+'<details><summary>Editar perfil</summary><form id="av-edit">'+fields(p)+'<button>Guardar cambios</button></form></details></section>'+faq()
- identity(p).catch(()=>{if($('identity'))$('identity').textContent='No pudimos consultar Verificamex. Puedes continuar y volver más tarde.'})
+ const jobs=p.history, hired=jobs.some(x=>x.estado==='Contratado')
+ const paths={inicio:'M3 10L12 3l9 7v11H3z M9 21v-8h6v8',solicitudes:'M3 7h18v13H3z M8 7V4h8v3 M3 12h18',datos:'M12 12a4 4 0 1 0 0-8 4 4 0 1 0 0 8 M4 21a8 7 0 0 1 16 0',ayuda:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M9 9a3 3 0 1 1 3 3v2 M12 17h.01',check:'M12 2l8 3v6q0 7-8 11-8-4-8-11V5z M8 11l3 3 5-6'}
+ const icon=k=>'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="'+paths[k]+'"/></svg>'
+ const names={inicio:'Inicio',solicitudes:'Postulaciones',datos:'Mi perfil',ayuda:'Ayuda'}
+ const initials=p.nombre.trim().split(/\s+/).slice(0,2).map(t=>t[0]).join('').toUpperCase()
+ view.innerHTML=`<div class="talentdesk">
+ <aside><div class="who"><b>${esc(initials)}</b><div><strong>${esc(p.nombre)}</strong><small>Postulante</small></div></div>
+ <nav aria-label="Mi cuenta">${Object.entries(names).map(([k,v])=>'<button data-open="'+k+'">'+icon(k)+v+'</button>').join('')}</nav>
+ <button id="av-signout">Cerrar sesión</button></aside>
+ <div class="deskbody">
+ <div id="av-homepanel">
+ <div class="deskhead"><small>AVASA DIGITAL &nbsp; / &nbsp; TALENTO</small><h1>Hola, ${esc(p.nombre.trim().split(/\s+/)[0])}</h1>
+ <p>${hired?'Tu acceso de empleado ya está disponible.':jobs.length?'Consulta las novedades de tus postulaciones.':'¿Qué puesto te gustaría ocupar?'}</p>
+ <a href="${hired?'/digital/#ingresar':'/postulantes/'}">${hired?'Entrar como empleado':'Enviar mi CV'} &nbsp; ↗</a>${hired?'':'<a href="/bolsa-de-trabajo/">Ver vacantes</a>'}
+ <svg viewBox="0 0 280 220" aria-hidden="true"><circle cx="167" cy="112" r="87" fill="#f7c685"/><path fill="#27877f" d="M0 220L98 87l43 57 37-45 102 121Z"/><path fill="#0a535b" d="M48 220l119-99 32 21 81-83v161Z"/><path stroke="#fff0cc" stroke-width="2" fill="none" d="M66 220L171 60l92 160M92 220l79-160 64 160M123 220l48-160 36 160M171 60v160M16 193h264"/><path fill="#093c48" d="M0 198h280v22H0z"/></svg></div>
+ <div class="idblock"><span>${icon('check')}</span><div><div id="av-identity"></div>
+ ${p.curp?'':`<form id="av-fast"><label for="av-curp">CURP</label><div><input id="av-curp" name="curp" required minlength="18" maxlength="18" autocomplete="off" spellcheck="false" placeholder="18 caracteres"><button>Guardar CURP</button></div><small id="av-length">0 de 18 · Verificación opcional</small></form>`}
+ </div></div></div>
+ <div id="av-track"><div class="tracktitle"><h2>Mis postulaciones <span>${jobs.length}</span></h2><a href="/postulantes/">+ Nueva</a></div>
+ ${jobs.length?`<div id="av-filters" hidden><input type="search" aria-label="Buscar por puesto o empresa" placeholder="Buscar puesto o empresa"></div><div id="av-results"></div>`:`<div class="emptyjobs">${icon('solicitudes')}<div><strong>Aún no has enviado tu CV</strong><small>Aquí verás el avance de cada solicitud.</small></div><a href="/bolsa-de-trabajo/">Explorar vacantes →</a></div>`}</div>
+ <div id="av-settings" hidden><h2>Mis datos</h2><p>Actualiza tu información de contacto e identidad.</p><form id="av-edit">${fields(p)}<button>Guardar cambios</button></form></div>
+ <div id="av-support" hidden>${faq()}</div></div></div>`
+ function results(all=false){
+ if(!jobs.length)return
+ const query=all?$('filters').querySelector('input').value.trim().toLowerCase():''
+ $('filters').hidden=!all
+ const filtered=jobs.filter(x=>(x.puesto+' '+x.av_empresas?.nombre).toLowerCase().includes(query))
+ $('results').innerHTML=filtered.slice(0,all?jobs.length:2).map(x=>'<div class="follow"><small>'+esc(x.estado)+'</small><h3>'+esc(x.puesto)+'</h3><progress aria-label="Etapa de postulación" max="4" value="'+({Recibida:1,"En revisión":2,Entrevista:3,Finalizada:4,Contratado:4}[x.estado]||1)+'"></progress>'+esc(x.av_empresas?.nombre)+' · '+date(x.creada.slice(0,10))+' · Folio '+esc(x.id.slice(0,12).toUpperCase())+'</div>').join('')||'<p>No se encontraron postulaciones.</p>'
+ if(!all&&jobs.length>2){const more=document.createElement('button');more.textContent='Ver todas';more.onclick=()=>openPanel('solicitudes');$('results').append(more)}
+ }
+ if(jobs.length)$('filters').querySelector('input').oninput=()=>results(true)
+ function openPanel(k){
+ $('homepanel').hidden=k!=='inicio';$('track').hidden=!['inicio','solicitudes'].includes(k)
+ $('settings').hidden=k!=='datos';$('support').hidden=k!=='ayuda'
+ view.querySelectorAll('[data-open]').forEach(b=>b.setAttribute('aria-current',b.dataset.open===k?'page':'false'))
+ results(k==='solicitudes')
+ }
+ view.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{openPanel(b.dataset.open);note()})
+ openPanel('inicio')
+ identity(p).catch(()=>{if($('identity'))$('identity').textContent='No pudimos consultar Verificamex. Inténtalo más tarde.'})
+ if(!p.curp){
+ $('curp').oninput=e=>{const input=e.target;input.value=input.value.toUpperCase().replace(/\s/g,'');$('length').textContent=input.value.length+' de 18 · Verificación opcional'}
+ form('fast',async data=>{await talent('edit',{nombre:p.nombre,correo:p.correo,celular:p.celular||'',curp:data.curp});await account();note('CURP guardada. Puedes iniciar la verificación con tu INE y cámara.')})
+ }
  form('edit',async data=>{await talent('edit',data);await account();note('Perfil actualizado.')})
  $('signout').onclick=()=>run(async()=>{try{await talent('exit')}finally{sessionStorage.removeItem(candidateKey);location.replace('/cuenta/')}})
  return
