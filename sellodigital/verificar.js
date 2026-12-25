@@ -11,8 +11,8 @@ document.querySelector('#form').onsubmit=async e=>{
  show('Consultando el registro de AVASA…');
  try{
  const id=await digest(new TextEncoder().encode(normalized));
- const r=await fetch('https://api.github.com/repos/grupoavasa/grupoavasa/contents/registro/datos.json?ref=main',{cache:'no-store',credentials:'omit',headers:{Accept:'application/vnd.github.raw+json'},signal:AbortSignal.timeout(15000)});
- if(!r.ok)throw Error();let data=await r.json();if(data.encoding==='base64')data=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(data.content),c=>c.charCodeAt(0))));if(data.version!==1||!Array.isArray(data.seals))throw Error();
+ const r=await fetch('https://qslrledujufeeltimwec.supabase.co/functions/v1/avasa-web?id='+id,{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(15000)});
+ if(!r.ok)throw Error();const data=await r.json();if(data.version!==1||!Array.isArray(data.seals))throw Error();
  let x=data.seals.find(s=>s.id===id);if(ticket!==seq)return;
  if(!x)return show('Sello no encontrado. Comprueba el código o consulta con el emisor.','warn');
  const info=(x.folio?'Folio '+x.folio+' · ':'')+(x.area==='grupo'?'Grupo AVASA':'AVASA Desarrollos Inmobiliarios')+' · Fecha del documento '+x.date+' · Registro '+new Date(x.issued).toLocaleDateString('es-MX',{timeZone:'America/Ciudad_Juarez'})+'. ';

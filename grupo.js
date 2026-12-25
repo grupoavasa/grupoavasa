@@ -11,7 +11,7 @@ function link(t,url){const a=el('a',t);a.href=url;a.target='_blank';a.rel='noope
 const box=document.getElementById('publicFeed'),social=document.querySelector('.av-net');
 if(!social&&!box)return;
 async function init(){
- const r=await fetch('/registro/datos.json',{cache:'no-store'});if(!r.ok)throw Error();const data=await r.json();
+ const r=await fetch('https://qslrledujufeeltimwec.supabase.co/functions/v1/avasa-web',{cache:'no-store'});if(!r.ok)throw Error();const data=await r.json();
  if(social){for(const [id,label] of Object.entries(labels)){const url=data.social?.[id];if(valid(url,hosts[id])){social.querySelector('div').append(link(label,url));social.hidden=false}}}
  if(!box)return;
  const jobs=box.dataset.kind==='jobs',items=(data[box.dataset.kind]||[]).filter(x=>!jobs||!x.until||x.until>=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Ciudad_Juarez'}).format(new Date())).sort((a,b)=>b.date.localeCompare(a.date));

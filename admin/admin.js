@@ -1,8 +1,8 @@
 'use strict';
 (()=>{
 if(self!==top)return;
-const $=id=>document.getElementById(id),api='https://api.github.com/repos/grupoavasa/grupoavasa',file='registro/datos.json',names={grupo:'Grupo AVASA',desarrollos:'AVASA Desarrollos Inmobiliarios'},enc=new TextEncoder();
-let key='',data,base,tree,busy=false,draft,templates=[],demo=false;
+const $=id=>document.getElementById(id),api='https://qslrledujufeeltimwec.supabase.co/functions/v1/avasa-web',names={grupo:'Grupo AVASA',desarrollos:'AVASA Desarrollos Inmobiliarios'},enc=new TextEncoder();
+let key='',data,base,busy=false,draft,templates=[],demo=false;
 const hex=b=>Array.from(new Uint8Array(b),v=>v.toString(16).padStart(2,'0')).join(''),hash=b=>crypto.subtle.digest('SHA-256',typeof b==='string'?enc.encode(b):b).then(hex),normalize=s=>s.toUpperCase().replace(/[-\s]/g,'');
 function note(s='',type=''){ $('msg').className=s?'notice '+type:'';$('msg').textContent=s }
 function el(t,s){let n=document.createElement(t);n.textContent=s;return n}
@@ -10,30 +10,65 @@ function guard(fn){return async e=>{e?.preventDefault();if(busy)return;busy=true
  locked.forEach(item=>item.disabled=true);if(b?.tagName==='BUTTON')b.disabled=true;try{await fn(e);if($('msg').textContent==='Procesando…')note()}catch(x){note(x.message,'error')}finally{busy=false;locked.forEach(item=>item.disabled=false);if(b)b.disabled=false}}}
 function dateNow(){let parts=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Ciudad_Juarez',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());return ['year','month','day'].map(k=>parts.find(p=>p.type===k).value).join('-')}
 $('date').value=dateNow();
-async function request(path,body,method,raw=false){
- const url=path==='/user'?'https://api.github.com/user':api+path;
- const r=await fetch(url,{method:method||(body?'POST':'GET'),cache:'no-store',redirect:'error',credentials:'omit',headers:{Authorization:'Bearer '+key,Accept:raw?'application/vnd.github.raw+json':'application/vnd.github+json',...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined});
- if(!r.ok)throw Error([409,422].includes(r.status)?'No se guardaron los cambios. Actualiza el resumen antes de volver a intentar.':'GitHub respondió '+r.status+'. Revisa el acceso al repositorio y los permisos de contenido.');const v=await r.json();return raw&&v.encoding==='base64'?JSON.parse(fflate.strFromU8(Uint8Array.from(atob(v.content),c=>c.charCodeAt(0)))):v
+const sessionName='avasa.portal.v1';
+const portal=api.replace('avasa-web','portal-avasa');
+function clearSession(){key='';sessionStorage.removeItem(sessionName)}
+async function call(url,body,pdf=false){
+ const headers={'Content-Type':pdf?'application/pdf':'application/json'};
+ if(key)headers.Authorization='Bearer '+key;
+ const r=await fetch(url,{method:'POST',headers,body:pdf?body:JSON.stringify(body),cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(60000)});
+ const value=await r.json().catch(()=>({}));
+ if(r.status===401||r.status===403){
+  if(key){clearSession();$('work').hidden=true;$('exit').hidden=true;$('login').hidden=false;data=null;clearDraft();$('historyList').replaceChildren()}
+  throw Error(r.status===403?'Esta cuenta no tiene permisos de administrador. Puedes entrar al portal de empleados.':body.op==='login'?'Verifica tu usuario, contraseña y activación.':'La sesión terminó. Vuelve a iniciar sesión.')
+ }
+ if(!r.ok)throw Error(r.status===409?'Otra sesión actualizó el sitio. Actualiza los datos en Resumen y vuelve a intentarlo.':value.error||'El servidor no pudo completar la operación.');
+ return value
 }
 async function load(){
- if(demo){const r=await fetch('/'+file,{cache:'no-store'});data=await r.json()}
- else{const c=await request('/commits/main');let fresh=await request('/contents/'+file+'?ref='+c.sha,null,'GET',true);data=fresh;base=c.sha;tree=c.commit.tree.sha}
+ if(demo){
+  const r=await fetch(api,{cache:'no-store',credentials:'omit'});if(!r.ok)throw Error('No se pudo abrir el catálogo.');
+  data={...await r.json(),seals:[]}
+ }else{
+  check();const current=await call(api,{op:'read'});base=current.revision;data=current.contenido;
+  $('mode').textContent=current.nombre+' · Administración de Grupo AVASA'
+ }
  render()
 }
-function check(){if(!key||demo)throw Error('Conecta GitHub para guardar cambios. La prueba no publica datos.')}
+function check(){if(!key||demo)throw Error('Inicia sesión como administrador para guardar cambios.')}
 async function save(next,message,pdf){
- check();const prev=base;if((await request('/commits/main')).sha!==prev)throw Error('El sitio cambió. Actualiza los datos del resumen antes de continuar.');
- let list=[{path:file,mode:'100644',type:'blob',content:JSON.stringify(next)}];
- if(pdf){let bin='';for(let i=0;i<pdf.bytes.length;i+=16384)bin+=String.fromCharCode(...pdf.bytes.subarray(i,i+16384));
- const blob=await request('/git/blobs',{content:btoa(bin),encoding:'base64'});list.push({path:pdf.path,sha:blob.sha,mode:'100644',type:'blob'})}
- let t=await request('/git/trees',{base_tree:tree,tree:list}),c=await request('/git/commits',{message,tree:t.sha,parents:[prev]});
- await request('/git/refs/heads/main',{sha:c.sha,force:false},'PATCH');base=c.sha;tree=t.sha;data=next;render();note('Cambios guardados en GitHub. El sitio puede tardar unos minutos en actualizarse.')
+ check();
+ if(pdf){
+  const item=next.pdfs[next.pdfs.length-1];
+  const response=await call(api+'?upload='+item.area,pdf.bytes,true);
+  item.url=response.url
+ }
+ const updated=await call(api,{op:'save',revision:base,data:next});
+ base=updated.revision;data=next;render();note('Cambios guardados. Actualiza la página pública para verlos.')
 }
 function tab(){const id=['jobs','press','personal','redes','editor','archivos','historial','sellos','resumen'].includes(location.hash.slice(1))?location.hash.slice(1):'resumen';for(const a of document.querySelectorAll('.tabs a')){let active=a.hash==='#'+id;$(a.hash.slice(1)).hidden=!active;if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}window.scrollTo(0,0)}
 window.onhashchange=tab;
-async function enter(){await load();$('login').hidden=true;$('work').hidden=false;$('exit').hidden=false;$('mode').textContent=demo?'Prueba local · No puedes publicar ni registrar sellos.':'Cuenta conectada · grupoavasa';tab()}
-$('auth').onsubmit=guard(async()=>{key=$('secret').value.trim();$('secret').value='';demo=false;try{if(!key.startsWith('github_pat_'))throw Error('Utiliza un token específico de GitHub.');let user=await request('/user');if(String(user.id)!=='373355903')throw Error('Se requiere la cuenta de Grupo AVASA.');await enter()}catch(e){key='';throw e}});
-$('exit').onclick=()=>{key='';location.reload()};$('demo').onclick=guard(async()=>{demo=true;key='';$('secret').value='';await enter()});$('refresh').onclick=guard(load);
+async function enter(){
+ await load();$('login').hidden=true;$('work').hidden=false;$('exit').hidden=false;
+ if(demo)$('mode').textContent='Prueba local · Sin publicación ni registro de sellos.';
+ else sessionStorage.setItem(sessionName,key);
+ tab()
+}
+$('auth').onsubmit=guard(async()=>{
+ const usuario=$('usuario').value.trim(),password=$('secret').value;
+ $('secret').value='';demo=false;key='';
+ try{const access=await call(portal,{op:'login',usuario,password});key=access.token;await enter()}
+ catch(err){clearSession();throw err}
+});
+$('exit').onclick=guard(async()=>{try{if(key)await call(portal,{op:'logout'})}finally{clearSession();location.reload()}});
+$('demo').onclick=guard(async()=>{demo=true;key='';$('secret').value='';await enter()});
+$('refresh').onclick=guard(load);
+window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+window.addEventListener('load',()=>{
+ const saved=sessionStorage.getItem(sessionName);
+ if(!saved)return;
+ key=saved;guard(async()=>{try{await enter()}catch(e){clearSession();throw e}})()
+});
 const networks=window.avNetworks;
 for(const [id,label] of Object.entries(networks.labels)){
  const l=el('label',label),input=el('input','');input.type='url';input.id='social-'+id;input.placeholder='https://'+networks.hosts[id][0]+'/…';l.append(input);$('socialFields').append(l)
@@ -56,7 +91,7 @@ function renderCMS(){
    const row=el('div','');row.className='item';row.append(el('b',x.title),el('p',x.company+' · '+x.date+(x.until&&x.until<dateNow()?' · Cerrada':'')));
    const edit=el('button','Editar'),del=el('button','Retirar');edit.className='light';del.className='danger';
    edit.onclick=()=>{const form=$(kind+'Form');for(const field of form.querySelectorAll('[name]'))field.value=x[field.name]||'';form.elements.title.focus();form.scrollIntoView({block:'start'})};
-   del.onclick=guard(async()=>{check();if(!confirm('¿Retirar «'+x.title+'» de la página pública? El historial de GitHub conservará el contenido.'))return;await save({...data,[kind]:data[kind].filter(i=>i.id!==x.id)},'Retirar publicación del sitio');$(kind+'Form').reset()});
+   del.onclick=guard(async()=>{check();if(!confirm('¿Retirar «'+x.title+'» de la página pública? Se retirará del listado.'))return;await save({...data,[kind]:data[kind].filter(i=>i.id!==x.id)},'Retirar publicación del sitio');$(kind+'Form').reset()});
    row.append(edit,document.createTextNode(' '),del);list.append(row)
   }
  }
@@ -86,7 +121,7 @@ function render(){
  if(!draft)nextFolio();
  const s=data.seals,p=data.pdfs;$('stats').replaceChildren();for(let [label,n] of [['PDF en catálogo',p.length],['Sellos vigentes',s.filter(x=>!x.revoked).length],['Revocados',s.filter(x=>x.revoked).length],['Emisiones totales',s.length]]){let m=el('div',label);m.className='metric';m.prepend(el('b',n));$('stats').append(m)}
  $('counts').replaceChildren();for(let a in names)$('counts').append(el('p',names[a]+' · '+p.filter(x=>x.area===a).length+' PDF · '+s.filter(x=>x.area===a).length+' emisiones'));
- $('list').replaceChildren();for(let x of [...p].reverse()){let row=el('div','');row.className='item';row.append(el('b',x.title),el('p',names[x.area]+' · '+(x.date||'Ficha inicial')));let a=el('a','Ver PDF');a.href=x.url;a.target='_blank';a.rel='noopener';row.append(a);if(x.date&&!demo){let b=el('button','Retirar del catálogo');b.className='danger';b.onclick=guard(async()=>{if(confirm('Se quitará del listado. El enlace directo y el historial seguirán siendo públicos. ¿Continuar?'))await save({...data,pdfs:data.pdfs.filter(i=>i.url!==x.url)},'Retirar PDF del catálogo')});row.append(b)}$('list').append(row)}
+ $('list').replaceChildren();for(let x of [...p].reverse()){let row=el('div','');row.className='item';row.append(el('b',x.title),el('p',names[x.area]+' · '+(x.date||'Ficha inicial')));let a=el('a','Ver PDF');a.href=x.url;a.target='_blank';a.rel='noopener';row.append(a);if(x.date&&!demo){let b=el('button','Retirar del catálogo');b.className='danger';b.onclick=guard(async()=>{if(confirm('Se quitará del listado. El enlace directo seguirá siendo público. ¿Continuar?'))await save({...data,pdfs:data.pdfs.filter(i=>i.url!==x.url)},'Retirar PDF del catálogo')});row.append(b)}$('list').append(row)}
  records();syncHistory()
 }
 // Private copies stay in the local browser. The public registry contains fingerprints only.
@@ -110,7 +145,7 @@ function archive(operation,id,blob){
 let copies=new Set(),version=0;
 async function syncHistory(){
  const run=++version;
- if(demo){$('archiveTools').hidden=true;$('historyList').replaceChildren();$('totalHistory').textContent='Conecta la cuenta de GitHub para consultar el historial de emisiones.';return}
+ if(demo){$('archiveTools').hidden=true;$('historyList').replaceChildren();$('totalHistory').textContent='Inicia sesión como administrador para consultar el historial de emisiones.';return}
  $('archiveTools').hidden=false;
  try{let ids=await archive('keys');if(run!==version)return;copies=new Set(ids);$('storageError').hidden=true}
  catch{copies.clear();$('storageError').hidden=false}
@@ -193,7 +228,7 @@ $('letter').onsubmit=guard(async()=>{
  try{pdf=await createLetterPDF(output,values);info.pdf=await hash(pdf)}
  catch(err){note('Se generó el Word. No se pudo crear el PDF con QR. Revisa el membrete y los caracteres especiales del texto.','warn')}
  $('manual').hidden=!!pdf;$('issue').hidden=!!pdf||demo;
- $('autoInfo').textContent=demo?'Modo de prueba. Las descargas no registran sellos. Conecta GitHub para emitir documentos verificables.':pdf?'Al descargar el PDF se registrará automáticamente el sello del PDF y del Word. Descargar solo el Word no registra el sello.':'Revisa el Word y registra el sello manualmente si deseas emitirlo.';
+ $('autoInfo').textContent=demo?'Modo de prueba. Las descargas no registran sellos. Inicia sesión para emitir documentos verificables.':pdf?'Al descargar el PDF se registrará automáticamente el sello del PDF y del Word. Descargar solo el Word no registra el sello.':'Revisa el Word y registra el sello manualmente si deseas emitirlo.';
  if(pdf){
   pdfCopy=new Blob([pdf],{type:'application/pdf'});pdfURL=URL.createObjectURL(pdfCopy);
   $('getPDF').textContent=demo?'Descargar PDF de prueba sin registrar':'Descargar PDF con QR';
