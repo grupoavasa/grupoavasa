@@ -213,8 +213,45 @@ $('forget').onclick=guard(async()=>{if(confirm('¿Borrar las copias locales de l
 let pdfURL='',pdfCopy=null;
 function clearDraft(){pdfCopy=null;if(pdfURL)URL.revokeObjectURL(pdfURL);pdfURL='';if($('get').href)URL.revokeObjectURL($('get').href);$('get').removeAttribute('href'); $('getPDF').hidden=true;draft=null;$('ready').hidden=true;$('issue').reset()}
 $('letter').oninput=clearDraft;
+const isDG=t=>/direcciongeneral/.test(t.name.normalize('NFD').toLowerCase().replace(/[^a-z]/g,''));
+let hiring=false;
+window.addEventListener('avasa-contract',({detail:x})=>{
+ if(!key||demo||busy)return;
+ if(($('body').value||draft)&&!confirm('¿Reemplazar el documento actual por el borrador del contrato?'))return;
+ clearDraft();hiring=true;
+ $('date').value=dateNow();nextFolio();
+ $('area').value=/desarrollos/i.test(x.empresa)?'desarrollos':'grupo';
+ const dg=templates.findIndex(isDG);
+ $('template').value=dg<0?'':String(dg);
+ $('subject').value='Contrato individual de trabajo';
+ $('recipient').value=x.nombre+' · '+x.numero;
+ $('closing').value='';
+ $('signer').value='Dirección General';
+ $('body').value=[
+ 'Comparecen '+x.empresa+' [razón social, RFC y domicilio], representada por [nombre y facultades], en adelante la parte empleadora, y '+x.nombre+', en adelante la persona trabajadora, con CURP '+(x.curp||'[CURP]')+', [RFC, domicilio, nacionalidad, edad, sexo y estado civil]. Ambas partes acuerdan las siguientes condiciones de trabajo.',
+ '1. La relación inicia el '+x.inicio.split('-').reverse().join('/')+' bajo la modalidad de [tipo, duración y condiciones aplicables].',
+ '2. La persona trabajadora ocupará el puesto de '+x.cargo+' en '+x.departamento+' y realizará [funciones específicas] en [lugar de trabajo].',
+ '3. La jornada será de [horas, días, horario y pausas], con descanso en [días].',
+ '4. La parte empleadora pagará un salario de [importe y periodo en MXN] mediante [forma, día y lugar de pago].',
+ '5. Las partes acuerdan [vacaciones, prima vacacional, aguinaldo y demás prestaciones]. La capacitación se impartirá conforme a [planes y programas aplicables].',
+ '6. La persona trabajadora designa como beneficiarios para los efectos legales correspondientes a [nombres, parentesco y porcentajes].',
+ '7. Otras condiciones acordadas: [especificar o indicar ninguna].',
+ 'Las partes firman por duplicado y cada una recibe un ejemplar.',
+ 'Por la parte empleadora: _________________________',
+ 'Persona trabajadora: ___________________________'
+ ].join('\n');
+ location.hash='editor';
+ $('contractHelp').hidden=false;$('cancelContract').hidden=false;
+ $('contractHelp').textContent='Borrador para revisión. Verifica emisor, representante y condiciones. Sustituye los campos entre corchetes antes de generar. '+(dg<0?'Importa el DOCX de Dirección General y selecciónalo en Membrete.':'Verifica el membrete de Dirección General seleccionado.');
+});
+$('cancelContract').onclick=()=>{if(confirm('¿Descartar el borrador y volver al editor normal?')){clearDraft();hiring=false;$('letter').reset();$('date').value=dateNow();nextFolio();$('contractHelp').hidden=true;$('cancelContract').hidden=true}};
+
 $('letter').onsubmit=guard(async()=>{
  clearDraft();const area=$('area').value,date=$('date').value,sel=$('template').value;
+ if(hiring){
+ if(!sel||!isDG(templates[Number(sel)]))throw Error('Selecciona el membrete de Dirección General. El nombre del archivo debe incluir Dirección General.');
+ if(/\[[^\]]*\]/.test($('body').value))throw Error('Completa los datos del contrato entre corchetes.');
+ }
  const folio=$('folio').value;
  if(!folio.startsWith('AVS-CHH-'+date.slice(0,4)+'-'))throw Error('El año del folio debe coincidir con la fecha.');
  if(data.seals.some(s=>s.folio===folio))throw Error('Folio registrado. Elige otro consecutivo.');

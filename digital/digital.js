@@ -128,7 +128,7 @@ async function account(){
  const session=sessionStorage.getItem(candidateKey)
  if(session){
  const p=await talent('profile')
- view.innerHTML='<section class="av-narrow"><h2>'+esc(p.nombre)+'</h2><div class="row"><a class="action" href="/postulantes/">Enviar mi CV</a><button class="light" id="av-signout">Cerrar sesión</button></div><h3>Mis postulaciones</h3>'+(p.history.map(x=>'<div class="item"><b>'+esc(x.puesto)+' · '+esc(x.estado)+'</b>'+esc(x.av_empresas?.nombre)+' · '+date(x.creada.slice(0,10))+' · '+esc(x.id.slice(0,12).toUpperCase())+'</div>').join('')||'<p>Aún no has enviado postulaciones desde esta cuenta.</p>')+'<details><summary>Editar perfil</summary><form id="av-edit">'+fields(p)+'<button>Guardar cambios</button></form></details></section>'+faq()
+ view.innerHTML='<section class="av-narrow"><h2>'+esc(p.nombre)+'</h2><div class="row"><a class="action" href="/postulantes/">Enviar mi CV</a><button class="light" id="av-signout">Cerrar sesión</button></div><h3>Mis postulaciones</h3>'+(p.history.some(h=>h.estado==='Contratado')?'<p>Ya eres parte del equipo. <a href="/digital/#ingresar">Entra como empleado</a> con el usuario de alta y tu contraseña actual.</p>':'')+(p.history.map(x=>'<div class="item"><b>'+esc(x.puesto)+' · '+esc(x.estado)+'</b>'+esc(x.av_empresas?.nombre)+' · '+date(x.creada.slice(0,10))+' · '+esc(x.id.slice(0,12).toUpperCase())+'</div>').join('')||'<p>Aún no has enviado postulaciones desde esta cuenta.</p>')+'<details><summary>Editar perfil</summary><form id="av-edit">'+fields(p)+'<button>Guardar cambios</button></form></details></section>'+faq()
  form('edit',async data=>{await talent('edit',data);await account();note('Perfil actualizado.')})
  $('signout').onclick=()=>run(async()=>{try{await talent('exit')}finally{sessionStorage.removeItem(candidateKey);location.replace('/cuenta/')}})
  return
@@ -180,7 +180,57 @@ async function inbox(offset=0){
  if(offset)$('back').onclick=()=>run(()=>inbox(offset-50))
  if(rows.length===50)$('next').onclick=()=>run(()=>inbox(offset+50))
  box.querySelectorAll('.item').forEach((el,i)=>{
- const {id,estado}=rows[i],sel=el.querySelector('select');sel.value=estado
+ const row=rows[i],{id,estado}=row,sel=el.querySelector('select');sel.value=estado
+ if(row.empleado){
+ sel.parentNode.hidden=true
+ el.querySelector('[data-remove]').hidden=true
+ el.insertAdjacentHTML('beforeend','<p>Contratado · '+esc(row.cargo)+' · '+date(row.inicio)+'</p>')
+ }
+ if(embedded&&s.admin){
+ const btn=document.createElement('button'),panel=document.createElement('div')
+ btn.textContent=row.empleado?'Expediente y documentos de alta':'Ver expediente y contratar'
+ el.append(btn,panel)
+ btn.onclick=()=>run(async()=>{
+ if(panel.childNodes.length){panel.replaceChildren();return}
+ const detail=await talent('detail',{id}),p=detail.profile
+ panel.innerHTML=p?'<p>Perfil actual · '+esc(p.nombre)+' · '+esc(p.correo)+'</p><p>Celular: '+esc(p.celular||'Sin registrar')+' · CURP: '+esc(p.curp||'Sin registrar')+'</p>':'<p>CV enviado sin cuenta. Entrega el código de activación en privado después de contratar.</p>'
+ if(row.empleado){
+ panel.insertAdjacentHTML('beforeend','<p>'+num(detail.number)+' · '+esc(detail.name)+' · Usuario: '+esc(detail.login)+' · '+esc(row.departamento)+'</p><div class="row"><button data-contract>Preparar contrato · Dirección General</button>'+(detail.active?'<button data-card>Generar credencial</button>':'<a href="/portal/#cuentas">Revisar activación en Personal</a>')+'</div>')
+ panel.querySelector('[data-contract]').onclick=()=>window.dispatchEvent(new CustomEvent('avasa-contract',{detail:{...row,empresa:firm(row.empresa),nombre:detail.name,numero:num(detail.number),curp:p?.curp}}))
+ const card=panel.querySelector('[data-card]')
+ if(card)card.onclick=()=>run(async()=>{
+ selected=row.empleado
+ await refresh()
+ if(selected!==row.empleado)throw Error('Revisa la activación de la cuenta.')
+ const f=$('issue')
+ if(f&&!s.staff.find(a=>a.id===selected)?.card){
+ f.elements.puesto.value=row.cargo
+ f.elements.departamento.value=row.departamento
+ f.dispatchEvent(new Event('input',{bubbles:true}))
+ }
+ $('badge').scrollIntoView()
+ })
+ return
+ }
+ panel.insertAdjacentHTML('beforeend','<form><h3>Alta en '+esc(firm(row.empresa))+'</h3><label>Nombre completo<input required minlength="2" maxlength="120" name="nombre" value="'+esc(p?.nombre||row.nombre)+'"></label><label>Usuario de empleado<input name="usuario" required pattern="[a-z0-9._\\-]{5,50}" value="'+esc(detail.login)+'"></label><small>Usa de 5 a 50 letras minúsculas, números, puntos, guiones o guiones bajos. '+(p?'Conservará su contraseña.':'')+'</small><label>Puesto<input name="puesto" required minlength="2" maxlength="80" value="'+esc(row.puesto)+'"></label><label>Departamento<input name="area" required minlength="2" maxlength="70"></label><label>Fecha de ingreso<input type="date" name="fecha" required value="'+s.today+'"></label><button>Contratar y dar de alta</button></form>')
+ const form=panel.querySelector('form')
+ form.onsubmit=e=>{
+ e.preventDefault()
+ const data=Object.fromEntries(new FormData(form))
+ if(!confirm('¿Contratar a '+data.nombre+' como '+data.puesto+' en '+firm(row.empresa)+'? Se habilitará el acceso de empleado.'))return
+ run(async()=>{
+ const res=await talent('hire',{id,...data})
+ form.remove()
+ const msg='Alta registrada · '+num(res.numero)+' · Usuario: '+res.usuario+(res.codigo?' · Código de activación privado: '+res.codigo:' · Conserva su contraseña.')
+ note(msg)
+ if(res.codigo)alert(msg)
+ await inbox(offset)
+ const target=$('inbox').querySelectorAll('.item')[i]
+ if(target){target.scrollIntoView();setTimeout(()=>Array.from(target.children).find(c=>c.tagName==='BUTTON')?.click(),0)}
+ })
+ }
+ })
+ }
  sel.onchange=()=>run(async()=>{await talent('status',{id,estado:sel.value});note('Estado actualizado.')})
  el.querySelector('[data-remove]').onclick=()=>run(async()=>{if(confirm('¿Eliminar definitivamente la postulación y sus documentos?')){await talent('remove',{id});await inbox(offset)}})
  el.querySelectorAll('[data-file]').forEach(btn=>btn.onclick=()=>run(async()=>{
@@ -222,8 +272,8 @@ async function refresh(){
  }else if(page==='rh'&&s.rh){
  const list=s.staff.filter(p=>p.manage)
  area.innerHTML='<p><a href="/portal/#solicitudes">Solicitudes</a> · <a href="/digital/">AVASA Digital</a>'+(s.admin?' · <a href="/portal/#cuentas">Dar de alta personal</a>':'')+'</p><label>Empleado con cuenta activada<select id="av-person">'+list.map(p=>option(p.id,num(p.numero)+' · '+p.nombre+' · '+firm(p.empresa))).join('')+'</select></label><div id="av-badge"></div>'+(embedded?'':attendance(true))
- if(!embedded){
- area.insertAdjacentHTML('afterbegin','<details><summary>Postulaciones y CV</summary><div id="av-inbox"></div></details>')
+ {
+ area.insertAdjacentHTML('afterbegin','<details><summary>Postulaciones, CV y contratación</summary><div id="av-inbox"></div></details>')
  $('inbox').parentNode.ontoggle=e=>{if(e.target.open)inbox().catch(err=>note(err.message,true))}
  }
  if(!list.length){$('badge').textContent='No hay cuentas disponibles para emitir credenciales.';return}
