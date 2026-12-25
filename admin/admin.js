@@ -29,7 +29,7 @@ async function save(next,message,pdf){
  let t=await request('/git/trees',{base_tree:tree,tree:list}),c=await request('/git/commits',{message,tree:t.sha,parents:[prev]});
  await request('/git/refs/heads/main',{sha:c.sha,force:false},'PATCH');base=c.sha;tree=t.sha;data=next;render();note('Cambios guardados en GitHub. El sitio puede tardar unos minutos en actualizarse.')
 }
-function tab(){const id=['editor','archivos','sellos','resumen'].includes(location.hash.slice(1))?location.hash.slice(1):'resumen';for(const a of document.querySelectorAll('.tabs a')){let active=a.hash==='#'+id;$(a.hash.slice(1)).hidden=!active;if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}window.scrollTo(0,0)}
+function tab(){const id=['editor','archivos','historial','sellos','resumen'].includes(location.hash.slice(1))?location.hash.slice(1):'resumen';for(const a of document.querySelectorAll('.tabs a')){let active=a.hash==='#'+id;$(a.hash.slice(1)).hidden=!active;if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}window.scrollTo(0,0)}
 window.onhashchange=tab;
 async function enter(){await load();$('login').hidden=true;$('work').hidden=false;$('exit').hidden=false;$('mode').textContent=demo?'Prueba local · No puedes publicar ni registrar sellos.':'Cuenta conectada · grupoavasa';tab()}
 $('auth').onsubmit=guard(async()=>{key=$('secret').value.trim();$('secret').value='';demo=false;try{if(!key.startsWith('github_pat_'))throw Error('Utiliza un token específico de GitHub.');let user=await request('/user');if(String(user.id)!=='373355903')throw Error('Se requiere la cuenta de Grupo AVASA.');await enter()}catch(e){key='';throw e}});
@@ -45,8 +45,80 @@ function render(){
  const s=data.seals,p=data.pdfs;$('stats').replaceChildren();for(let [label,n] of [['PDF en catálogo',p.length],['Sellos vigentes',s.filter(x=>!x.revoked).length],['Revocados',s.filter(x=>x.revoked).length],['Emisiones totales',s.length]]){let m=el('div',label);m.className='metric';m.prepend(el('b',n));$('stats').append(m)}
  $('counts').replaceChildren();for(let a in names)$('counts').append(el('p',names[a]+' · '+p.filter(x=>x.area===a).length+' PDF · '+s.filter(x=>x.area===a).length+' emisiones'));
  $('list').replaceChildren();for(let x of [...p].reverse()){let row=el('div','');row.className='item';row.append(el('b',x.title),el('p',names[x.area]+' · '+(x.date||'Ficha inicial')));let a=el('a','Ver PDF');a.href=x.url;a.target='_blank';a.rel='noopener';row.append(a);if(x.date&&!demo){let b=el('button','Retirar del catálogo');b.className='danger';b.onclick=guard(async()=>{if(confirm('Se quitará del listado. El enlace directo y el historial seguirán siendo públicos. ¿Continuar?'))await save({...data,pdfs:data.pdfs.filter(i=>i.url!==x.url)},'Retirar PDF del catálogo')});row.append(b)}$('list').append(row)}
- records()
+ records();syncHistory()
 }
+// Private copies stay in the local browser. The public registry contains fingerprints only.
+function archive(operation,id,blob){
+ check();
+ return new Promise((resolve,reject)=>{
+  const req=indexedDB.open('avasa-historial',1);
+  req.onupgradeneeded=()=>req.result.createObjectStore('pdf');
+  req.onerror=()=>reject(Error('No se pudo abrir el archivo local.'));
+  req.onblocked=()=>reject(Error('Cierra las demás pestañas de administración e inténtalo otra vez.'));
+  req.onsuccess=()=>{
+   const db=req.result;
+   const tx=db.transaction('pdf',['put','delete'].includes(operation)?'readwrite':'readonly');
+   const table=tx.objectStore('pdf');
+   const action=operation==='keys'?table.getAllKeys():operation==='get'?table.get(id):operation==='put'?table.put(blob,id):table.delete(id);
+   tx.oncomplete=()=>{db.close();resolve(action.result)};
+   tx.onabort=()=>{db.close();reject(Error('No se pudo actualizar el archivo local. Comprueba el espacio del navegador.'))}
+  }
+ })
+}
+let copies=new Set(),version=0;
+async function syncHistory(){
+ const run=++version;
+ if(demo){$('archiveTools').hidden=true;$('historyList').replaceChildren();$('totalHistory').textContent='Conecta la cuenta de GitHub para consultar el historial de emisiones.';return}
+ $('archiveTools').hidden=false;
+ try{let ids=await archive('keys');if(run!==version)return;copies=new Set(ids);$('storageError').hidden=true}
+ catch{copies.clear();$('storageError').hidden=false}
+ showHistory()
+}
+function showHistory(){
+ if(demo||!key)return;
+ const query=normalize($('folioQuery').value),status=$('filterStatus').value;
+ const items=data.seals.filter(s=>(!query||normalize(s.folio||'').includes(query))&&(!status||status===(s.revoked?'revoked':'active'))).reverse();
+ $('totalHistory').textContent=items.length+' de '+data.seals.length+' emisiones';
+ const root=$('historyList');root.replaceChildren();
+ if(!items.length)root.append(el('p',data.seals.length?'No hay coincidencias. Prueba con los últimos dígitos del folio.':'Todavía no hay emisiones. Aquí aparecerán los documentos que registres con la cuenta de AVASA.'));
+ for(const item of items){
+  const row=el('article','');row.className='item';
+  const date=new Date(item.issued);
+  const when=Number.isNaN(date.getTime())?item.date:date.toLocaleString('es-MX',{timeZone:'America/Ciudad_Juarez',dateStyle:'medium',timeStyle:'short'});
+  row.append(el('b',item.folio||'Sin folio · '+item.id.slice(0,12)),el('div',names[item.area]+' · '+(item.revoked?'Revocado':'Vigente')),el('small','Emisión en Ciudad Juárez · '+when+' · Fecha del documento '+item.date));
+  const tools=el('div','');tools.className='row';row.append(tools);root.append(row);
+  if(!item.pdf){tools.append(el('small','Se registró únicamente el Word.'));continue}
+  if(!copies.has(item.id)){tools.append(el('small','Sin copia en este navegador. Importa el PDF original para recuperarlo.'));continue}
+  const download=el('button',item.revoked?'Descargar copia revocada':'Descargar PDF');
+  download.onclick=guard(async()=>{
+   const file=await archive('get',item.id);
+   if(!file||await hash(await file.arrayBuffer())!==item.pdf)throw Error('La copia falta o no coincide con el registro. Vuelve a importar el original.');
+   const a=el('a','');a.href=URL.createObjectURL(file);a.download=(item.folio||item.id.slice(0,12))+(item.revoked?'-REVOCADO':'')+'.pdf';
+   document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+   note(item.revoked?'Copia histórica. El sello sigue revocado.':'Copia original verificada. Se conserva el sello de la emisión.',''+(item.revoked?'warn':''))
+  });
+  const remove=el('button','Quitar copia local');remove.className='danger';
+  remove.onclick=guard(async()=>{if(confirm('¿Quitar la copia de este navegador? El registro y el sello se conservarán. Necesitarás el PDF original para restaurarla.')){await archive('delete',item.id);await syncHistory()}});
+  tools.append(download,remove)
+ }
+}
+$('folioQuery').oninput=showHistory;
+$('filterStatus').onchange=showHistory;
+$('reloadHistory').onclick=guard(load);
+$('restore').onchange=guard(async()=>{
+ check();const files=Array.from($('restore').files);$('restore').value='';let restored=0;
+ if(!files.length)return;
+ await load();
+ for(const f of files){
+  const digest=await hash(await f.arrayBuffer());
+  const s=data.seals.find(x=>x.pdf===digest);
+  if(!s)continue;
+  await archive('put',s.id,new Blob([f],{type:'application/pdf'}));restored++
+ }
+ await syncHistory();
+ note(restored+' de '+files.length+' copias verificadas y guardadas. '+(files.length===restored?'':'Los archivos sin coincidencia se omitieron.'),files.length===restored?'':'warn')
+});
+
 async function records(){
  let q=normalize($('lookup').value),h=q?await hash(q):'';if(q!==normalize($('lookup').value))return;
  let list=data.seals.filter(x=>!q||x.id===h).reverse();$('records').replaceChildren();
@@ -61,8 +133,8 @@ local().catch(()=>note('Permite el almacenamiento local para importar los membre
 $('templates').onchange=guard(async()=>{let arr=[];let size=0;for(let f of $('templates').files){if(f.size>40000000)throw Error('Máximo 40 MB por archivo.');let b=new Uint8Array(await f.arrayBuffer());if(/\.pdf$/i.test(f.name)){arr.push({name:'Comunicación Social · Mensaje Informativo 2026.docx',bytes:await referenceTemplate(b)})}else if(/\.zip$/i.test(f.name)){const z=fflate.unzipSync(b,{filter:e=>{if(!/\.docx$/i.test(e.name)||e.name.includes('__MACOSX'))return false;size+=e.originalSize;if(size>65000000)throw Error('El ZIP descomprimido excede 65 MB.');return true}});for(let k in z)arr.push({name:k.split('/').pop(),bytes:z[k]})}else if(/\.docx$/i.test(f.name))arr.push({name:f.name,bytes:b})}
  if(!arr.length)throw Error('No se encontraron membretes compatibles.');await local('add',arr);if(arr.length===1)$('template').value=String(templates.findIndex(t=>t.name===arr[0].name));$('templates').value='';note(arr.length+' membretes importados en este navegador. Selecciona uno en Membrete.')});
 $('forget').onclick=guard(async()=>{if(confirm('¿Borrar las copias locales de los membretes importados?')){await local('clear');clearDraft()}});
-let pdfURL='';
-function clearDraft(){if(pdfURL)URL.revokeObjectURL(pdfURL);pdfURL='';if($('get').href)URL.revokeObjectURL($('get').href);$('get').removeAttribute('href'); $('getPDF').hidden=true;draft=null;$('ready').hidden=true;$('issue').reset()}
+let pdfURL='',pdfCopy=null;
+function clearDraft(){pdfCopy=null;if(pdfURL)URL.revokeObjectURL(pdfURL);pdfURL='';if($('get').href)URL.revokeObjectURL($('get').href);$('get').removeAttribute('href'); $('getPDF').hidden=true;draft=null;$('ready').hidden=true;$('issue').reset()}
 $('letter').oninput=clearDraft;
 $('letter').onsubmit=guard(async()=>{
  clearDraft();const area=$('area').value,date=$('date').value,sel=$('template').value;
@@ -81,7 +153,7 @@ $('letter').onsubmit=guard(async()=>{
  $('manual').hidden=!!pdf;$('issue').hidden=!!pdf||demo;
  $('autoInfo').textContent=demo?'Modo de prueba. Las descargas no registran sellos. Conecta GitHub para emitir documentos verificables.':pdf?'Al descargar el PDF se registrará automáticamente el sello del PDF y del Word. Descargar solo el Word no registra el sello.':'Revisa el Word y registra el sello manualmente si deseas emitirlo.';
  if(pdf){
-  pdfURL=URL.createObjectURL(new Blob([pdf],{type:'application/pdf'}));
+  pdfCopy=new Blob([pdf],{type:'application/pdf'});pdfURL=URL.createObjectURL(pdfCopy);
   $('getPDF').textContent=demo?'Descargar PDF de prueba sin registrar':'Descargar PDF con QR';
   $('getPDF').hidden=false
  }
@@ -110,10 +182,25 @@ async function register(auto){
   if(!auto&&!confirm('¿Registrar el sello de '+names[x.area]+' para verificación pública?'))return;
   await save({...data,seals:[...data.seals,x]},'Registrar sello AVASA')
  }
+ const issued=data.seals.find(s=>s.id===record.id);
+ const localFile=auto?pdfCopy:$('final').files[0];
+ let archived=false;
+ if(localFile&&issued?.pdf){
+  try{
+   if(await hash(await localFile.arrayBuffer())===issued.pdf){
+    await archive('put',record.id,new Blob([localFile],{type:'application/pdf'}));
+    archived=true;await syncHistory()
+   }
+  }catch{archived=false}
+ }
  $('proof').textContent=stamp+' · Registrado';
  $('issue').hidden=true;
  $('autoInfo').textContent=auto?'Sello registrado para el folio '+record.folio+'. Puedes descargar otra copia sin duplicar el registro.':'Sello registrado para el folio '+record.folio+'.';
  $('getPDF').textContent='Descargar PDF de nuevo';
+ if(issued?.pdf){
+  if(archived)$('autoInfo').textContent+=' Copia guardada en Historial.';
+  else{$('autoInfo').textContent+=' No se pudo guardar la copia local. Conserva el archivo descargado.';note($('autoInfo').textContent,'warn')}
+ }
  nextFolio()
 }
 $('issue').onsubmit=guard(()=>register(false));
@@ -123,7 +210,7 @@ $('getPDF').onclick=guard(async()=>{
   note('Comprobando y registrando el sello…');
   try{await register(true)}
   catch(err){throw Error('Descarga detenida. '+err.message+' No se pudo confirmar un sello vigente.')}
-  note('Sello registrado. Si la descarga no comienza, pulsa Descargar PDF de nuevo.')
+  if(!$('msg').classList.contains('warn'))note('Sello registrado. Si la descarga no comienza, pulsa Descargar PDF de nuevo.')
  }
  const link=document.createElement('a');
  link.href=pdfURL;link.download=draft.folio+'.pdf';
