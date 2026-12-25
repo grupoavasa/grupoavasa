@@ -1,0 +1,17 @@
+.av-year{background:#093448;color:#f4ddbc;text-align:center;padding:8px;font:15px Georgia;letter-spacing:.05em}
+#av-app{overflow-wrap:anywhere}
+#av-app .av-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:16px;margin:24px 0}
+#av-app .av-links a{padding:24px;background:white;border:1px solid #dbe4e3;border-top:4px solid #bea176;border-radius:6px;text-decoration:none}
+#av-app .av-links a:hover{background:#e6f2f1}
+#av-app .av-links strong{display:block;font:26px Georgia;color:#0c3549;margin-bottom:6px}
+#av-app .av-id{background:#07394f;color:white;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px;flex-wrap:wrap;border-radius:7px}
+#av-app .av-id button,#av-app .av-id a{color:#ffe3b5;background:transparent;padding:0}
+#av-app .av-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(230px,310px);gap:32px;margin:22px 0}
+#av-app canvas{width:100%;max-width:300px;box-shadow:0 4px 18px #1232;border-radius:11px;display:block;margin:auto}
+#av-app form{display:grid;gap:16px;max-width:670px}
+#av-app input,#av-app select{min-width:0;max-width:100%}
+#av-app .metric b{font:26px Georgia}
+#av-app .av-good{color:#07694d}
+#av-app .av-bad{color:#932d21}
+#av-note:not(:empty){position:sticky;top:4px;z-index:4}
+@media(max-width:700px){#av-app .av-split{grid-template-columns:100%}}

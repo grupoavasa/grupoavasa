@@ -46,7 +46,7 @@ async function save(next,message,pdf){
  const updated=await call(api,{op:'save',revision:base,data:next});
  base=updated.revision;data=next;render();note('Cambios guardados. Actualiza la página pública para verlos.')
 }
-function tab(){const id=['jobs','press','personal','redes','editor','archivos','historial','sellos','resumen'].includes(location.hash.slice(1))?location.hash.slice(1):'resumen';for(const a of document.querySelectorAll('.tabs a')){let active=a.hash==='#'+id;$(a.hash.slice(1)).hidden=!active;if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}window.scrollTo(0,0)}
+function tab(){const id=['credenciales','jobs','press','personal','redes','editor','archivos','historial','sellos','resumen'].includes(location.hash.slice(1))?location.hash.slice(1):'resumen';for(const a of document.querySelectorAll('.tabs a')){let active=a.hash==='#'+id;$(a.hash.slice(1)).hidden=!active;if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}window.scrollTo(0,0);if(id==='credenciales')window.dispatchEvent(new Event('avasa-badge'))}
 window.onhashchange=tab;
 async function enter(){
  await load();$('login').hidden=true;$('work').hidden=false;$('exit').hidden=false;
