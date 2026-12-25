@@ -29,11 +29,52 @@ async function save(next,message,pdf){
  let t=await request('/git/trees',{base_tree:tree,tree:list}),c=await request('/git/commits',{message,tree:t.sha,parents:[prev]});
  await request('/git/refs/heads/main',{sha:c.sha,force:false},'PATCH');base=c.sha;tree=t.sha;data=next;render();note('Cambios guardados en GitHub. El sitio puede tardar unos minutos en actualizarse.')
 }
-function tab(){const id=['editor','archivos','historial','sellos','resumen'].includes(location.hash.slice(1))?location.hash.slice(1):'resumen';for(const a of document.querySelectorAll('.tabs a')){let active=a.hash==='#'+id;$(a.hash.slice(1)).hidden=!active;if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}window.scrollTo(0,0)}
+function tab(){const id=['jobs','press','personal','redes','editor','archivos','historial','sellos','resumen'].includes(location.hash.slice(1))?location.hash.slice(1):'resumen';for(const a of document.querySelectorAll('.tabs a')){let active=a.hash==='#'+id;$(a.hash.slice(1)).hidden=!active;if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}window.scrollTo(0,0)}
 window.onhashchange=tab;
 async function enter(){await load();$('login').hidden=true;$('work').hidden=false;$('exit').hidden=false;$('mode').textContent=demo?'Prueba local · No puedes publicar ni registrar sellos.':'Cuenta conectada · grupoavasa';tab()}
 $('auth').onsubmit=guard(async()=>{key=$('secret').value.trim();$('secret').value='';demo=false;try{if(!key.startsWith('github_pat_'))throw Error('Utiliza un token específico de GitHub.');let user=await request('/user');if(String(user.id)!=='373355903')throw Error('Se requiere la cuenta de Grupo AVASA.');await enter()}catch(e){key='';throw e}});
 $('exit').onclick=()=>{key='';location.reload()};$('demo').onclick=guard(async()=>{demo=true;key='';$('secret').value='';await enter()});$('refresh').onclick=guard(load);
+const networks=window.avNetworks;
+for(const [id,label] of Object.entries(networks.labels)){
+ const l=el('label',label),input=el('input','');input.type='url';input.id='social-'+id;input.placeholder='https://'+networks.hosts[id][0]+'/…';l.append(input);$('socialFields').append(l)
+}
+$('socialForm').onsubmit=guard(async()=>{
+ check();const social={};
+ for(const [id,label] of Object.entries(networks.labels)){
+  const url=$('social-'+id).value.trim();
+  if(url&&!networks.valid(url,networks.hosts[id]))throw Error('Revisa el enlace oficial de '+label+'. Usa https y el dominio de esa red.');
+  if(url)social[id]=url
+ }
+ await save({...data,social},'Actualizar redes sociales de Grupo AVASA')
+});
+function renderCMS(){
+ for(const id of Object.keys(networks.labels))$('social-'+id).value=data.social?.[id]||'';
+ for(const kind of ['jobs','press']){
+  const list=$(kind+'List'),items=data[kind]||[];list.replaceChildren();
+  if(!items.length)list.append(el('p',kind==='jobs'?'No hay vacantes registradas.':'No hay comunicados registrados.'));
+  for(const x of [...items].reverse()){
+   const row=el('div','');row.className='item';row.append(el('b',x.title),el('p',x.company+' · '+x.date+(x.until&&x.until<dateNow()?' · Cerrada':'')));
+   const edit=el('button','Editar'),del=el('button','Retirar');edit.className='light';del.className='danger';
+   edit.onclick=()=>{const form=$(kind+'Form');for(const field of form.querySelectorAll('[name]'))field.value=x[field.name]||'';form.elements.title.focus();form.scrollIntoView({block:'start'})};
+   del.onclick=guard(async()=>{check();if(!confirm('¿Retirar «'+x.title+'» de la página pública? El historial de GitHub conservará el contenido.'))return;await save({...data,[kind]:data[kind].filter(i=>i.id!==x.id)},'Retirar publicación del sitio');$(kind+'Form').reset()});
+   row.append(edit,document.createTextNode(' '),del);list.append(row)
+  }
+ }
+}
+for(const kind of ['jobs','press']){
+ const form=$(kind+'Form');form.onsubmit=guard(async()=>{
+ check();const obj=Object.fromEntries(new FormData(form));for(const k in obj)obj[k]=obj[k].trim();
+ if(!obj.title||!obj.company||!obj.body||kind==='jobs'&&(!obj.place||!obj.department))throw Error('Completa los campos obligatorios.');
+ if(obj.url&&!networks.valid(obj.url))throw Error('El enlace debe empezar con https://');
+ if(obj.until&&obj.until<dateNow())throw Error('La fecha de cierre ya pasó.');
+ const items=data[kind]||[],old=items.find(i=>i.id===obj.id);
+ if(obj.id&&!old)throw Error('La publicación ya no está disponible.');
+ obj.id=old?.id||crypto.randomUUID();obj.date=old?.date||dateNow();
+ if(!confirm('¿Publicar «'+obj.title+'» en '+(kind==='jobs'?'Bolsa de trabajo':'Prensa')+'? El texto y el enlace serán públicos.'))return;
+ await save({...data,[kind]:old?items.map(i=>i.id===old.id?obj:i):[...items,obj]},'Actualizar '+(kind==='jobs'?'bolsa de trabajo':'sala de prensa'));form.reset()
+ })
+}
+
 function nextFolio(){
  const prefix='AVS-CHH-'+$('date').value.slice(0,4)+'-';
  const n=data.seals.reduce((v,x)=>x.folio?.startsWith(prefix)?Math.max(v,Number(x.folio.slice(prefix.length))):v,0);
@@ -41,6 +82,7 @@ function nextFolio(){
 }
 $('date').onchange=nextFolio;
 function render(){
+ renderCMS();
  if(!draft)nextFolio();
  const s=data.seals,p=data.pdfs;$('stats').replaceChildren();for(let [label,n] of [['PDF en catálogo',p.length],['Sellos vigentes',s.filter(x=>!x.revoked).length],['Revocados',s.filter(x=>x.revoked).length],['Emisiones totales',s.length]]){let m=el('div',label);m.className='metric';m.prepend(el('b',n));$('stats').append(m)}
  $('counts').replaceChildren();for(let a in names)$('counts').append(el('p',names[a]+' · '+p.filter(x=>x.area===a).length+' PDF · '+s.filter(x=>x.area===a).length+' emisiones'));
