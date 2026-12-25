@@ -24,3 +24,11 @@ document.querySelector('#form').onsubmit=async e=>{
  show('El archivo no coincide. No se pudo confirmar que sea el original registrado.','error')
  }catch{if(ticket===seq)show('Registro no disponible en este momento. No se ha verificado el documento. Intenta de nuevo más tarde.','error')}
 }
+function scan(){
+ const stamp=location.hash.slice(1);
+ if(!/^(?:AVS[0-9]{4}CHH[A-Z0-9]{128}|AVASA(?:-[A-F0-9]{8}){4})$/.test(stamp))return;
+ file.value='';code.value=stamp;history.replaceState(null,'',location.pathname);
+ document.querySelector('#form').requestSubmit();
+}
+window.addEventListener('hashchange',scan);
+scan();
