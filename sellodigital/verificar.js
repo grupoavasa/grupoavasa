@@ -6,7 +6,7 @@ let seq=0;
 document.querySelector('#form').oninput=()=>{++seq;result.hidden=true};
 document.querySelector('#form').onsubmit=async e=>{
  e.preventDefault();const ticket=++seq;let normalized=code.value.toUpperCase().replace(/[-\s]/g,''),f=file.files[0];
- if(!/^AVASA[A-F0-9]{32}$/.test(normalized))return show('Revisa el formato. El sello lleva AVASA y cuatro grupos de ocho caracteres.','warn');
+ if(!/^(?:AVASA[A-F0-9]{32}|AVS[0-9]{4}CHH[A-Z0-9]{128})$/.test(normalized))return show('Revisa el formato. Copia el sello completo, incluidas ambas líneas si está dividido.','warn');
  if(f&&f.size>50000000)return show('El archivo excede 50 MB. Solicita el original al emisor.','warn');
  show('Consultando el registro de AVASA…');
  try{
@@ -15,7 +15,7 @@ document.querySelector('#form').onsubmit=async e=>{
  if(!r.ok)throw Error();let data=await r.json();if(data.encoding==='base64')data=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(data.content),c=>c.charCodeAt(0))));if(data.version!==1||!Array.isArray(data.seals))throw Error();
  let x=data.seals.find(s=>s.id===id);if(ticket!==seq)return;
  if(!x)return show('Sello no encontrado. Comprueba el código o consulta con el emisor.','warn');
- const info=(x.area==='grupo'?'Grupo AVASA':'AVASA Desarrollos Inmobiliarios')+' · Fecha del documento '+x.date+' · Registro '+new Date(x.issued).toLocaleDateString('es-MX',{timeZone:'America/Ciudad_Juarez'})+'. ';
+ const info=(x.folio?'Folio '+x.folio+' · ':'')+(x.area==='grupo'?'Grupo AVASA':'AVASA Desarrollos Inmobiliarios')+' · Fecha del documento '+x.date+' · Registro '+new Date(x.issued).toLocaleDateString('es-MX',{timeZone:'America/Ciudad_Juarez'})+'. ';
  if(x.revoked)return show('Sello revocado. '+info+'Revocación registrada el '+new Date(x.revoked).toLocaleDateString('es-MX',{timeZone:'America/Ciudad_Juarez'})+'.','error');
  if(!f)return show('Código vigente. '+info+'Falta comparar el archivo para confirmar su contenido.','warn');
  const h=await digest(await f.arrayBuffer());if(ticket!==seq)return;
