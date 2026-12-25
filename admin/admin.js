@@ -6,7 +6,7 @@ let key='',data,base,busy=false,draft,templates=[],demo=false;
 const hex=b=>Array.from(new Uint8Array(b),v=>v.toString(16).padStart(2,'0')).join(''),hash=b=>crypto.subtle.digest('SHA-256',typeof b==='string'?enc.encode(b):b).then(hex),normalize=s=>s.toUpperCase().replace(/[-\s]/g,'');
 function note(s='',type=''){ $('msg').className=s?'notice '+type:'';$('msg').textContent=s }
 function el(t,s){let n=document.createElement(t);n.textContent=s;return n}
-function guard(fn){return async e=>{e?.preventDefault();if(busy)return;busy=true;note('Procesando…');let b=e?.submitter||e?.currentTarget;const locked=e?.target?.matches?.('#letter,#issue,#getPDF')?[...document.querySelectorAll('#editor input,#editor textarea,#editor select,#editor button')]:[];
+function guard(fn){return async e=>{e?.preventDefault();if(busy)return;busy=true;note('Procesando…');let b=e?.submitter||e?.currentTarget;const locked=e?.target?.matches?.('#letter,#issue,#getPDF,#sendContract')?[...document.querySelectorAll('#editor input,#editor textarea,#editor select,#editor button')]:[];
  locked.forEach(item=>item.disabled=true);if(b?.tagName==='BUTTON')b.disabled=true;try{await fn(e);if($('msg').textContent==='Procesando…')note()}catch(x){note(x.message,'error')}finally{busy=false;locked.forEach(item=>item.disabled=false);if(b)b.disabled=false}}}
 function dateNow(){let parts=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Ciudad_Juarez',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());return ['year','month','day'].map(k=>parts.find(p=>p.type===k).value).join('-')}
 $('date').value=dateNow();
@@ -214,11 +214,26 @@ let pdfURL='',pdfCopy=null;
 function clearDraft(){pdfCopy=null;if(pdfURL)URL.revokeObjectURL(pdfURL);pdfURL='';if($('get').href)URL.revokeObjectURL($('get').href);$('get').removeAttribute('href'); $('getPDF').hidden=true;draft=null;$('ready').hidden=true;$('issue').reset()}
 $('letter').oninput=clearDraft;
 const isDG=t=>/direcciongeneral/.test(t.name.normalize('NFD').toLowerCase().replace(/[^a-z]/g,''));
-let hiring=false;
+let hiring=false,recipient=null;
+$('sendContract').onclick=guard(async()=>{
+ check()
+ if(!hiring||!recipient||!pdfCopy||!draft?.pdf)throw Error('Vuelve a generar el contrato.')
+ if(!confirm('¿Registrar el sello y compartir el contrato '+draft.folio+' con '+recipient.nombre+' · '+recipient.numero+' en AVASA Digital? Revisa que los datos y las condiciones estén correctos.'))return
+ const form=new FormData()
+ form.append('persona',recipient.empleado)
+ form.append('folio',draft.folio)
+ form.append('pdf',pdfCopy,draft.folio+'.pdf')
+ await register(true)
+ const response=await fetch(api.replace('avasa-web','avasa-contratos'),{method:'POST',body:form,headers:{Authorization:'Bearer '+key},cache:'no-store'})
+ if(!response.ok)throw Error((await response.json()).error||'No se compartió el contrato. Revisa tu sesión.')
+ $('sendContract').hidden=true
+ $('autoInfo').textContent='Contrato disponible para firma en la cuenta de '+recipient.nombre+'.'
+ note('Contrato compartido en AVASA Digital.')
+});
 window.addEventListener('avasa-contract',({detail:x})=>{
  if(!key||demo||busy)return;
  if(($('body').value||draft)&&!confirm('¿Reemplazar el documento actual por el borrador del contrato?'))return;
- clearDraft();hiring=true;
+ clearDraft();hiring=true;recipient=x;
  $('date').value=dateNow();nextFolio();
  $('area').value=/desarrollos/i.test(x.empresa)?'desarrollos':'grupo';
  const dg=templates.findIndex(isDG);
@@ -244,7 +259,7 @@ window.addEventListener('avasa-contract',({detail:x})=>{
  $('contractHelp').hidden=false;$('cancelContract').hidden=false;
  $('contractHelp').textContent='Borrador para revisión. Verifica emisor, representante y condiciones. Sustituye los campos entre corchetes antes de generar. '+(dg<0?'Importa el DOCX de Dirección General y selecciónalo en Membrete.':'Verifica el membrete de Dirección General seleccionado.');
 });
-$('cancelContract').onclick=()=>{if(confirm('¿Descartar el borrador y volver al editor normal?')){clearDraft();hiring=false;$('letter').reset();$('date').value=dateNow();nextFolio();$('contractHelp').hidden=true;$('cancelContract').hidden=true}};
+$('cancelContract').onclick=()=>{if(confirm('¿Descartar el borrador y volver al editor normal?')){clearDraft();hiring=false;recipient=null;$('letter').reset();$('date').value=dateNow();nextFolio();$('contractHelp').hidden=true;$('cancelContract').hidden=true}};
 
 $('letter').onsubmit=guard(async()=>{
  clearDraft();const area=$('area').value,date=$('date').value,sel=$('template').value;
@@ -272,6 +287,8 @@ $('letter').onsubmit=guard(async()=>{
   $('getPDF').hidden=false
  }
  draft=info;
+ $('sendContract').hidden=!hiring||!pdf||demo;
+ if(hiring)$('sendContract').textContent='Enviar a firma · '+recipient.nombre+' · '+recipient.numero;
  $('get').href=URL.createObjectURL(new Blob([output],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}));$('get').download=folio+'.docx';$('proof').textContent=stamp+' · Sin registrar';$('ready').hidden=false;$('ready').scrollIntoView({block:'center'})
 });
 async function register(auto){

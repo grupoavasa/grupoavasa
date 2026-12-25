@@ -22,7 +22,7 @@ async function api(op,data={},portal=false){
 }
 function form(id,fn){$(id).onsubmit=e=>{e.preventDefault();run(()=>fn(Object.fromEntries(new FormData(e.target))))}}
 function login(){
- view.innerHTML=embedded?'<p>Inicia sesión como administrador para emitir credenciales.</p>':'<section><h2>Acceso de personal</h2><form id="av-login"><label>Usuario<input name="usuario" required autocomplete="username"></label><label>Contraseña<input type="password" name="password" required autocomplete="current-password"></label><button>Entrar</button></form><p><a href="/portal/#activar">Activar mi cuenta</a></p></section>'
+ view.innerHTML=embedded?'<p>Inicia sesión como administrador para emitir credenciales.</p>':'<section class="av-access"><div class="av-intro"><small>GRUPO AVASA</small><h1>Tu espacio de trabajo</h1><p>Consulta tus documentos y gestiona tu jornada desde AVASA Digital.</p><ul><li>Contratos y firma electrónica</li><li>Credencial digital con QR</li><li>Asistencia y solicitudes</li></ul></div><div class="av-enter"><h2>Iniciar sesión</h2><form id="av-login"><label>Usuario<input name="usuario" required autocomplete="username"></label><label>Contraseña<input type="password" name="password" required autocomplete="current-password"></label><button>Entrar a mi cuenta</button></form><p>¿Primera vez? <a href="/portal/#activar">Activar cuenta</a></p></div></section>'
  if(!embedded)form('login',async data=>{sessionStorage.setItem(key,(await api('login',data,true)).token);await refresh()})
 }
 const pic=async src=>{const im=new Image();im.src=src;await im.decode();return im}
@@ -146,7 +146,7 @@ async function account(){
  })
 }
 function welcome(){
- view.innerHTML='<div class="av-welcome"><h1>Bienvenido a AVASA Digital</h1><p>Tu espacio para trabajar o postularte en Grupo AVASA.</p></div><div class="av-options"><article><svg viewBox="0 0 96 76" aria-hidden="true"><rect x="9" y="14" width="78" height="54" rx="7"/><rect x="36" y="7" width="24" height="14" rx="4" fill="white"/><circle cx="32" cy="36" r="8"/><path d="M18 57c0-15 28-15 28 0M55 34h21M55 44h21M55 54h13"/></svg><h2>Empleados</h2><p>Descarga tu credencial, registra tu asistencia y solicita vacaciones, permisos o préstamos.</p><a class="action" href="/digital/#ingresar">Iniciar sesión →</a><a href="/portal/#activar">Activar cuenta</a></article><article><svg viewBox="0 0 96 76" aria-hidden="true"><path d="M18 36V10h43l14 14v12M61 10v14h14M28 26h23M28 34h36M8 28h10M75 28h12v37H9L5 28M8 65l10-23h74L82 65Z"/></svg><h2>Postulantes</h2><p>Envía tu CV y documentos a la empresa de tu interés. Puedes postularte sin cuenta.</p><a class="action" href="/cuenta/#registro">Crear cuenta →</a><a href="/cuenta/">Iniciar sesión</a><a href="/postulantes/">Enviar mi CV sin cuenta</a></article></div>'+faq()
+ view.innerHTML='<div class="av-welcome"><h1>Bienvenido a AVASA Digital</h1><p>Tu espacio para trabajar o postularte en Grupo AVASA.</p></div><div class="av-options"><article><svg viewBox="0 0 96 76" aria-hidden="true"><rect x="9" y="14" width="78" height="54" rx="7"/><rect x="36" y="7" width="24" height="14" rx="4" fill="white"/><circle cx="32" cy="36" r="8"/><path d="M18 57c0-15 28-15 28 0M55 34h21M55 44h21M55 54h13"/></svg><h2>Empleados</h2><p>Revisa y firma tu contrato, descarga tu credencial y administra tu asistencia y solicitudes.</p><a class="action" href="/digital/#ingresar">Iniciar sesión →</a><a href="/portal/#activar">Activar cuenta</a></article><article><svg viewBox="0 0 96 76" aria-hidden="true"><path d="M18 36V10h43l14 14v12M61 10v14h14M28 26h23M28 34h36M8 28h10M75 28h12v37H9L5 28M8 65l10-23h74L82 65Z"/></svg><h2>Postulantes</h2><p>Envía tu CV y documentos a la empresa de tu interés. Puedes postularte sin cuenta.</p><a class="action" href="/cuenta/#registro">Crear cuenta →</a><a href="/cuenta/">Iniciar sesión</a><a href="/postulantes/">Enviar mi CV sin cuenta</a></article></div>'+faq()
 }
 async function talent(op,data={}){
  const upload=data instanceof FormData,headers=upload?{}:{'Content-Type':'application/json'}
@@ -197,6 +197,22 @@ async function inbox(offset=0){
  if(row.empleado){
  panel.insertAdjacentHTML('beforeend','<p>'+num(detail.number)+' · '+esc(detail.name)+' · Usuario: '+esc(detail.login)+' · '+esc(row.departamento)+'</p><div class="row"><button data-contract>Preparar contrato · Dirección General</button>'+(detail.active?'<button data-card>Generar credencial</button>':'<a href="/portal/#cuentas">Revisar activación en Personal</a>')+'</div>')
  panel.querySelector('[data-contract]').onclick=()=>window.dispatchEvent(new CustomEvent('avasa-contract',{detail:{...row,empresa:firm(row.empresa),nombre:detail.name,numero:num(detail.number),curp:p?.curp}}))
+ const docs=document.createElement('div')
+ panel.append(docs);documentList(docs,row.empleado)
+ const previous=document.createElement('details')
+ previous.innerHTML='<summary>Enviar un contrato ya sellado</summary><form><label>Folio del sello<input required name="folio" placeholder="AVS-CHH-2026-0001" pattern="AVS-CHH-[0-9]{4}-[0-9]{4,8}"></label><label>PDF original registrado en AVASA<input type="file" accept="application/pdf" name="pdf" required></label><button>Enviar a firma</button></form>'
+ panel.append(previous)
+ previous.querySelector('form').onsubmit=e=>{
+ e.preventDefault()
+ const f=e.currentTarget,data=new FormData(f)
+ data.set('persona',row.empleado)
+ if(!confirm('¿Compartir el PDF '+data.get('folio')+' con '+detail.name+' · '+num(detail.number)+'? Verifica el destinatario y el archivo antes de continuar.'))return
+ run(async()=>{
+ const r=await fetch('https://qslrledujufeeltimwec.supabase.co/functions/v1/avasa-contratos',{method:'POST',headers:{Authorization:'Bearer '+token()},body:data})
+ if(!r.ok)throw Error((await r.json()).error||'Revisa el documento y tu sesión.')
+ f.reset();previous.open=false;await documentList(docs,row.empleado);note('Contrato enviado a firma.')
+ })
+ }
  const card=panel.querySelector('[data-card]')
  if(card)card.onclick=()=>run(async()=>{
  selected=row.empleado
@@ -252,7 +268,92 @@ function requests(){
  })
  if(location.hash==='#tramites')$('requests').scrollIntoView()
 }
+async function contracts(data){
+ const r=await fetch('https://qslrledujufeeltimwec.supabase.co/functions/v1/avasa-contratos',{method:'POST',headers:{Authorization:'Bearer '+token(),'Content-Type':'application/json'},body:JSON.stringify(data),cache:'no-store'})
+ if(!r.ok)throw Error((await r.json()).error||'Vuelve a iniciar sesión para consultar tu contrato.')
+ return data.op==='pdf'?r.blob():r.json()
+}
+const localDate=t=>new Date(t).toLocaleString('es-MX',{timeZone:'America/Ciudad_Juarez',dateStyle:'medium',timeStyle:'short'})
+const urls=new Set()
+function release(){for(const u of urls)URL.revokeObjectURL(u);urls.clear()}
+window.addEventListener('pagehide',release)
+function signPad(box,c,reload){
+ box.insertAdjacentHTML('beforeend','<form class="inkform"><h3>Firma electrónica interna</h3><p>Dibuja tu firma con el dedo o el mouse. La copia incluirá tu nombre, número de empleado, fecha y firma.</p><canvas width="600" height="180" aria-label="Dibuja tu firma"></canvas><button class="soft" type="button">Borrar trazo</button><label class="accept"><input type="checkbox" required> He leído y acepto el contrato '+esc(c.folio)+' y lo firmo electrónicamente.</label><label>Confirma tu contraseña de AVASA Digital<input type="password" required autocomplete="current-password"></label><button>Firmar contrato</button><p role="status"></p></form>')
+ const f=box.querySelector('form'),pad=f.querySelector('canvas'),ctx=pad.getContext('2d'),msg=f.querySelector('[role=status]'),pass=f.querySelector('[type=password]')
+ const lines=[]
+ let pointer=null,count=0
+ const point=e=>{const r=pad.getBoundingClientRect();return [Math.max(0,Math.min(600,Math.round((e.clientX-r.left)*600/r.width))),Math.max(0,Math.min(180,Math.round((e.clientY-r.top)*180/r.height)))]}
+ ctx.lineWidth=2;ctx.lineCap='round';ctx.strokeStyle='#092f46'
+ pad.onpointerdown=e=>{
+ if(pointer!==null||lines.length>=150||count>=2500)return
+ pointer=e.pointerId;pad.setPointerCapture(pointer);lines.push([point(e)]);count++
+ }
+ pad.onpointermove=e=>{
+ if(e.pointerId!==pointer||count>=2500)return
+ const line=lines.at(-1),p=point(e)
+ ctx.beginPath();ctx.moveTo(...line.at(-1));ctx.lineTo(...p);ctx.stroke();line.push(p);count++
+ }
+ pad.onlostpointercapture=()=>{pointer=null}
+ f.querySelector('button').onclick=()=>{lines.length=0;count=0;ctx.clearRect(0,0,600,180);msg.textContent=''}
+ f.onsubmit=e=>{
+ e.preventDefault()
+ const strokes=lines.filter(l=>l.length>1)
+ if(strokes.flat().length<5){msg.textContent='Dibuja tu firma antes de continuar.';return}
+ if(!confirm('¿Firmar el contrato '+c.folio+'? La firma quedará registrada y no podrás cambiarla.'))return
+ run(async()=>{
+ const password=pass.value;pass.value=''
+ msg.textContent='Comprobando tu firma…'
+ try{
+ await contracts({op:'sign',id:c.id,huella:c.huella,lines:strokes,accept:true,password})
+ msg.textContent='Firma registrada.'
+ await reload();note('Firma registrada. Ya puedes descargar tu copia.')
+ }catch(err){msg.textContent=err.message}
+ })
+ }
+}
+async function documentList(box,persona){
+ const reload=()=>documentList(box,persona)
+ try{
+ const rows=await contracts({op:'list',persona})
+ box.replaceChildren()
+ if(!rows.length){box.textContent=persona?'Sin contratos enviados.':'Cuando Recursos Humanos comparta tu contrato, aparecerá aquí.';return}
+ for(const c of rows){
+ const item=document.createElement('article')
+ item.className='av-contract'
+ item.innerHTML='<span class="av-status '+(c.firmado?'done':'')+'">'+(c.firmado?'Firmado':'Pendiente de firma')+'</span><h3>'+esc(c.folio)+'</h3><p>'+(c.firmado?'Firmado el ':'Enviado el ')+localDate(c.firmado||c.creado)+'</p><div class="row"><button data-read>'+(c.firmado?'Ver copia firmada':persona?'Ver PDF':'Revisar y firmar')+'</button><button class="soft" data-save>Descargar '+(c.firmado?'firmado':'PDF')+'</button>'+(c.firmado?'<button class="soft" data-original>Descargar original</button>':'')+(persona&&!c.firmado?'<button class="soft" data-remove>Retirar solicitud de firma</button>':'')+'</div><div class="av-reader"></div>'
+ box.append(item)
+ const reader=item.querySelector('.av-reader')
+ const get=async copy=>{
+ const blob=await contracts({op:'pdf',persona,id:c.id,copy})
+ const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await blob.arrayBuffer())),n=>n.toString(16).padStart(2,'0')).join('')
+ if(hash!==(copy?c.huella_copia:c.huella))throw Error('No se pudo comprobar el archivo.')
+ const url=URL.createObjectURL(blob);urls.add(url);return url
+ }
+ const save=copy=>run(async()=>{
+ const a=document.createElement('a');a.href=await get(copy);a.download=c.folio+(copy?'-firmado':'')+'.pdf';a.click()
+ setTimeout(()=>{URL.revokeObjectURL(a.href);urls.delete(a.href)},60000)
+ })
+ item.querySelector('[data-save]').onclick=()=>save(!!c.firmado)
+ if(c.firmado)item.querySelector('[data-original]').onclick=()=>save(false)
+ if(persona&&!c.firmado)item.querySelector('[data-remove]').onclick=()=>run(async()=>{
+ if(confirm('¿Retirar el contrato pendiente '+c.folio+' de la cuenta del empleado?')){await contracts({op:'withdraw',id:c.id,persona});await reload()}
+ })
+ const read=item.querySelector('[data-read]'),label=read.textContent
+ read.onclick=()=>run(async()=>{
+ if(reader.childNodes.length){const u=reader.querySelector('a').href;URL.revokeObjectURL(u);urls.delete(u);reader.replaceChildren();read.textContent=label;return}
+ const url=await get(!!c.firmado)
+ reader.innerHTML='<p><a target="_blank" rel="noopener">Abrir PDF en otra pestaña ↗</a></p><iframe title="Contrato en PDF"></iframe>'
+ reader.querySelector('a').href=url;reader.querySelector('iframe').src=url
+ read.textContent='Cerrar documento'
+ if(!persona&&!c.firmado)signPad(reader,c,reload)
+ if(c.firmado)reader.insertAdjacentHTML('beforeend','<p>El QR corresponde al original. La copia firmada incluye una hoja de constancia.</p>')
+ reader.scrollIntoView({block:'nearest'})
+ })
+ }
+ }catch(e){box.textContent=e.message;const retry=document.createElement('button');retry.textContent='Reintentar';retry.onclick=reload;box.append(retry)}
+}
 async function refresh(){
+ release()
  if(page==='digital'&&!token()&&location.hash!=='#ingresar')return welcome()
  if(!token())return login()
  s=await api('state')
@@ -260,8 +361,9 @@ async function refresh(){
  view.innerHTML=(embedded?'':'<div class="av-id"><span>'+esc(me.nombre)+' · '+esc(me.rol)+' · '+esc(firm(me.empresa))+'</span><button id="av-logout">Cerrar sesión</button></div>')+'<div id="av-content"></div>'
  if(!embedded)$('logout').onclick=()=>run(async()=>{try{await api('logout',{},true)}finally{sessionStorage.removeItem(key);location.replace('/digital/')}})
  const area=$('content')
+ if(page==='digital'&&s.me.rol==='Empleado'){location.replace('/empleados/'+(location.hash==='#tramites'?'#tramites':''));return}
  if(page==='digital'){
- const links=[['empleados/','Mi espacio','Credencial y asistencia'],['empleados/#tramites','Mis solicitudes','Vacaciones, permisos, préstamos y soporte'],['postulantes/','Postulantes','Enviar CV y documentos']]
+ const links=[['empleados/','Mi espacio','Contratos, firma, credencial y asistencia'],['empleados/#tramites','Mis solicitudes','Vacaciones, permisos, préstamos y soporte'],['postulantes/','Postulantes','Enviar CV y documentos']]
  if(s.rh)links.push(['rh/','Recursos Humanos','Postulaciones, credenciales y asistencia'])
  if(s.dir)links.push(['direccion/','Dirección','Proyectos, presupuestos y movimientos'])
  if(s.admin)links.push(['admin/#credenciales','Administración','Gafetes, publicaciones y documentos'],['portal/#cuentas','Empresas y usuarios','Altas, bajas y roles'])
@@ -283,9 +385,26 @@ async function refresh(){
  select.onchange=()=>{if(busy){select.value=selected;return}selected=select.value;run(()=>badge(list.find(p=>p.id===selected),true))}
  await badge(list.find(p=>p.id===selected),true)
  }else if(page==='empleados'){
- area.innerHTML='<section><div class="row"><button id="av-clock">Registrar '+(s.open?'salida':'entrada')+'</button><a href="#tramites">Vacaciones, permisos y préstamos</a></div><div id="av-badge"></div></section><section id="tramites"><div id="av-requests"></div></section><section>'+attendance(false)+'</section>'
- $('clock').onclick=()=>run(async()=>{await api('clock',{id:s.open?.id});await refresh();note('Asistencia registrada.')})
- requests();await badge(me,false)
+ const initials=me.nombre.trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase()
+ const icons={contratos:'M6 3h8l4 4v14H6z M14 3v5h4 M9 12h6 M9 16h4',credencial:'M2 5h20v14H2z M6 10a2 2 0 1 0 4 0a2 2 0 1 0-4 0 M5 16q3-5 6 0 M14 10h5 M14 14h4',tramites:'M4 5h16v16H4z M8 3v4 M16 3v4 M4 10h16 M9 15l2 2 4-4',asistencia:'M21 12a9 9 0 1 0-18 0a9 9 0 1 0 18 0 M12 7v5l4 2'}
+ const tabs={contratos:'Contratos',credencial:'Credencial',tramites:'Solicitudes',asistencia:'Asistencia'}
+ view.querySelector('.av-id span').textContent='AVASA Digital  /  Mi espacio'
+ area.innerHTML='<div class="av-hero"><div class="av-initials">'+esc(initials)+'</div><div><small>'+num(me.numero)+' · '+esc(firm(me.empresa))+'</small><h1>Hola, '+esc(me.nombre.trim().split(/\s+/)[0])+'</h1><div>'+esc(me.card?.puesto||me.rol)+'</div></div><div class="av-shift"><span>'+(s.open?'Jornada en curso':'Sin turno abierto')+'</span><button id="av-clock">Registrar '+(s.open?'salida':'entrada')+'</button></div></div><nav class="av-shortcuts" aria-label="Mi espacio">'+Object.entries(tabs).map(([id,t])=>'<a href="#'+id+'"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="'+icons[id]+'"/></svg>'+t+'</a>').join('')+'</nav><section id="contratos"><h2>Mis contratos</h2><div id="av-docs">Consultando documentos…</div></section><section id="credencial"><h2>Mi credencial</h2><div id="av-badge"></div></section><section id="tramites"><div id="av-requests"></div></section><section id="asistencia">'+attendance(false)+(s.clock.some(x=>x.persona===me.id)?'':'<p>Aún no tienes registros de asistencia.</p>')+'</section><div class="row"><a href="/portal/#cuenta">Ajustes de cuenta</a><a href="/portal/#solicitudes">Estado de solicitudes</a></div>'
+ function show(){
+ const id=Object.hasOwn(tabs,location.hash.slice(1))?location.hash.slice(1):'contratos'
+ for(const k in tabs){
+ document.getElementById(k).hidden=k!==id
+ area.querySelector('a[href="#'+k+'"]').setAttribute('aria-current',k===id?'page':'false')
+ }
+ }
+ window.onhashchange=show;show()
+ $('clock').onclick=()=>run(async()=>{
+ if(!confirm('¿Registrar tu '+(s.open?'salida':'entrada')+' ahora?'))return
+ await api('clock',{id:s.open?.id});await refresh();note('Asistencia registrada.')
+ })
+ requests()
+ documentList($('docs'))
+ try{await badge(me,false)}catch(e){$('badge').textContent='No se pudo cargar tu credencial. Actualiza la página para reintentar.'}
  }else if(page==='direccion'&&s.dir){
  area.innerHTML='<section><div class="grid">'+metric('Cuentas activadas',s.staff.length)+metric('Credenciales vigentes',s.staff.filter(p=>p.vigente).length)+metric('Empresas',s.companies.length)+'</div><p><a href="/portal/#solicitudes">Revisar solicitudes</a></p><div id="av-ops"></div></section>';ledger(false)
  }else area.textContent='Tu cuenta no tiene acceso a esta sección.'
