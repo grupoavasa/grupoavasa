@@ -107,7 +107,57 @@ function ledger(it){
  form('entry',async data=>{await api('operation',data);await refresh();note('Registro guardado.')})
  $('ops').querySelectorAll('[data-close]').forEach(btn=>btn.onclick=()=>run(async()=>{if(confirm('¿Cerrar el registro y retirarlo de los pendientes?')){await api('close',{id:btn.dataset.close});await refresh()}}))
 }
+function welcome(){
+ view.innerHTML='<div class="av-welcome"><h1>Bienvenido a AVASA Digital</h1><p>Tu espacio para trabajar o postularte en Grupo AVASA.</p></div><div class="av-options"><article><svg viewBox="0 0 96 76" aria-hidden="true"><rect x="9" y="14" width="78" height="54" rx="7"/><rect x="36" y="7" width="24" height="14" rx="4" fill="white"/><circle cx="32" cy="36" r="8"/><path d="M18 57c0-15 28-15 28 0M55 34h21M55 44h21M55 54h13"/></svg><h2>Empleados</h2><p>Descarga tu credencial, registra tu asistencia y solicita vacaciones, permisos o préstamos.</p><a class="action" href="/digital/#ingresar">Iniciar sesión →</a></article><article><svg viewBox="0 0 96 76" aria-hidden="true"><path d="M18 36V10h43l14 14v12M61 10v14h14M28 26h23M28 34h36M8 28h10M75 28h12v37H9L5 28M8 65l10-23h74L82 65Z"/></svg><h2>Postulantes</h2><p>Envía tu CV y documentos a la empresa de tu interés. Puedes postularte sin cuenta.</p><a class="action" href="/postulantes/">Enviar mi CV →</a></article></div>'
+}
+async function talent(op,data={}){
+ const upload=data instanceof FormData,headers=upload?{}:{'Content-Type':'application/json'}
+ if(!upload&&op!=='companies')headers.Authorization='Bearer '+token()
+ const r=await fetch('https://qslrledujufeeltimwec.supabase.co/functions/v1/avasa-talento',{method:'POST',headers,body:upload?data:JSON.stringify({op,...data}),cache:'no-store'})
+ if(!r.ok)throw Error((await r.json()).error||'Acceso restringido. Vuelve a iniciar sesión.')
+ return op==='file'?r.blob():r.json()
+}
+async function apply(){
+ const firms=await talent('companies')
+ view.innerHTML='<section class="av-narrow"><h2>Envía tu CV</h2><p>Consulta la <a href="/bolsa-de-trabajo/">bolsa de trabajo</a> o indica el puesto que te interesa.</p><form id="av-apply"><label>Nombre completo<input name="nombre" autocomplete="name" minlength="2" maxlength="120" required></label><label>Correo electrónico<input type="email" name="correo" autocomplete="email" maxlength="200" required></label><label>Empresa<select name="empresa" required><option value="">Selecciona la empresa</option>'+firms.map(x=>option(x.id,x.nombre)).join('')+'</select></label><label>Puesto de interés<input name="puesto" required minlength="2" maxlength="120"></label><small>Archivos PDF de hasta 3 MB cada uno. Evita adjuntar identificaciones, datos bancarios o información médica.</small><label>Currículum<input type="file" name="cv" required accept="application/pdf"></label><label>Portafolio o documento adicional (opcional)<input type="file" name="extra" accept="application/pdf"></label><input name="web" hidden><label><input type="checkbox" name="consent" value="si" required> Autorizo a Grupo AVASA y a la empresa seleccionada a revisar mis documentos y contactarme para el proceso de selección.</label><small>Para solicitar el retiro de tus documentos escribe a contacto@proyectos.grupoavasa.mx con tu folio.</small><button>Enviar postulación</button></form></section>'
+ form('apply',async()=>{
+ const data=new FormData($('apply'))
+ for(const name of ['cv','extra'])if(data.get(name).size>3145728)throw Error('Cada archivo debe pesar hasta 3 MB.')
+ const res=await talent('send',data)
+ view.innerHTML='<section><h2>Postulación recibida</h2><p>Guarda tu folio <strong>'+esc(res.folio)+'</strong> para futuras consultas.</p><a href="/digital/">Volver a AVASA Digital</a></section>';scrollTo(0,0)
+ })
+}
+async function inbox(offset=0){
+ const rows=await talent('list',{offset})
+ const box=$('inbox')
+ box.innerHTML='<h3>Postulaciones</h3>'+(rows.length?'':'No hay más postulaciones.')+rows.map((x,i)=>'<div class="item"><b>'+esc(x.nombre)+' · '+esc(x.puesto)+'</b>'+esc(firm(x.empresa))+' · '+esc(x.correo)+' · '+date(x.creada.slice(0,10))+' · '+esc(x.id.slice(0,12).toUpperCase())+'<div class="row"><button data-file="0">Descargar CV</button>'+(x.extra?'<button data-file="1">Documento adicional</button>':'')+'<label>Estado<select>'+['Recibida','En revisión','Entrevista','Finalizada'].map(t=>option(t,t)).join('')+'</select></label><button data-remove>Eliminar expediente</button></div></div>').join('')+'<div class="row">'+(offset?'<button id="av-back">Anterior</button>':'')+(rows.length===50?'<button id="av-next">Siguiente</button>':'')+'</div>'
+ if(offset)$('back').onclick=()=>run(()=>inbox(offset-50))
+ if(rows.length===50)$('next').onclick=()=>run(()=>inbox(offset+50))
+ box.querySelectorAll('.item').forEach((el,i)=>{
+ const {id,estado}=rows[i],sel=el.querySelector('select');sel.value=estado
+ sel.onchange=()=>run(async()=>{await talent('status',{id,estado:sel.value});note('Estado actualizado.')})
+ el.querySelector('[data-remove]').onclick=()=>run(async()=>{if(confirm('¿Eliminar definitivamente la postulación y sus documentos?')){await talent('remove',{id});await inbox(offset)}})
+ el.querySelectorAll('[data-file]').forEach(btn=>btn.onclick=()=>run(async()=>{
+ const index=Number(btn.dataset.file),blob=await talent('file',{id,index}),a=document.createElement('a')
+ a.href=URL.createObjectURL(blob);a.download=(index?'Anexo-':'CV-')+id.slice(0,12)+'.pdf';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+ }))
+ })
+}
+function requests(){
+ $('requests').innerHTML='<h2>Mis solicitudes</h2><form id="av-service"><label>Trámite<select name="tipo"><option>Vacaciones</option><option>Permiso</option><option>Préstamo</option><option>Constancia de trabajo</option><option>Soporte técnico</option></select></label><div id="av-fields"></div><label>Comentarios<textarea name="comentarios" maxlength="2000" placeholder="Agrega información para el área responsable"></textarea></label><button>Enviar solicitud</button></form><p><a href="/portal/#solicitudes">Consultar estado y respuestas →</a></p>'
+ const tipo=$('service').elements.tipo
+ tipo.onchange=()=>{$('fields').innerHTML=tipo.value==='Préstamo'?'<label>Monto solicitado en pesos mexicanos<input required type="number" name="importe" min="1" step=".01"></label><small>Sujeto a revisión de Recursos Humanos. No incluyas datos bancarios.</small>':['Vacaciones','Permiso'].includes(tipo.value)?'<div class="grid"><label>Desde<input required type="date" name="desde" min="'+s.today+'"></label><label>Hasta<input required type="date" name="hasta" min="'+s.today+'"></label></div>':'<label>Descripción<input name="descripcion" required maxlength="300"></label>'}
+ tipo.onchange()
+ form('service',async d=>{
+ if(d.desde&&d.hasta<d.desde)throw Error('La fecha final debe ser igual o posterior a la inicial.')
+ const detalle=(d.desde?'Del '+date(d.desde)+' al '+date(d.hasta):d.importe?'Monto solicitado de $'+d.importe+' MXN':d.descripcion)+'\n'+d.comentarios
+ await api('ticket',{area:d.tipo==='Soporte técnico'?'Tecnología':'Recursos Humanos',asunto:d.tipo,detalle},true)
+ $('service').reset();tipo.onchange();note('Solicitud enviada. Consulta su avance en el portal.')
+ })
+ if(location.hash==='#tramites')$('requests').scrollIntoView()
+}
 async function refresh(){
+ if(page==='digital'&&!token()&&location.hash!=='#ingresar')return welcome()
  if(!token())return login()
  s=await api('state')
  const me=s.staff.find(p=>p.id===s.me.id)
@@ -115,8 +165,8 @@ async function refresh(){
  if(!embedded)$('logout').onclick=()=>run(async()=>{try{await api('logout',{},true)}finally{sessionStorage.removeItem(key);location.replace('/digital/')}})
  const area=$('content')
  if(page==='digital'){
- const links=[['empleados/','Mi espacio','Credencial y asistencia'],['portal/#solicitudes','Solicitudes','Permisos, vacaciones y soporte técnico']]
- if(s.rh)links.push(['rh/','Recursos Humanos','Credenciales y asistencia del personal'])
+ const links=[['empleados/','Mi espacio','Credencial y asistencia'],['empleados/#tramites','Mis solicitudes','Vacaciones, permisos, préstamos y soporte'],['postulantes/','Postulantes','Enviar CV y documentos']]
+ if(s.rh)links.push(['rh/','Recursos Humanos','Postulaciones, credenciales y asistencia'])
  if(s.dir)links.push(['direccion/','Dirección','Proyectos, presupuestos y movimientos'])
  if(s.admin)links.push(['admin/#credenciales','Administración','Gafetes, publicaciones y documentos'],['portal/#cuentas','Empresas y usuarios','Altas, bajas y roles'])
  links.push(['portal/#cuenta','Mi cuenta','Cambiar contraseña'])
@@ -125,6 +175,10 @@ async function refresh(){
  }else if(page==='rh'&&s.rh){
  const list=s.staff.filter(p=>p.manage)
  area.innerHTML='<p><a href="/portal/#solicitudes">Solicitudes</a> · <a href="/digital/">AVASA Digital</a>'+(s.admin?' · <a href="/portal/#cuentas">Dar de alta personal</a>':'')+'</p><label>Empleado con cuenta activada<select id="av-person">'+list.map(p=>option(p.id,num(p.numero)+' · '+p.nombre+' · '+firm(p.empresa))).join('')+'</select></label><div id="av-badge"></div>'+(embedded?'':attendance(true))
+ if(!embedded){
+ area.insertAdjacentHTML('afterbegin','<details><summary>Postulaciones y CV</summary><div id="av-inbox"></div></details>')
+ $('inbox').parentNode.ontoggle=e=>{if(e.target.open)inbox().catch(err=>note(err.message,true))}
+ }
  if(!list.length){$('badge').textContent='No hay cuentas disponibles para emitir credenciales.';return}
  const select=$('person')
  if(list.some(p=>p.id===selected))select.value=selected
@@ -132,9 +186,9 @@ async function refresh(){
  select.onchange=()=>{if(busy){select.value=selected;return}selected=select.value;run(()=>badge(list.find(p=>p.id===selected),true))}
  await badge(list.find(p=>p.id===selected),true)
  }else if(page==='empleados'){
- area.innerHTML='<section><div class="row"><button id="av-clock">Registrar '+(s.open?'salida':'entrada')+'</button><a href="/portal/#solicitudes">Solicitar vacaciones, permisos o soporte</a></div><div id="av-badge"></div>'+attendance(false)+'</section>'
+ area.innerHTML='<section><div class="row"><button id="av-clock">Registrar '+(s.open?'salida':'entrada')+'</button><a href="#tramites">Vacaciones, permisos y préstamos</a></div><div id="av-badge"></div></section><section id="tramites"><div id="av-requests"></div></section><section>'+attendance(false)+'</section>'
  $('clock').onclick=()=>run(async()=>{await api('clock',{id:s.open?.id});await refresh();note('Asistencia registrada.')})
- await badge(me,false)
+ requests();await badge(me,false)
  }else if(page==='direccion'&&s.dir){
  area.innerHTML='<section><div class="grid">'+metric('Cuentas activadas',s.staff.length)+metric('Credenciales vigentes',s.staff.filter(p=>p.vigente).length)+metric('Empresas',s.companies.length)+'</div><p><a href="/portal/#solicitudes">Revisar solicitudes</a></p><div id="av-ops"></div></section>';ledger(false)
  }else area.textContent='Tu cuenta no tiene acceso a esta sección.'
@@ -147,7 +201,9 @@ async function verify(){
  const v=await api('verify',{codigo})
  $('result').innerHTML='<h2 class="'+(v.estado==='Vigente'?'av-good':'av-bad')+'">'+esc(v.estado)+'</h2>'+(v.numero?'<h3>'+num(v.numero)+' · '+esc(v.iniciales)+'</h3><p>'+esc(v.empresa)+' · '+esc(v.puesto)+'</p><p>Vigencia hasta el '+date(v.vence)+'</p><p>Compara los datos y la fotografía del gafete con la persona que lo presenta.</p>':'<p>Esta consulta no acredita una credencial vigente.</p>')
 }
-if(embedded){window.addEventListener('avasa-badge',()=>run(refresh));if(!document.querySelector('#credenciales').hidden)run(refresh)}
+if(page==='digital')window.onhashchange=()=>run(refresh)
+if(page==='postulantes')run(apply)
+else if(embedded){window.addEventListener('avasa-badge',()=>run(refresh));if(!document.querySelector('#credenciales').hidden)run(refresh)}
 else if(page==='credencial'){window.onhashchange=()=>location.reload();run(verify)}
 else run(refresh)
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
