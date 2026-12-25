@@ -176,3 +176,92 @@
 @keyframes enter-step{from{opacity:.3;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.join .j-page:not([hidden]){animation:none}}
 @media(max-width:520px){.join #av-next{width:100%;order:-1}.join .j-buttons{justify-content:center}.join aside svg{display:none}}
+
+body.av-shell{background:#f6f6f0;color:#103548;font-family:Inter,"Segoe UI",Arial,sans-serif}
+.av-shell header{padding:17px max(5%,calc((100% - 1080px)/2));background:#fdfefa}
+.av-shell header img{width:166px}
+.av-shell header nav{display:flex;gap:24px;font-size:14px;font-weight:600}
+.av-shell main{width:min(1080px,92%);margin:30px auto 70px}
+.av-shell [hidden]{display:none!important}
+.av-shell :focus-visible{outline:3px solid #cb8936;outline-offset:4px}
+.scenic{isolation:isolate;position:relative;overflow:hidden;border-radius:26px;background:#073444;color:white}
+.scenic .juarez{position:absolute;right:0;bottom:0;width:62%;height:100%;object-fit:cover;z-index:-2}
+.scenic:after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#073444 39%,transparent 72%)}
+.scenic>div{padding:clamp(32px,5vw,62px)}
+.scenic h1{font-size:clamp(48px,6vw,76px);margin:16px 0 5px;color:#fff;letter-spacing:-.05em}
+.scenic small,.profiletop small,.entry>small{font-size:12px;letter-spacing:.14em;font-weight:700;color:#ffd190}
+.scenic p{margin:0 0 26px;font-size:18px}
+#av-primary{display:inline-block;background:#ffda95;color:#092f46;padding:13px 24px;font-weight:bold;text-decoration:none;border-radius:40px}
+#av-primary:hover{background:#ffe7bb}
+.switcher{display:flex;padding:5px;background:#e4e9e5;border-radius:36px;margin:28px auto 21px;max-width:450px}
+.switcher button{width:50%;border-radius:32px;color:#3a525c;background:transparent;margin:0;padding:11px 4px}
+.switcher button[aria-pressed=true]{color:white;background:#0b5b59;box-shadow:0 3px 10px #072a431a}
+#av-choices{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+#av-choices a{padding:22px;display:flex;gap:18px;align-items:center;background:white;color:#103548;border-radius:17px;border:1px solid #dce4db;text-decoration:none;transition:transform .18s,border-color .18s}
+#av-choices svg{width:52px;height:52px;padding:13px;background:#dff2eb;color:#11675f;border-radius:16px;flex:none}
+#av-choices a:nth-child(2) svg,#av-choices a:nth-child(3) svg{background:#fbefd8;color:#875514}
+#av-choices strong{font-size:19px;letter-spacing:-.02em;display:block}
+#av-choices b{margin-left:auto;font-size:23px;color:#137368}
+#av-choices a:hover{border-color:#137368;transform:translateY(-3px)}
+.assist{display:flex;flex-wrap:wrap;justify-content:center;font-size:14px;gap:10px 25px;margin:25px 0}
+.av-shell .av-faq{border-top:1px solid #d6ded7;margin:40px auto;padding-top:22px}
+.av-shell .av-faq details{margin:0;border-bottom:1px solid #d6ded7;border-radius:0;background:transparent;box-shadow:none}
+.av-shell .av-faq summary{cursor:pointer;font-size:16px;padding:18px 0}
+.av-shell .av-faq details p{padding:0 0 18px}
+.findhelp{font-size:13px;color:#3d5962}
+.findhelp input{padding:13px 16px;border-radius:12px;border-color:#c8d4d0}
+.av-shell .av-faq h2{font:32px Georgia}
+.av-shell .av-shortcuts{position:sticky;top:0;z-index:3;background:#f6f6f0;padding:9px 0;margin:10px 0}
+.av-shell .av-shortcuts a{display:grid;grid-template-columns:auto auto;gap:2px 12px;justify-content:center;padding:16px 4px}
+.av-shell .av-shortcuts svg{grid-row:span 2}
+.av-shell .av-shortcuts small{font-size:12px;font-weight:400}
+.av-shell .av-shortcuts .attention{color:#954419;font-weight:bold}
+.av-shell .av-shortcuts a[aria-current=page]{background:#0b5458;color:white}
+.av-shell .av-shortcuts a[aria-current=page] small{color:#ffdc9f}
+.av-shell #av-content section{scroll-margin-top:110px}
+.av-shell .av-hero,.profiletop{background:radial-gradient(circle at 79% 145%,#f3b668 0 14%,#e9b6781f 14% 21%,transparent 21% 25%,#ffffff12 25% 26%,transparent 26%),linear-gradient(115deg,#082d45,#106663)}
+.av-shell .av-shift{background:#063447d9;border-radius:16px;padding:14px}
+.av-shell .av-shift button{border-radius:28px}
+.av-shell main:has(.profile)>h1,.av-shell main:has(.entry)>h1{display:none}
+.av-shell #av-app .profile,.av-shell #av-app .entry,.av-shell #av-app section:has(#av-apply){border-radius:22px;overflow:hidden;max-width:780px;box-shadow:0 12px 38px #133d4a09;padding:28px}
+.av-shell #av-app .entry{max-width:510px;padding:38px;margin-top:6vh}
+.entry>small{color:#93611d}
+.profiletop{margin:-28px -28px 24px;padding:35px;color:white}
+.profiletop h2{margin:8px 0 0}
+.follow{border:1px solid #d8e5de;margin:12px 0;padding:17px;border-radius:12px;font-size:14px}
+.follow small{float:right;color:#09675f;background:#e5f4ef;border-radius:22px;padding:3px 12px}
+.follow progress{display:block;width:100%;accent-color:#0b786a;height:9px;margin:13px 0}
+.profile summary{cursor:pointer;padding:14px 0;font-weight:bold}
+.av-shell #av-apply{max-width:none;gap:8px}
+#av-apply input[type=file]{border:1px dashed #287168;background:#f0f7f4;padding:18px;border-radius:14px;font-size:14px}
+#av-apply input::file-selector-button{background:#104658;border:none;padding:10px 14px;color:white;border-radius:10px;cursor:pointer}
+.cvsummary{background:#e6f4ed;color:#0d5a4e;padding:12px;border-radius:10px}
+.join li button,.join li button:hover{padding:0;background:transparent;color:inherit;font:inherit;margin:0;border:0;opacity:1}
+.join li button:enabled{text-decoration:underline;text-underline-offset:4px}
+@media(prefers-reduced-motion:no-preference){#av-choices a,.av-shell #av-content>section{animation:enter-step .25s ease-out both}#av-choices a:nth-child(even){animation-delay:.05s}}
+@media(max-width:760px){
+.av-shell main{margin-top:15px}
+.av-shell header{padding:12px 4%;gap:12px;justify-content:space-between}
+.av-shell header img{width:135px}
+.av-shell header nav{gap:8px;font-size:12px}
+.av-shell header nav a:not(:first-child){display:none}
+.scenic{border-radius:20px}
+.scenic>div{padding:24px 21px 146px}
+.scenic h1{font-size:clamp(36px,10vw,48px)}
+.scenic small{font-size:10px}
+.scenic p{font-size:15px;margin-bottom:17px}
+.scenic .juarez{width:100%;height:auto;bottom:-12%;right:0}
+.scenic:after{background:linear-gradient(#073444 46%,transparent 82%)}
+.switcher{margin:16px 0;width:100%;max-width:none;font-size:14px}
+#av-choices{grid-template-columns:1fr;gap:9px}
+#av-choices a{padding:14px;gap:12px}
+#av-choices svg{width:44px;height:44px;padding:10px}
+#av-choices strong{font-size:16px}
+#av-choices small{font-size:13px}
+.av-shell .av-shortcuts a{display:flex;gap:3px;flex-direction:column;padding:10px 0}
+.av-shell .av-shortcuts small{font-size:10px;text-align:center}
+.av-shell #av-app .entry{padding:22px}
+.av-shell .av-hero{background:#09394a}
+.av-shell .av-shift{padding:6px 0}
+.av-shell .av-faq h2{font-size:26px}
+}
