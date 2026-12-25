@@ -154,7 +154,7 @@ async function identity(p){
  await show()
 }
 function signup(){
- const steps=['Tus datos','Identidad','Acceso','Revisión']
+ const steps=['Identidad','Contacto','Acceso','Revisión']
  view.innerHTML=`<div class="join">
  <aside><span class="join-brand">AVASA DIGITAL</span><h1>Tu perfil de postulante</h1>
  <ol>${steps.map((x,i)=>'<li><span>'+(i+1)+'</span>'+x+'</li>').join('')}</ol>
@@ -163,14 +163,18 @@ function signup(){
  <form id="av-join" novalidate>
  <div class="j-top"><strong id="av-count"></strong><a href="#entrar">Ya tengo cuenta</a></div>
  <progress max="4" value="1" aria-label="Avance del registro"></progress>
- <div class="j-page"><h2 tabindex="-1">¿Cómo te llamas?</h2><p>Usa los nombres y apellidos que aparecen en tu identificación.</p>
+ <div class="j-page"><h2 tabindex="-1">Verifica tu identidad</h2><p>Ten a la mano tu INE y activa la cámara cuando Verificamex lo solicite. Al terminar, completaremos tu nombre y apellidos con la CURP validada.</p>
+ <label>CURP<input name="curp" maxlength="18" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="18 caracteres"></label>
+ <div id="av-counter" aria-live="polite"></div>
+ <div class="j-info" id="av-vmzone"><strong>01 · INE &nbsp; → &nbsp; 02 · Prueba de vida &nbsp; → &nbsp; 03 · CURP</strong>
+ <p id="av-availability" role="status">Consultando disponibilidad…</p>
+ <div id="av-permission" hidden><a href="/privacidad-biometrica/" target="_blank" rel="noopener noreferrer">Aviso de Grupo AVASA</a> · <a href="https://verificamex.com/aviso-de-privacidad" target="_blank" rel="noopener noreferrer">Aviso de Verificamex</a>
+ <label class="vm-consent"><input type="checkbox" id="av-allow">Leí ambos avisos y autorizo expresamente la captura de mi INE y autorretrato, la prueba de vida, la comparación facial y la consulta de mi CURP ante RENAPO para verificar mi identidad.</label></div>
+ <a id="av-resume" hidden>Retomar la captura ↗</a></div></div>
+ <div class="j-page" hidden><h2 tabindex="-1">Tus datos de contacto</h2><p><span id="av-suggest">Escribe tu nombre tal como aparece en tu identificación.</span></p>
  <label>Nombre completo<input required name="nombre" autocomplete="name" minlength="2" maxlength="120" placeholder="Nombre y apellidos"></label>
  <label>Correo de contacto<input required name="correo" autocomplete="email" type="email" maxlength="200" placeholder="tu@correo.com"></label>
  <label>Celular <small>Opcional</small><input name="celular" type="tel" autocomplete="tel-national" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" placeholder="10 dígitos"></label></div>
- <div class="j-page" hidden><h2 tabindex="-1">Tu identidad</h2><p>Agrega tu CURP ahora o déjala en blanco para completarla desde tu perfil.</p>
- <label>CURP <small>Opcional</small><input name="curp" maxlength="18" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="18 caracteres"></label>
- <div id="av-counter" aria-live="polite"></div>
- <div class="j-info"><strong>Prueba de vida · Verificamex</strong><p id="av-availability">Podrás revisar la disponibilidad desde tu perfil. La cámara solo se utiliza con tu autorización.</p><a href="/privacidad-biometrica/" target="_blank" rel="noopener noreferrer">Aviso de privacidad biométrica</a></div></div>
  <div class="j-page" hidden><h2 tabindex="-1">Elige tu acceso</h2><p>Con este usuario podrás consultar tus postulaciones.</p>
  <label>Usuario<input name="usuario" autocomplete="username" required maxlength="30" minlength="5" autocapitalize="none" placeholder="Ejemplo: ana_soto"></label><small>De 5 a 30 letras sin acentos, números o guiones.</small>
  <label>Contraseña<input type="password" required name="password" minlength="12" autocomplete="new-password"></label>
@@ -179,18 +183,71 @@ function signup(){
  <button type="button" class="j-link" id="av-reveal">Mostrar contraseñas</button></div>
  <div class="j-page" hidden><h2 tabindex="-1">Revisa tus datos</h2><p>Confirma la información antes de crear tu cuenta.</p><div id="av-review"></div>
  <label class="vm-consent"><input type="checkbox" name="consent" required value="si"> Autorizo a Grupo AVASA a guardar mis datos para gestionar mi perfil de postulante. La verificación biométrica requiere una autorización aparte.</label></div>
- <div class="j-buttons"><button type="button" id="av-prev" class="j-link" hidden>← Atrás</button><button id="av-next">Continuar →</button></div></form></div>`+faq()
+ <div class="j-buttons"><button type="button" class="j-link" id="av-skip">Registro manual</button><button type="button" id="av-prev" class="j-link" hidden>← Atrás</button><button id="av-next">Continuar →</button></div></form></div>`+faq()
  const f=$('join'),u=f.elements,panels=[...f.querySelectorAll('.j-page')],rail=view.querySelectorAll('.join li')
  let step=0
- talent('vm_info').then(r=>{if(f.isConnected)$('availability').textContent=r.enabled?'Después del registro podrás verificar tu CURP y hacer una prueba de vida con tu INE y cámara. Tú decides si participas.':'La consulta de CURP y la prueba de vida aún no están activas. Puedes crear tu cuenta y enviar tu CV.'}).catch(()=>{})
+ const storage='avasa.pre.v1'
+ let pending=null,info=null,verified='',timer
+ const status=$('availability')
+ function paint(){
+ $('skip').hidden=step!==0
+ $('next').textContent=step===3?'Crear mi cuenta':step?'Continuar →':verified?'Continuar →':pending?'Consultar resultado':info?.enabled?'Verificar con cámara ↗':'Verificación no disponible'
+ $('next').disabled=step===0&&!pending&&!info?.enabled
+ $('permission').hidden=!!pending||!info?.enabled
+ u.curp.readOnly=!!pending
+ }
+ function forget(){
+ clearTimeout(timer);sessionStorage.removeItem(storage);pending=null;verified='';u.nombre.readOnly=false;u.curp.readOnly=false
+ $('suggest').textContent='Escribe tu nombre tal como aparece en tu identificación.'
+ $('allow').checked=false;$('resume').hidden=true
+ }
+ $('skip').onclick=()=>{if(busy)return;forget();u.curp.value='';u.nombre.value='';status.textContent='La verificación es opcional.';check();go(1)}
+ async function result(n=0){
+ if(!pending||!f.isConnected||verified)return
+ const current=pending
+ clearTimeout(timer)
+ try{
+ const r=await talent('pre_result',pending)
+ if(current!==pending||!f.isConnected)return
+ $('resume').hidden=true
+ if(r.state==='confirmada'){
+ verified=r.nombre;u.nombre.value=verified;u.nombre.readOnly=true
+ $('suggest').textContent='✓ Nombre y apellidos completados con la CURP confirmada. Para corregirlos, vuelve a Identidad y elige Registro manual.'
+ status.textContent='✓ CURP y prueba de vida confirmadas.'
+ $('counter').textContent='Identidad confirmada'
+ check();go(1);return
+ }
+ if(r.url){$('resume').href=r.url;$('resume').hidden=false;status.textContent='Termina la prueba en Verificamex y regresa a esta pestaña.'}
+ else if(r.state==='procesando'){status.textContent='Procesando tu prueba de vida y CURP…';if(n<5)timer=setTimeout(()=>result(n+1),5000)}
+ else status.textContent='No se confirmó la coincidencia. Puedes registrarte manualmente y solicitar revisión.'
+ }catch(e){status.textContent=e.message+' Puedes usar Registro manual.'}
+ }
+ async function begin(){
+ if(pending)return result()
+ if(!info?.enabled)return
+ if(!u.curp.value){u.curp.focus();status.textContent='Ingresa tu CURP o elige Registro manual.';return}
+ if(!$('allow').checked){status.textContent='Para iniciar, lee los avisos y autoriza la verificación.';$('allow').focus();return}
+ const data={ticket:crypto.randomUUID(),curp:u.curp.value,at:Date.now()}
+ sessionStorage.setItem(storage,JSON.stringify(data))
+ try{
+ const r=await talent('pre_start',{...data,consent:true,notice:info.notice})
+ if(!r.url)throw Error('Sesión no disponible.')
+ pending=data;paint();location.assign(r.url)
+ }catch(e){sessionStorage.removeItem(storage);status.textContent=e.message}
+ }
+ try{const saved=JSON.parse(sessionStorage.getItem(storage));if(saved&&Date.now()-saved.at<3600000){pending=saved;u.curp.value=saved.curp}else sessionStorage.removeItem(storage)}catch{}
+ talent('vm_info').then(r=>{if(!f.isConnected)return;info=r;paint()
+ if(!pending)status.textContent=r.enabled?'La captura se abre en Verificamex. Regresa en esta misma pestaña para continuar.':'Puedes continuar con Registro manual.'
+ }).catch(()=>{status.textContent='Usa Registro manual o vuelve a intentarlo.'})
  function go(i){
  step=i;note()
  panels.forEach((p,n)=>{p.hidden=n!==i;rail[n].className=n<i?'past':n===i?'current':'';rail[n].firstChild.textContent=n<i?'✓':n+1})
  $('count').textContent='Paso '+(i+1)+' de 4'
  f.querySelector('progress').value=i+1
  $('prev').hidden=i===0;$('next').textContent=i===3?'Crear mi cuenta':'Continuar →'
+ paint()
  if(i===3){
- $('review').innerHTML=[['Nombre',u.nombre.value,0],['Correo',u.correo.value,0],['Celular',u.celular.value,0],['CURP',u.curp.value?'•••• '+u.curp.value.slice(-4):'',1],['Usuario',u.usuario.value,2]].map(([k,v,n])=>'<div><div><small>'+k+'</small><br>'+esc(v||'Sin registrar')+'</div><button type="button" data-page="'+n+'" class="j-link" aria-label="Editar '+k+'">Editar</button></div>').join('')
+ $('review').innerHTML=[['Nombre',u.nombre.value,1],['Correo',u.correo.value,1],['Celular',u.celular.value,1],['CURP',u.curp.value?'•••• '+u.curp.value.slice(-4):'',0],['Usuario',u.usuario.value,2]].map(([k,v,n])=>'<div><div><small>'+k+'</small><br>'+esc(v||'Sin registrar')+'</div><button type="button" data-page="'+n+'" class="j-link" aria-label="Editar '+k+'">Editar</button></div>').join('')
  $('review').querySelectorAll('button').forEach(b=>b.onclick=()=>go(Number(b.dataset.page)))
  }
  panels[i].querySelector('h2').focus({preventScroll:true})
@@ -201,7 +258,7 @@ function signup(){
  function check(){
  const c=u.curp.value
  const ok=/^[A-Z]{4}\d{2}(0[1-9]|1[012])(0[1-9]|[12]\d|3[01])[HM][A-Z]{5}[A-Z0-9]\d$/.test(c)
- $('counter').textContent=ok?'Formato correcto · Falta consulta oficial':c.length+' de 18 caracteres'
+ $('counter').textContent=verified?'✓ CURP confirmada':ok?'Formato correcto · Falta consulta oficial':c.length+' de 18 caracteres'
  u.curp.setCustomValidity(c&&!ok?'Revisa los 18 caracteres de la CURP o deja el campo vacío.':'')
  u.nombre.setCustomValidity(u.nombre.value.trim().length<2?'Escribe tu nombre completo.':'')
  u.correo.setCustomValidity(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(u.correo.value.trim())?'':'Escribe un correo válido.')
@@ -215,11 +272,12 @@ function signup(){
  e.preventDefault();if(busy)return
  check()
  for(let n=0;n<=step;n++)for(const input of panels[n].querySelectorAll('input'))if(!input.checkValidity()){if(n!==step)go(n);input.reportValidity();return}
+ if(step===0&&!verified){run(begin);return}
  if(step<3){go(step+1);return}
- const data=Object.fromEntries(new FormData(f));delete data.repeat
+ const data=Object.fromEntries(new FormData(f));delete data.repeat;if(verified)data.ticket=pending.ticket
  run(async()=>{
  const buttons=f.querySelectorAll('button');buttons.forEach(b=>b.disabled=true)
- try{await talent('register',data)}finally{buttons.forEach(b=>b.disabled=false)}
+ try{await talent('register',data);sessionStorage.removeItem(storage)}finally{buttons.forEach(b=>b.disabled=false)}
  if(!f.isConnected)return
  history.replaceState(null,'','/cuenta/#identidad')
  try{const s=await talent('signin',{usuario:data.usuario,password:data.password});sessionStorage.setItem(candidateKey,s.token)}
@@ -227,7 +285,7 @@ function signup(){
  await account();note('Cuenta creada. Ya puedes enviar tu CV.');scrollTo(0,0)
  })
  }
- go(0);check()
+ go(0);check();paint();if(pending)result()
 }
 function fields(p={}){
  return '<label>Nombre completo<input name="nombre" autocomplete="name" required minlength="2" maxlength="120" value="'+esc(p.nombre)+'"></label><label>Correo de contacto<input type="email" name="correo" required maxlength="200" value="'+esc(p.correo)+'"></label><label>Celular (opcional)<input name="celular" inputmode="numeric" pattern="[0-9]{10}" placeholder="10 dígitos" value="'+esc(p.celular)+'"></label><label>CURP (opcional)<input name="curp" minlength="18" maxlength="18" autocomplete="off" placeholder="'+esc(p.curp||'18 caracteres')+'"></label><small>Dato privado de identificación. Cambiar la CURP o el nombre reinicia la verificación.</small>'+(p.curp?'<label><input type="checkbox" name="borrar" value="si"> Eliminar mi CURP guardada</label>':'')
@@ -242,7 +300,7 @@ async function account(){
  $('signout').onclick=()=>run(async()=>{try{await talent('exit')}finally{sessionStorage.removeItem(candidateKey);location.replace('/cuenta/')}})
  return
  }
- const reg=location.hash==='#registro'
+ const reg=location.hash==='#registro'||!!sessionStorage.getItem('avasa.pre.v1')&&location.hash!=='#entrar'
  if(reg)return signup()
  view.innerHTML='<section class="av-narrow"><h2>Iniciar sesión</h2><form id="av-account"><label>Usuario<input name="usuario" required autocomplete="username" minlength="5" maxlength="30"></label><label>Contraseña<input type="password" required name="password" minlength="12" autocomplete="current-password"></label><button>Entrar</button></form><p><a href="#registro">Crear cuenta de postulante</a></p><a href="/portal/#activar">Activar cuenta de empleado</a></section>'+faq()
  form('account',async d=>{
@@ -256,7 +314,7 @@ async function talent(op,data={}){
  const upload=data instanceof FormData,headers=upload?{}:{'Content-Type':'application/json'}
  const session=sessionStorage.getItem(candidateKey)
  if(session&&(upload||['profile','edit','exit','vm_start','vm_check'].includes(op)))headers.Authorization='Bearer '+session
- else if(!upload&&!['vm_info','companies','register','signin','profile','edit','exit'].includes(op))headers.Authorization='Bearer '+token()
+ else if(!upload&&!['pre_result','pre_start','vm_info','companies','register','signin','profile','edit','exit'].includes(op))headers.Authorization='Bearer '+token()
  const r=await fetch('https://qslrledujufeeltimwec.supabase.co/functions/v1/avasa-talento',{method:'POST',headers,body:upload?data:JSON.stringify({op,...data}),cache:'no-store'})
  if(r.status===401&&session&&(upload||op==='profile'||op==='edit')){sessionStorage.removeItem(candidateKey);view.innerHTML='<a href="/cuenta/">Volver a iniciar sesión</a>';throw Error('La sesión de postulante terminó.')}
  if(!r.ok)throw Error((await r.json()).error||'Acceso restringido. Vuelve a iniciar sesión.')

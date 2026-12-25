@@ -161,3 +161,18 @@
 .join li span{width:25px;height:25px;font-size:12px}
 #av-app .join form{padding:20px}
 }
+
+.join [hidden]{display:none!important}
+.join #av-vmzone{font-size:15px;border:1px solid #c8e5dc;border-radius:16px}
+.join #av-vmzone strong{color:#125f59;font-size:14px}
+.join #av-vmzone p{margin:10px 0}
+.join #av-vmzone a{font-weight:bold;font-size:14px}
+.join #av-vmzone label{margin-bottom:0}
+.join #av-counter{font-variant-numeric:tabular-nums}
+.join input:read-only:not([type=checkbox]){background:#eff8f5;color:#075448}
+.join .j-buttons{flex-wrap:wrap}
+.join #av-next:disabled{opacity:.58}
+.join .j-page:not([hidden]){animation:enter-step .24s ease-out}
+@keyframes enter-step{from{opacity:.3;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.join .j-page:not([hidden]){animation:none}}
+@media(max-width:520px){.join #av-next{width:100%;order:-1}.join .j-buttons{justify-content:center}.join aside svg{display:none}}
