@@ -1,0 +1,32 @@
+body:has(.gate:not([hidden])){background:#eef3f2}
+body:has(.gate:not([hidden])) .av-top,main:has(.gate:not([hidden]))>h1,main:has(.gate:not([hidden]))>.tag,.gate .av-enter>small:first-of-type{display:none}
+body:has(.gate:not([hidden])) main{width:min(94%,1060px);max-width:none;margin:30px auto}
+body #av-app section.gate:not([hidden]),body section.gate:not([hidden]){display:grid;grid-template-columns:42% minmax(0,1fr);margin:28px auto;width:100%;max-width:1000px;padding:0;overflow:hidden;background:white;box-shadow:0 24px 60px #092f4612;border:1px solid #d8e4e2;border-radius:26px}
+.gate .gate-photo{background:linear-gradient(180deg,#0427398c,#052c3c27 24%,#062e40f2 86%),url('/hero.jpg') 64% center/cover;color:white;padding:38px;display:flex;flex-direction:column;justify-content:flex-end;min-height:555px}
+.gate .gate-photo small,.gate-photo span{color:#f5d5a2;font:700 12px/1.4 Arial;letter-spacing:.14em}
+.gate .gate-photo small{margin-bottom:auto}
+.gate .gate-photo span{font-weight:400;letter-spacing:0;font-size:14px}
+.gate .gate-photo h2{color:white;font:normal clamp(33px,3.5vw,50px)/1.04 Georgia;letter-spacing:-.04em;margin:40px 0 18px}
+.gate .gate-photo p{margin:0 0 26px;line-height:1.6}
+.gate .av-enter{padding:clamp(22px,4vw,52px);min-width:0;align-self:center}
+.gate .av-enter h2{font:600 clamp(26px,3vw,34px)/1.15 Arial;letter-spacing:-.04em;margin:27px 0 18px}
+.gate .av-enter p{font:15px/1.6 Arial;text-align:left;margin:12px 0}
+.gate .rolebar{background:#eef3f2;border-radius:13px;display:flex;padding:4px;gap:4px}
+.gate .rolebar a{flex:auto;padding:11px 6px;color:#315261;font:600 14px Arial;text-align:center;text-decoration:none;border-radius:10px}
+.gate .rolebar a[aria-current],.gate .rolebar a:hover{background:#09394b;color:white}
+#av-app .gate .av-enter form,.gate .av-enter form{display:block}
+.gate .av-enter form label,#av-app .gate .av-enter label{margin:15px 0 4px;font:600 15px Arial}
+.gate .av-enter input{margin:8px 0;font:16px Arial;border:1px solid #b6c9cc;border-radius:11px;padding:14px}
+.gate input:focus-visible{outline:3px solid #bce4dc;border-color:#0f7066}
+.gate form button:not(.see){background:#09645d;width:100%;color:white;border-radius:12px;padding:15px}
+.gate form button.see{background:transparent;color:#12635e;text-decoration:underline;border:0;display:block;font:14px Arial;padding:7px 0;margin:0 0 14px auto}
+.gate .av-enter summary{cursor:pointer}
+@media(max-width:760px){
+body #av-app section.gate:not([hidden]),body section.gate:not([hidden]){grid-template-columns:100%;margin:12px auto}
+.gate .gate-photo{min-height:140px;padding:22px;background-position:center 58%}
+.gate .gate-photo h2{font-size:30px;margin:25px 0 0}
+.gate .gate-photo p,.gate .gate-photo span{display:none}
+.gate .rolebar a{font-size:clamp(10px,3vw,14px);padding:11px 3px}
+.gate .av-enter{padding:21px 16px}
+.gate .av-enter h2{margin:18px 0}
+}

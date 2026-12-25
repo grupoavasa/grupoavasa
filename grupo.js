@@ -13,6 +13,14 @@ if(!social&&!box)return;
 async function init(){
  const r=await fetch('https://qslrledujufeeltimwec.supabase.co/functions/v1/avasa-web',{cache:'no-store'});if(!r.ok)throw Error();const data=await r.json();
  if(social){for(const [id,label] of Object.entries(labels)){const url=data.social?.[id];if(valid(url,hosts[id])){social.querySelector('div').append(link(label,url));social.hidden=false}}}
+ if(document.getElementById('latestPress')){
+ const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Ciudad_Juarez'}).format(new Date())
+ const jobs=(data.jobs||[]).filter(x=>!x.until||x.until>=today)
+ const press=[...(data.press||[])].sort((a,b)=>b.date.localeCompare(a.date))
+ document.getElementById('latestPress').textContent=press[0]?.title||'Aún no hay comunicados'
+ document.getElementById('latestJobs').textContent=jobs.length?jobs.length+(jobs.length===1?' vacante abierta':' vacantes abiertas')+' →':'Sin vacantes abiertas · Enviar CV →'
+ if(!jobs.length)document.getElementById('latestJobs').parentElement.href='/postulantes/'
+ }
  if(!box)return;
  const jobs=box.dataset.kind==='jobs',items=(data[box.dataset.kind]||[]).filter(x=>!jobs||!x.until||x.until>=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Ciudad_Juarez'}).format(new Date())).sort((a,b)=>b.date.localeCompare(a.date));
  const search=document.querySelector('#search'),filter=document.querySelector('#company');
