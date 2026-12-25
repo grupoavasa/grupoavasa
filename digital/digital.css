@@ -38,3 +38,11 @@
 #av-app .av-narrow label{margin:0}
 #av-app .av-narrow input[type=file]{white-space:normal}
 @media(max-width:670px){.av-options{grid-template-columns:1fr}.av-options article{padding:24px}.av-bar{gap:14px;font-size:14px}.av-bar strong{font-size:18px}.av-home header nav{font-size:14px}.av-welcome{padding:28px 0 0}.av-options svg{height:56px}}
+.av-faq{max-width:980px;margin:56px auto 80px}
+.av-faq h2{font:bold clamp(23px,3vw,30px)/1.25 Arial;letter-spacing:-.6px}
+.av-faq details{margin:16px 0;background:white;border-radius:8px;box-shadow:0 4px 10px #092e4115;padding:0}
+.av-faq summary{display:flex;align-items:center;justify-content:space-between;gap:15px;list-style:none;padding:16px 20px;font-size:18px}
+.av-faq summary::after{content:'⌄';color:#126674;font-size:22px}
+.av-faq details[open] summary::after{transform:rotate(180deg)}
+.av-faq p{padding:0 20px 20px}
+.av-options a+a{margin:14px 0 0}

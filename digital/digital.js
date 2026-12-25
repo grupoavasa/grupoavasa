@@ -107,19 +107,65 @@ function ledger(it){
  form('entry',async data=>{await api('operation',data);await refresh();note('Registro guardado.')})
  $('ops').querySelectorAll('[data-close]').forEach(btn=>btn.onclick=()=>run(async()=>{if(confirm('¿Cerrar el registro y retirarlo de los pendientes?')){await api('close',{id:btn.dataset.close});await refresh()}}))
 }
+const candidateKey='avasa.candidato.v1'
+function faq(){
+ const list=[
+ ['¿Cómo puedo crear mi cuenta de AVASA Digital?','Si buscas empleo, elige <a href="/cuenta/#registro">Crear cuenta</a>. Si ya trabajas aquí, solicita a Recursos Humanos tu usuario y código de activación y entra en <a href="/portal/#activar">Activar cuenta de empleado</a>.'],
+ ['¿Qué datos necesito para registrarme?','Para una cuenta de postulante necesitas nombre, correo de contacto, usuario y contraseña. El celular y la CURP son opcionales.'],
+ ['¿Para qué sirve la CURP?','Puedes incluirla como dato de identificación en tu perfil privado. Solo revisamos el formato. No se consulta RENAPO ni se acredita tu identidad. Puedes retirarla al editar tu perfil.'],
+ ['¿Puedo enviar mi CV sin cuenta?','Sí. En <a href="/postulantes/">Enviar mi CV</a> puedes adjuntar tu currículum y un documento adicional en PDF de hasta 3 MB cada uno. Guarda tu folio.'],
+ ['¿Dónde consulto mi postulación?','En <a href="/cuenta/">Mi cuenta de postulante</a> verás el estado de las solicitudes enviadas con tu sesión iniciada. Si enviaste tu CV sin cuenta, escribe a contacto@proyectos.grupoavasa.mx con tu folio.'],
+ ['¿Cómo actualizo mi correo o celular?','Inicia sesión en tu cuenta de postulante y elige Editar perfil. Los cambios se aplican a las próximas postulaciones.'],
+ ['¿Cómo descargo mi credencial de empleado?','Entra en <a href="/empleados/">Mi espacio</a> y selecciona Descargar PDF. Si aún no aparece, solicita la emisión a Recursos Humanos.'],
+ ['¿Cómo solicito vacaciones, permisos o un préstamo?','En <a href="/empleados/#tramites">Mis solicitudes</a> selecciona el trámite y envía los datos. Puedes consultar la respuesta en el portal de empleados.'],
+ ['¿Qué hago si no puedo entrar?','Comprueba que estés usando el acceso correspondiente a tu cuenta. Para pedir ayuda escribe a contacto@proyectos.grupoavasa.mx sin enviar contraseñas, códigos ni tu CURP.']]
+ return '<div class="av-faq" id="preguntas"><h2>¿Tienes dudas? Consulta las preguntas frecuentes</h2>'+list.map(([q,a])=>'<details><summary>'+q+'</summary><p>'+a+'</p></details>').join('')+'</div>'
+}
+function fields(p={}){
+ return '<label>Nombre completo<input name="nombre" autocomplete="name" required minlength="2" maxlength="120" value="'+esc(p.nombre)+'"></label><label>Correo de contacto<input type="email" name="correo" required maxlength="200" value="'+esc(p.correo)+'"></label><label>Celular (opcional)<input name="celular" inputmode="numeric" pattern="[0-9]{10}" placeholder="10 dígitos" value="'+esc(p.celular)+'"></label><label>CURP (opcional)<input name="curp" minlength="18" maxlength="18" autocomplete="off" placeholder="'+esc(p.curp||'18 caracteres')+'"></label><small>Dato privado de identificación. Solo se revisa el formato. No hay verificación con RENAPO.</small>'+(p.curp?'<label><input type="checkbox" name="borrar" value="si"> Eliminar mi CURP guardada</label>':'')
+}
+async function account(){
+ const session=sessionStorage.getItem(candidateKey)
+ if(session){
+ const p=await talent('profile')
+ view.innerHTML='<section class="av-narrow"><h2>'+esc(p.nombre)+'</h2><div class="row"><a class="action" href="/postulantes/">Enviar mi CV</a><button class="light" id="av-signout">Cerrar sesión</button></div><h3>Mis postulaciones</h3>'+(p.history.map(x=>'<div class="item"><b>'+esc(x.puesto)+' · '+esc(x.estado)+'</b>'+esc(x.av_empresas?.nombre)+' · '+date(x.creada.slice(0,10))+' · '+esc(x.id.slice(0,12).toUpperCase())+'</div>').join('')||'<p>Aún no has enviado postulaciones desde esta cuenta.</p>')+'<details><summary>Editar perfil</summary><form id="av-edit">'+fields(p)+'<button>Guardar cambios</button></form></details></section>'+faq()
+ form('edit',async data=>{await talent('edit',data);await account();note('Perfil actualizado.')})
+ $('signout').onclick=()=>run(async()=>{try{await talent('exit')}finally{sessionStorage.removeItem(candidateKey);location.replace('/cuenta/')}})
+ return
+ }
+ const reg=location.hash==='#registro'
+ view.innerHTML='<section class="av-narrow"><h2>'+(reg?'Crear cuenta':'Iniciar sesión')+'</h2><form id="av-account">'+(reg?fields():'')+'<label>Usuario<input name="usuario" required autocomplete="username" pattern="[A-Za-z0-9_\\x2D]{5,30}" placeholder="5 a 30 letras sin acentos, números o guiones"></label><label>Contraseña<input type="password" required name="password" minlength="12" autocomplete="'+(reg?'new':'current')+'-password" placeholder="Mínimo 12 caracteres"></label>'+(reg?'<label>Confirmar contraseña<input type="password" name="repeat" required autocomplete="new-password"></label><label><input type="checkbox" required name="consent" value="si"> Autorizo a Grupo AVASA a guardar estos datos para gestionar mi perfil de postulante.</label>':'')+'<button>'+(reg?'Crear cuenta':'Entrar')+'</button></form><p><a href="'+(reg?'#entrar':'#registro')+'">'+(reg?'Ya tengo cuenta':'Crear cuenta de postulante')+'</a></p><a href="/portal/#activar">Activar cuenta de empleado</a></section>'+faq()
+ form('account',async d=>{
+ if(reg){
+ if(d.repeat!==d.password)throw Error('Las contraseñas no coinciden.')
+ delete d.repeat
+ await talent('register',d)
+ history.replaceState(null,'','/cuenta/');await account();note('Cuenta creada. Inicia sesión con tu usuario y contraseña.');scrollTo(0,0);return
+ }
+ const res=await talent('signin',d);sessionStorage.setItem(candidateKey,res.token);await account()
+ })
+}
 function welcome(){
- view.innerHTML='<div class="av-welcome"><h1>Bienvenido a AVASA Digital</h1><p>Tu espacio para trabajar o postularte en Grupo AVASA.</p></div><div class="av-options"><article><svg viewBox="0 0 96 76" aria-hidden="true"><rect x="9" y="14" width="78" height="54" rx="7"/><rect x="36" y="7" width="24" height="14" rx="4" fill="white"/><circle cx="32" cy="36" r="8"/><path d="M18 57c0-15 28-15 28 0M55 34h21M55 44h21M55 54h13"/></svg><h2>Empleados</h2><p>Descarga tu credencial, registra tu asistencia y solicita vacaciones, permisos o préstamos.</p><a class="action" href="/digital/#ingresar">Iniciar sesión →</a></article><article><svg viewBox="0 0 96 76" aria-hidden="true"><path d="M18 36V10h43l14 14v12M61 10v14h14M28 26h23M28 34h36M8 28h10M75 28h12v37H9L5 28M8 65l10-23h74L82 65Z"/></svg><h2>Postulantes</h2><p>Envía tu CV y documentos a la empresa de tu interés. Puedes postularte sin cuenta.</p><a class="action" href="/postulantes/">Enviar mi CV →</a></article></div>'
+ view.innerHTML='<div class="av-welcome"><h1>Bienvenido a AVASA Digital</h1><p>Tu espacio para trabajar o postularte en Grupo AVASA.</p></div><div class="av-options"><article><svg viewBox="0 0 96 76" aria-hidden="true"><rect x="9" y="14" width="78" height="54" rx="7"/><rect x="36" y="7" width="24" height="14" rx="4" fill="white"/><circle cx="32" cy="36" r="8"/><path d="M18 57c0-15 28-15 28 0M55 34h21M55 44h21M55 54h13"/></svg><h2>Empleados</h2><p>Descarga tu credencial, registra tu asistencia y solicita vacaciones, permisos o préstamos.</p><a class="action" href="/digital/#ingresar">Iniciar sesión →</a><a href="/portal/#activar">Activar cuenta</a></article><article><svg viewBox="0 0 96 76" aria-hidden="true"><path d="M18 36V10h43l14 14v12M61 10v14h14M28 26h23M28 34h36M8 28h10M75 28h12v37H9L5 28M8 65l10-23h74L82 65Z"/></svg><h2>Postulantes</h2><p>Envía tu CV y documentos a la empresa de tu interés. Puedes postularte sin cuenta.</p><a class="action" href="/cuenta/#registro">Crear cuenta →</a><a href="/cuenta/">Iniciar sesión</a><a href="/postulantes/">Enviar mi CV sin cuenta</a></article></div>'+faq()
 }
 async function talent(op,data={}){
  const upload=data instanceof FormData,headers=upload?{}:{'Content-Type':'application/json'}
- if(!upload&&op!=='companies')headers.Authorization='Bearer '+token()
+ const session=sessionStorage.getItem(candidateKey)
+ if(session&&(upload||['profile','edit','exit'].includes(op)))headers.Authorization='Bearer '+session
+ else if(!upload&&!['companies','register','signin','profile','edit','exit'].includes(op))headers.Authorization='Bearer '+token()
  const r=await fetch('https://qslrledujufeeltimwec.supabase.co/functions/v1/avasa-talento',{method:'POST',headers,body:upload?data:JSON.stringify({op,...data}),cache:'no-store'})
+ if(r.status===401&&session&&(upload||op==='profile'||op==='edit')){sessionStorage.removeItem(candidateKey);view.innerHTML='<a href="/cuenta/">Volver a iniciar sesión</a>';throw Error('La sesión de postulante terminó.')}
  if(!r.ok)throw Error((await r.json()).error||'Acceso restringido. Vuelve a iniciar sesión.')
  return op==='file'?r.blob():r.json()
 }
 async function apply(){
  const firms=await talent('companies')
  view.innerHTML='<section class="av-narrow"><h2>Envía tu CV</h2><p>Consulta la <a href="/bolsa-de-trabajo/">bolsa de trabajo</a> o indica el puesto que te interesa.</p><form id="av-apply"><label>Nombre completo<input name="nombre" autocomplete="name" minlength="2" maxlength="120" required></label><label>Correo electrónico<input type="email" name="correo" autocomplete="email" maxlength="200" required></label><label>Empresa<select name="empresa" required><option value="">Selecciona la empresa</option>'+firms.map(x=>option(x.id,x.nombre)).join('')+'</select></label><label>Puesto de interés<input name="puesto" required minlength="2" maxlength="120"></label><small>Archivos PDF de hasta 3 MB cada uno. Evita adjuntar identificaciones, datos bancarios o información médica.</small><label>Currículum<input type="file" name="cv" required accept="application/pdf"></label><label>Portafolio o documento adicional (opcional)<input type="file" name="extra" accept="application/pdf"></label><input name="web" hidden><label><input type="checkbox" name="consent" value="si" required> Autorizo a Grupo AVASA y a la empresa seleccionada a revisar mis documentos y contactarme para el proceso de selección.</label><small>Para solicitar el retiro de tus documentos escribe a contacto@proyectos.grupoavasa.mx con tu folio.</small><button>Enviar postulación</button></form></section>'
+ if(sessionStorage.getItem(candidateKey)){
+ const p=await talent('profile')
+ $('apply').elements.nombre.value=p.nombre;$('apply').elements.correo.value=p.correo
+ $('apply').insertAdjacentHTML('afterbegin','<a href="/cuenta/">Mi cuenta de postulante</a>')
+ }else $('apply').insertAdjacentHTML('afterbegin','<div><a href="/cuenta/#registro">Crear cuenta</a> o <a href="/cuenta/">iniciar sesión</a> para dar seguimiento. También puedes continuar sin cuenta.</div>')
  form('apply',async()=>{
  const data=new FormData($('apply'))
  for(const name of ['cv','extra'])if(data.get(name).size>3145728)throw Error('Cada archivo debe pesar hasta 3 MB.')
@@ -172,6 +218,7 @@ async function refresh(){
  links.push(['portal/#cuenta','Mi cuenta','Cambiar contraseña'])
  area.innerHTML='<div class="av-links">'+links.map(([path,title,desc])=>'<a href="/'+path+'"><strong>'+title+'</strong>'+desc+' →</a>').join('')+'</div>'+(s.it?'<section id="av-ops"></section>':'')
  if(s.it)ledger(true)
+ area.insertAdjacentHTML('beforeend',faq())
  }else if(page==='rh'&&s.rh){
  const list=s.staff.filter(p=>p.manage)
  area.innerHTML='<p><a href="/portal/#solicitudes">Solicitudes</a> · <a href="/digital/">AVASA Digital</a>'+(s.admin?' · <a href="/portal/#cuentas">Dar de alta personal</a>':'')+'</p><label>Empleado con cuenta activada<select id="av-person">'+list.map(p=>option(p.id,num(p.numero)+' · '+p.nombre+' · '+firm(p.empresa))).join('')+'</select></label><div id="av-badge"></div>'+(embedded?'':attendance(true))
@@ -202,7 +249,8 @@ async function verify(){
  $('result').innerHTML='<h2 class="'+(v.estado==='Vigente'?'av-good':'av-bad')+'">'+esc(v.estado)+'</h2>'+(v.numero?'<h3>'+num(v.numero)+' · '+esc(v.iniciales)+'</h3><p>'+esc(v.empresa)+' · '+esc(v.puesto)+'</p><p>Vigencia hasta el '+date(v.vence)+'</p><p>Compara los datos y la fotografía del gafete con la persona que lo presenta.</p>':'<p>Esta consulta no acredita una credencial vigente.</p>')
 }
 if(page==='digital')window.onhashchange=()=>run(refresh)
-if(page==='postulantes')run(apply)
+if(page==='cuenta'){window.onhashchange=()=>run(account);run(account)}
+else if(page==='postulantes')run(apply)
 else if(embedded){window.addEventListener('avasa-badge',()=>run(refresh));if(!document.querySelector('#credenciales').hidden)run(refresh)}
 else if(page==='credencial'){window.onhashchange=()=>location.reload();run(verify)}
 else run(refresh)
