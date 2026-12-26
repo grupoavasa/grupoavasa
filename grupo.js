@@ -19,7 +19,7 @@ async function init(){
  const press=[...(data.press||[])].sort((a,b)=>b.date.localeCompare(a.date))
  document.getElementById('latestPress').textContent=press[0]?.title||'Aún no hay comunicados'
  document.getElementById('latestJobs').textContent=jobs.length?jobs.length+(jobs.length===1?' vacante abierta':' vacantes abiertas')+' →':'Sin vacantes abiertas · Enviar CV →'
- if(!jobs.length)document.getElementById('latestJobs').parentElement.href='/postulantes/'
+ if(!jobs.length)document.getElementById('latestJobs').parentElement.href='/vacantes/postular/'
  }
  if(!box)return;
  const jobs=box.dataset.kind==='jobs',items=(data[box.dataset.kind]||[]).filter(x=>!jobs||!x.until||x.until>=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Ciudad_Juarez'}).format(new Date())).sort((a,b)=>b.date.localeCompare(a.date));

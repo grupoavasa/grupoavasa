@@ -1,0 +1,11 @@
+.av-shell header nav a[aria-current=page]{color:#08685e;border-bottom:3px solid #cc963f;padding-bottom:5px}
+body.av-desk{background:#f3f6f5}
+body.av-desk .av-hero{background:linear-gradient(100deg,#062f40 12%,#084545ed 55%,#07374b70),url('/aurora-residencial/acceso.webp') center 56%/cover;padding:clamp(24px,5vw,54px)}
+.av-desk .av-hero h1{font-family:Georgia,serif;font-weight:400;font-size:clamp(34px,4vw,55px);overflow-wrap:anywhere}
+.av-desk .av-utilities{display:flex;gap:12px 24px;flex-wrap:wrap;padding:20px 4px 0}
+.av-desk .av-utilities a{font:bold 14px/1.5 Arial;color:#105c58;text-decoration:none}
+.av-desk .av-utilities a:hover{text-decoration:underline}
+.av-desk .av-shortcuts a[aria-current=page]{background:#083a48;color:#fff;box-shadow:inset 0 -4px #ebbb72}
+.av-desk .av-shortcuts a[aria-current=page] small{color:#f6d396}
+.av-desk .av-shift button{min-height:46px}
+@media(max-width:650px){.av-shell header nav{display:flex;gap:16px;flex-wrap:wrap}.av-desk .av-utilities{gap:10px 16px}.av-desk .av-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}.av-desk .av-hero{flex-wrap:wrap}}

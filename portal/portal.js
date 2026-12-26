@@ -16,7 +16,7 @@ const formData=f=>Object.fromEntries(new FormData(f));
 const company=id=>state.empresas.find(x=>x.id===id)?.nombre||'';
 const owner=()=>state?.me.rol==='Administrador';
 function tabs(){
- const ids=['solicitudes','cuenta',...(owner()?['cuentas','empresas']:[])],active=ids.includes(location.hash.slice(1))?location.hash.slice(1):'solicitudes';
+ const ids=['solicitudes','cuenta',...(owner()?['cuentas','empresas']:[])],active=ids.includes(location.hash.slice(1))?location.hash.slice(1):owner()&&location.pathname.startsWith('/admin/')?'cuentas':'solicitudes';
  for(const a of document.querySelectorAll('.tabs a')){const id=a.hash.slice(1);a.hidden=!ids.includes(id);$(id).hidden=id!==active;if(id===active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
 }
 window.onhashchange=tabs;
@@ -51,20 +51,20 @@ async function refresh(){
  }
 }
 $('find').oninput=people;
-$('out').onclick=run(async()=>{try{await call('logout')}finally{leave()}});
+$('out').onclick=run(async()=>{try{await call('logout')}finally{leave();location.replace('/empleados/')}});
 $('refresh').onclick=run(refresh);
 for(const op of ['activate','login','ticket','invite','company','password']){
  const f=$(op);f.onsubmit=run(async()=>{
  const v=formData(f);if(v.repeat!==undefined&&(v.password!==v.repeat||new TextEncoder().encode(v.password).length>72))throw Error('Las contraseñas deben coincidir y ocupar como máximo 72 bytes.');delete v.repeat;
  const res=await call(op,v);f.reset();
  if(op==='activate'){$('new').open=false;$('login').elements.usuario.value=v.usuario;show('Cuenta activada. Inicia sesión con tu contraseña.');return}
- if(op==='login'){session=res.token;await refresh();sessionStorage.setItem(sessionName,session);return}
+ if(op==='login'){session=res.token;await refresh();sessionStorage.setItem(sessionName,session);if(location.hash==='#activar')location.replace('/empleados/');return}
  if(op==='password'){leave();show('Contraseña actualizada. Inicia sesión nuevamente.');return}
  if(op==='invite')code(res.codigo);
  await refresh();show(op==='ticket'?'Solicitud enviada.':op==='invite'?'Usuario creado. Comparte su código de forma privada.':'Empresa agregada.')
  })
 }
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
-if(session){$('access').hidden=true;refresh().catch(e=>{leave();show(e.message,'error')})}
-if(location.hash==='#activar')$('new').open=true;
+if(!session&&location.hash!=='#activar')location.replace(location.pathname.startsWith('/admin/')?'/admin/':'/empleados/'+location.hash);else if(session){$('access').hidden=true;refresh().catch(e=>{leave();show(e.message,'error')})}
+if(location.hash==='#activar'){$('new').open=true;$('new').scrollIntoView({block:'nearest'})}
 })();
