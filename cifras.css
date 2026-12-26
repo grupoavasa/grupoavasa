@@ -1,0 +1,28 @@
+#cifras{scroll-margin-top:16px}
+#cifras .cut{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;color:#546963;font-size:14px}
+#cifras .kpis{display:grid;grid-template-columns:repeat(3,1fr);border-block:1px solid #b9cac5;margin:32px 0}
+#cifras .kpis a{display:grid;gap:6px;padding:24px 4%;font-weight:bold;position:relative}
+#cifras .kpis a+a{border-left:1px solid #b9cac5}
+#cifras .kpis a:hover{background:#e3efe9}
+#cifras .kpis a:after{content:'↗';position:absolute;right:8%;top:16%;color:#8a5e29}
+#cifras b{font:clamp(56px,6vw,92px)/1 Georgia;color:#116458}
+#cifras .compare{position:relative;display:flex;flex-wrap:wrap;gap:8px;background:#e9efeb;padding:clamp(18px,3vw,46px);border-radius:18px}
+#cifras input{position:absolute;width:1px;height:1px;opacity:0}
+#cifras label{border-radius:30px;cursor:pointer;padding:10px 18px;background:#fff;font-size:15px;font-weight:bold}
+#cifras input:checked+label{background:#09394a;color:white}
+#cifras input:focus-visible+label{outline:3px solid #ab6220;outline-offset:2px}
+#cifras article{order:3;display:none;width:100%;grid-template-columns:1fr 1.25fr;gap:6%;align-items:center;padding:18px 0}
+#cifras input:checked+label+article{display:grid}
+#cifras h3{margin:0 0 14px;font-size:clamp(28px,3vw,42px)}
+#cifras p{font-size:16px;margin:0 0 16px}
+#cifras article a{text-decoration:underline;text-underline-offset:5px;font-weight:bold}
+#cifras .bar{display:grid;grid-template-columns:70px 1fr 70px;align-items:center;gap:8px;padding:9px 0}
+#cifras .bar span:last-child{text-align:right;font-weight:bold}
+#cifras .bar i{background:#ceddd7;border-radius:5px;overflow:hidden}
+#cifras .bar i:before{content:'';display:block;height:12px;width:var(--w);background:#116458;border-radius:5px}
+#cifras .bar:nth-child(2) i:before{background:#a56a25}
+#cifras .bar:nth-child(3) i:before{background:#09394a}
+#cifras details{margin-top:18px;font-size:14px;color:#39565e}
+#cifras summary{font-weight:bold;cursor:pointer}
+#cifras details p{margin-top:10px;max-width:78ch}
+@media(max-width:730px){#cifras article{grid-template-columns:1fr;gap:25px}#cifras label{padding:10px;font-size:13px}#cifras .kpis a{font-size:13px;line-height:1.35;padding:16px 6%;align-content:start;overflow-wrap:anywhere}#cifras .kpis a:after{display:none}#cifras b{font-size:46px}#cifras .bar{font-size:14px;grid-template-columns:52px 1fr 60px}}
