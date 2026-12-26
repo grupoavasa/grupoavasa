@@ -6,7 +6,7 @@ const message=$('message'),form=$('signin')
 if(location.hash==='#registro'){location.replace('/vacantes/perfil/#registro');return}
 if(target){$('destination').textContent=routes[target][0];document.querySelector('nav a[href="?portal='+target+'"]').setAttribute('aria-current','page')}
 $('preview').hidden=target!=='admin'
-$('show').onclick=()=>{const b=$('pass');b.type=b.type==='password'?'text':'password';$('show').textContent=b.type==='password'?'Mostrar':'Ocultar'}
+$('show').onclick=()=>{const b=$('pass');b.type=b.type==='password'?'text':'password';$('show').setAttribute('aria-pressed',String(b.type==='text'));$('show').setAttribute('aria-label',b.type==='text'?'Ocultar contraseña':'Mostrar contraseña')}
 const clear=()=>{keys.forEach(k=>sessionStorage.removeItem(k));sessionStorage.removeItem('avasa.admin')},base='https://qslrledujufeeltimwec.supabase.co/functions/v1/'
 const token=()=>sessionStorage.getItem(keys[0])||sessionStorage.getItem(keys[1])
 function open(d){
@@ -43,4 +43,11 @@ form.onsubmit=e=>{e.preventDefault();auth()}
 $('exit').onclick=async()=>{const employee=sessionStorage.getItem(keys[0]);try{await fetch(base+(employee?'portal-avasa':'avasa-talento'),{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token()},body:JSON.stringify({op:employee?'logout':'exit'})})}finally{clear();location.replace(target?'/digital/?portal='+target:'/digital/')}}
 if(param.has('activada'))message.textContent='Cuenta activada. Ya puedes iniciar sesión.';if(token()){form.hidden=true;auth(token())}
 window.onpageshow=e=>{if(e.persisted)location.reload()}
+})()
+
+;(()=>{
+const menu=document.getElementById('services'),size=document.getElementById('typeSize')
+size.onclick=()=>size.setAttribute('aria-pressed',String(document.documentElement.classList.toggle('large')))
+document.addEventListener('click',e=>{if(!menu.contains(e.target))menu.open=false})
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.open){menu.open=false;menu.querySelector('summary').focus()}})
 })()
