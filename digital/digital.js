@@ -121,7 +121,7 @@ function faq(){
  ['¿Cómo puedo crear mi cuenta de AVASA Digital?','Si buscas empleo, elige <a href="/vacantes/perfil/#registro">Crear cuenta</a>. Si ya trabajas aquí, solicita a Recursos Humanos tu usuario y código de activación y entra en <a href="/empleados/gestion/#activar">Activar cuenta de empleado</a>.'],
  ['¿Qué datos necesito para registrarme?','Para una cuenta de postulante necesitas nombre, correo de contacto, usuario y contraseña. El celular y la CURP son opcionales.'],
  ['¿Para qué sirve la CURP?','Puedes incluirla como dato de identificación en tu perfil privado. Al guardarla revisamos el formato. La consulta ante RENAPO y la prueba de vida se solicitan por separado con tu autorización. Puedes retirarla al editar tu perfil.'],
- ['¿Puedo enviar mi CV sin cuenta?','Sí. En <a href="/vacantes/postular/">Enviar mi CV</a> puedes adjuntar tu currículum y un documento adicional en PDF de hasta 3 MB cada uno. Guarda tu folio.'],
+ ['¿Cómo envío mi CV?','Adjunta tu CV en el paso 4 del registro. Si ya tienes cuenta, inicia sesión y selecciona Enviar mi CV.'],
  ['¿Dónde consulto mi postulación?','En <a href="/vacantes/perfil/">Mi cuenta de postulante</a> verás el estado de las solicitudes enviadas con tu sesión iniciada. Si enviaste tu CV sin cuenta, escribe a contacto@proyectos.grupoavasa.mx con tu folio.'],
  ['¿Cómo actualizo mi correo o celular?','Inicia sesión en tu cuenta de postulante y elige Editar perfil. Los cambios se aplican a las próximas postulaciones.'],
  ['¿Cómo descargo mi credencial de empleado?','Entra en <a href="/empleados/">Mi espacio</a> y selecciona Descargar PDF. Si aún no aparece, solicita la emisión a Recursos Humanos.'],
@@ -162,15 +162,15 @@ async function identity(p){
  await show()
 }
 function signup(){
- const steps=['Identidad','Contacto','Acceso','Revisión']
+ const steps=['Identidad','Contacto','Acceso','CV','Revisión']
  view.innerHTML=`<div class="join">
- <aside><span class="join-brand">AVASA DIGITAL</span><h1>Tu perfil de postulante</h1>
+ <aside><span class="join-brand">AVASA DIGITAL</span><h1>Crea tu perfil y envía tu CV</h1>
  <ol>${steps.map((x,i)=>'<li><span>'+(i+1)+'</span>'+x+'</li>').join('')}</ol>
  <svg viewBox="0 0 360 150" aria-hidden="true" fill="none"><circle cx="263" cy="62" r="37" fill="#e6bf81"/><path fill="#246370" d="M0 30L38 42 66 27 114 66 148 45 198 91 251 70 280 88 330 51 360 66V150H0Z"/><path fill="#124757" d="M0 91L47 69 103 98 161 80 222 112 306 69 360 87V150H0Z"/><g stroke="#e4c191" stroke-width="1.5"><path d="M0 129H360M84 150V57L94 48V150M202 150V57L212 48V150"/><path d="M0 129L84 57 38 129 84 57 66 129M94 57L116 129 94 57 150 129 202 57 174 129 202 57 191 129M212 57L233 129 212 57 267 129 212 57 302 129"/></g></svg>
  </aside>
  <form id="av-join" novalidate>
  <div class="j-top"><strong id="av-count"></strong><a href="#entrar">Ya tengo cuenta</a></div>
- <progress max="4" value="1" aria-label="Avance del registro"></progress>
+ <progress max="5" value="1" aria-label="Avance del registro"></progress>
  <div class="j-page"><h2 tabindex="-1">Verifica tu identidad</h2><p>Ten a la mano tu INE y activa la cámara cuando Verificamex lo solicite. Al terminar, completaremos tu nombre y apellidos con la CURP validada.</p>
  <label>CURP<input name="curp" maxlength="18" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="18 caracteres"></label>
  <div id="av-counter" aria-live="polite"></div>
@@ -189,17 +189,43 @@ function signup(){
  <small id="av-keyhint">Usa al menos 12 caracteres.</small>
  <label>Confirma tu contraseña<input type="password" required name="repeat" autocomplete="new-password"></label>
  <button type="button" class="j-link" id="av-reveal">Mostrar contraseñas</button></div>
+ <div class="j-page" hidden><h2 tabindex="-1">Tu primera postulación</h2><p>Usaremos el nombre y correo de tu perfil. El envío se hará al confirmar el registro.</p>
+ <label class="vm-consent"><input type="checkbox" name="later"> Crear solo mi perfil y enviar el CV después</label>
+ <fieldset id="av-files"><legend>Vacante y documentos</legend>
+ <label>Empresa<select name="empresa" required><option value="">Cargando empresas…</option></select></label>
+ <button type="button" id="av-retry" class="j-link" hidden>Volver a cargar empresas</button>
+ <label>Puesto de interés<input name="puesto" required minlength="2" maxlength="120" placeholder="Ej. Auxiliar administrativo"></label>
+ <small>PDF de hasta 3 MB por archivo. Evita incluir identificaciones, datos médicos o bancarios.</small>
+ <label>Currículum<input type="file" name="cv" required accept=".pdf,application/pdf"></label>
+ <label>Portafolio (opcional)<input type="file" name="extra" accept=".pdf,application/pdf"></label>
+ <small id="av-filesummary" aria-live="polite"></small>
+ <label class="vm-consent"><input type="checkbox" name="share" required> Autorizo a Grupo AVASA y a la empresa seleccionada a revisar mis documentos y contactarme para esta postulación.</label></fieldset></div>
  <div class="j-page" hidden><h2 tabindex="-1">Revisa tus datos</h2><p>Confirma la información antes de crear tu cuenta.</p><div id="av-review"></div>
  <label class="vm-consent"><input type="checkbox" name="consent" required value="si"> Autorizo a Grupo AVASA a guardar mis datos para gestionar mi perfil de postulante. La verificación biométrica requiere una autorización aparte.</label></div>
  <div class="j-buttons"><button type="button" class="j-link" id="av-skip">Registro manual</button><button type="button" id="av-prev" class="j-link" hidden>← Atrás</button><button id="av-next">Continuar →</button></div></form></div>`+faq()
  const f=$('join'),u=f.elements,panels=[...f.querySelectorAll('.j-page')],rail=view.querySelectorAll('.join li')
+ async function companies(){
+ $('retry').hidden=true
+ try{
+ const firms=await talent('companies')
+ if(!firms.length)throw Error()
+ if(f.isConnected)u.empresa.innerHTML='<option value="">Selecciona una empresa</option>'+firms.map(x=>option(x.id,x.nombre)).join('')
+ }catch{if(f.isConnected){u.empresa.innerHTML='<option value="">No se pudieron cargar las empresas</option>';$('retry').hidden=false}}
+ }
+ $('retry').onclick=companies;companies()
+ u.later.onchange=()=>{$('files').disabled=$('files').hidden=u.later.checked}
+ for(const item of [u.cv,u.extra])item.onchange=()=>{
+ item.setCustomValidity('')
+ $('filesummary').textContent=[u.cv,u.extra].map(x=>x.files[0]).filter(Boolean).map(x=>x.name+' · '+Math.ceil(x.size/1024)+' KB').join(' / ')
+ }
+ u.puesto.oninput=()=>u.puesto.setCustomValidity('')
  let step=0
  const storage='avasa.pre.v1'
  let pending=null,info=null,verified='',timer
  const status=$('availability')
  function paint(){
  $('skip').hidden=step!==0
- $('next').textContent=step===3?'Crear mi cuenta':step?'Continuar →':verified?'Continuar →':pending?'Consultar resultado':info?.enabled?'Verificar con cámara ↗':'Verificación no disponible'
+ $('next').textContent=step===4?(u.later.checked?'Crear mi cuenta':'Crear cuenta y enviar CV'):step?'Continuar →':verified?'Continuar →':pending?'Consultar resultado':info?.enabled?'Verificar con cámara ↗':'Verificación no disponible'
  $('next').disabled=step===0&&!pending&&!info?.enabled
  $('permission').hidden=!!pending||!info?.enabled
  u.curp.readOnly=!!pending
@@ -250,12 +276,12 @@ function signup(){
  function go(i){
  step=i;note();rail.forEach((li,k)=>li.querySelector('button').disabled=k>=i)
  panels.forEach((p,n)=>{p.hidden=n!==i;rail[n].className=n<i?'past':n===i?'current':'';rail[n].firstChild.textContent=n<i?'✓':n+1})
- $('count').textContent='Paso '+(i+1)+' de 4'
+ $('count').textContent='Paso '+(i+1)+' de 5'
  f.querySelector('progress').value=i+1
- $('prev').hidden=i===0;$('next').textContent=i===3?'Crear mi cuenta':'Continuar →'
+ $('prev').hidden=i===0;$('next').textContent=i===4?'Crear mi cuenta':'Continuar →'
  paint()
- if(i===3){
- $('review').innerHTML=[['Nombre',u.nombre.value,1],['Correo',u.correo.value,1],['Celular',u.celular.value,1],['CURP',u.curp.value?'•••• '+u.curp.value.slice(-4):'',0],['Usuario',u.usuario.value,2]].map(([k,v,n])=>'<div><div><small>'+k+'</small><br>'+esc(v||'Sin registrar')+'</div><button type="button" data-page="'+n+'" class="j-link" aria-label="Editar '+k+'">Editar</button></div>').join('')
+ if(i===4){
+ $('review').innerHTML=[['Nombre',u.nombre.value,1],['Correo',u.correo.value,1],['Celular',u.celular.value,1],['CURP',u.curp.value?'•••• '+u.curp.value.slice(-4):'',0],['Usuario',u.usuario.value,2],...(u.later.checked?[['CV','Enviar después',3]]:[['Empresa',u.empresa.selectedOptions[0].textContent,3],['Puesto',u.puesto.value,3],['CV',u.cv.files[0]?.name,3],...(u.extra.files.length?[['Portafolio',u.extra.files[0].name,3]]:[])])].map(([k,v,n])=>'<div><div><small>'+k+'</small><br>'+esc(v||'Sin registrar')+'</div><button type="button" data-page="'+n+'" class="j-link" aria-label="Editar '+k+'">Editar</button></div>').join('')
  $('review').querySelectorAll('button').forEach(b=>b.onclick=()=>go(Number(b.dataset.page)))
  }
  panels[i].querySelector('h2').focus({preventScroll:true})
@@ -283,18 +309,42 @@ function signup(){
  f.onsubmit=e=>{
  e.preventDefault();if(busy)return
  check()
- for(let n=0;n<=step;n++)for(const input of panels[n].querySelectorAll('input'))if(!input.checkValidity()){if(n!==step)go(n);input.reportValidity();return}
+ for(let n=0;n<=step;n++)for(const input of panels[n].querySelectorAll('input,select'))if(!input.checkValidity()){if(n!==step)go(n);input.reportValidity();return}
  if(step===0&&!verified){run(begin);return}
- if(step<3){go(step+1);return}
- const data=Object.fromEntries(new FormData(f));delete data.repeat;if(verified)data.ticket=pending.ticket
+ if(step<3||step===3&&u.later.checked){go(step+1);return}
+ if(step===3){run(async()=>{
+ if(u.puesto.value.trim().length<2){u.puesto.setCustomValidity('Escribe el puesto que buscas.');u.puesto.reportValidity();return}
+ for(const el of [u.cv,u.extra]){
+ const file=el.files[0];if(!file)continue
+ if(file.size>3145728||file.type!=='application/pdf'||await file.slice(0,5).text()!=='%PDF-'||!(await file.slice(-2048).text()).includes('%%EOF')){
+ el.setCustomValidity('Elige un PDF válido de hasta 3 MB.');el.reportValidity();return
+ }}
+ if(f.isConnected&&step===3)go(4)
+ });return}
+ const upload=u.later.checked?null:new FormData()
+ if(upload){
+ for(const k of ['nombre','correo','empresa','puesto'])upload.set(k,u[k].value.trim())
+ upload.set('consent','si');upload.set('cv',u.cv.files[0]);if(u.extra.files.length)upload.set('extra',u.extra.files[0])
+ }
+ const data=Object.fromEntries(new FormData(f));for(const k of ['repeat','later','share','cv','extra','empresa','puesto'])delete data[k];if(verified)data.ticket=pending.ticket
  run(async()=>{
  const buttons=f.querySelectorAll('button');buttons.forEach(b=>b.disabled=true)
- try{await talent('register',data);sessionStorage.removeItem(storage)}finally{buttons.forEach(b=>b.disabled=false)}
+ try{await talent('register',data);sessionStorage.removeItem(storage)}catch(err){buttons.forEach(b=>b.disabled=false);paint();throw err}
  if(!f.isConnected)return
  history.replaceState(null,'','/vacantes/perfil/#identidad')
  try{const s=await talent('signin',{usuario:data.usuario,password:data.password});sessionStorage.setItem(candidateKey,s.token)}
- catch{await account();note('Cuenta creada. Inicia sesión para continuar.');return}
- await account();note('Cuenta creada. Ya puedes enviar tu CV.');scrollTo(0,0)
+ catch{await account();note(upload?'Cuenta creada. Inicia sesión y vuelve a adjuntar tu CV para enviarlo.':'Cuenta creada. Inicia sesión para continuar.');return}
+ if(upload){
+ note('Cuenta creada. Enviando tu CV…')
+ let res
+ try{res=await talent('send',upload)}
+ catch(err){
+ view.innerHTML='<section><h2>Tu cuenta ya está creada</h2><p>No pudimos confirmar el envío del CV. Revisa tus postulaciones antes de volver a enviarlo.</p><a href="/vacantes/perfil/">Ver mis postulaciones →</a> · <a href="/vacantes/postular/">Volver a adjuntar CV</a></section>'
+ note(err instanceof TypeError?'Comprueba tu conexión.':err.message,true);scrollTo(0,0);return
+ }
+ await account();note('Cuenta creada y postulación recibida. Folio: '+res.folio)
+ }else{await account();note('Cuenta creada. Puedes enviar tu CV desde el perfil.')}
+ scrollTo(0,0)
  })
  }
  go(0);check();paint();if(pending)result()
@@ -383,13 +433,14 @@ async function talent(op,data={}){
  return op==='file'?r.blob():r.json()
 }
 async function apply(){
+ if(!sessionStorage.getItem(candidateKey)){location.replace('/vacantes/perfil/#registro');return}
  const firms=await talent('companies')
  view.innerHTML='<section class="av-narrow"><h2>Envía tu CV</h2><p>Consulta la <a href="/vacantes/">bolsa de trabajo</a> o indica el puesto que te interesa.</p><form id="av-apply"><label>Nombre completo<input name="nombre" autocomplete="name" minlength="2" maxlength="120" required></label><label>Correo electrónico<input type="email" name="correo" autocomplete="email" maxlength="200" required></label><label>Empresa<select name="empresa" required><option value="">Selecciona la empresa</option>'+firms.map(x=>option(x.id,x.nombre)).join('')+'</select></label><label>Puesto de interés<input name="puesto" required minlength="2" maxlength="120"></label><small>Archivos PDF de hasta 3 MB cada uno. Evita adjuntar identificaciones, datos bancarios o información médica.</small><label>Currículum<input type="file" name="cv" required accept="application/pdf"></label><label>Portafolio o documento adicional (opcional)<input type="file" name="extra" accept="application/pdf"></label><input name="web" hidden><label><input type="checkbox" name="consent" value="si" required> Autorizo a Grupo AVASA y a la empresa seleccionada a revisar mis documentos y contactarme para el proceso de selección.</label><small>Para solicitar el retiro de tus documentos escribe a contacto@proyectos.grupoavasa.mx con tu folio.</small><button>Enviar postulación</button></form></section>'
  if(sessionStorage.getItem(candidateKey)){
  const p=await talent('profile')
  $('apply').elements.nombre.value=p.nombre;$('apply').elements.correo.value=p.correo
  $('apply').insertAdjacentHTML('afterbegin','<a href="/vacantes/perfil/">Mi cuenta de postulante</a>')
- }else $('apply').insertAdjacentHTML('afterbegin','<div><a href="/vacantes/perfil/#registro">Crear cuenta</a> o <a href="/vacantes/perfil/">iniciar sesión</a> para dar seguimiento. También puedes continuar sin cuenta.</div>')
+ }
  const cvForm=$('apply')
  const cvButton=cvForm.querySelector('button')
  const docs=[...cvForm.querySelectorAll('input[type=file]')]

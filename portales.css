@@ -9,3 +9,4 @@ body.av-desk .av-hero{background:linear-gradient(100deg,#062f40 12%,#084545ed 55
 .av-desk .av-shortcuts a[aria-current=page] small{color:#f6d396}
 .av-desk .av-shift button{min-height:46px}
 @media(max-width:650px){.av-shell header nav{display:flex;gap:16px;flex-wrap:wrap}.av-desk .av-utilities{gap:10px 16px}.av-desk .av-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}.av-desk .av-hero{flex-wrap:wrap}}
+.join #av-files{border:1px solid #c8dad6;border-radius:15px;margin:16px 0;padding:16px;min-width:0}.join #av-files legend{font-weight:bold;color:#165a57}.join #av-files input,.join #av-files select{max-width:100%;min-width:0}.join #av-filesummary,#av-review{overflow-wrap:anywhere}.join #av-files input[type=file]{padding:12px;background:#edf5f3}.join #av-files[hidden]{display:none}@media(max-width:420px){.join li{font-size:10px}.join ol{flex-wrap:wrap;gap:3px}}
