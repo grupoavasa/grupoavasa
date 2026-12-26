@@ -12,7 +12,7 @@ function dateNow(){let parts=new Intl.DateTimeFormat('en-CA',{timeZone:'America/
 $('date').value=dateNow();
 const sessionName='avasa.portal.v1';
 const portal=api.replace('avasa-web','portal-avasa');
-function clearSession(){key='';sessionStorage.removeItem(sessionName)}
+function clearSession(){document.querySelector('[data-avdesk]')?.remove();key='';sessionStorage.removeItem(sessionName)}
 async function call(url,body,pdf=false){
  const headers={'Content-Type':pdf?'application/pdf':'application/json'};
  if(key)headers.Authorization='Bearer '+key;
@@ -51,7 +51,7 @@ window.onhashchange=tab;
 async function enter(){
  await load();$('login').hidden=true;$('work').hidden=false;$('exit').hidden=false;
  if(demo)$('mode').textContent='Prueba local · Sin publicación ni registro de sellos.';
- else sessionStorage.setItem(sessionName,key);
+ else {sessionStorage.setItem(sessionName,key);if(!document.querySelector('[data-avdesk]'))$('resumen').insertAdjacentHTML('afterbegin','<div class="avx" data-avdesk="admin"></div>')}
  tab()
 }
 $('auth').onsubmit=guard(async()=>{
