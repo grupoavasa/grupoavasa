@@ -5,7 +5,7 @@ const $=id=>document.getElementById(id),el=(tag,t='')=>{const x=document.createE
 const roles=['Empleado','Recursos Humanos','Tecnología','Comunicación','Dirección'];
 const sessionName='avasa.portal.v1';let session=sessionStorage.getItem(sessionName)||'',state,busy=false;
 const show=(t,style='')=>{$('msg').textContent=t;$('msg').className=t?'notice '+style:''};
-function leave(){sessionStorage.removeItem(sessionName);session='';state=null;$('inside').hidden=true;$('out').hidden=true;$('access').hidden=false;for(const id of ['people','tickets','inviteInfo','companies','identity'])$(id).replaceChildren();for(const f of document.forms)f.reset();$('find').value='';$('inviteInfo').hidden=true}
+function leave(){sessionStorage.removeItem('avasa.candidato.v1');sessionStorage.removeItem('avasa.admin');sessionStorage.removeItem(sessionName);session='';state=null;$('inside').hidden=true;$('out').hidden=true;$('access').hidden=false;for(const id of ['people','tickets','inviteInfo','companies','identity'])$(id).replaceChildren();for(const f of document.forms)f.reset();$('find').value='';$('inviteInfo').hidden=true}
 async function call(op,body={}){
  const headers={'Content-Type':'application/json'};if(session)headers.Authorization='Bearer '+session;
  const r=await fetch('https://qslrledujufeeltimwec.supabase.co/functions/v1/portal-avasa',{method:'POST',headers,credentials:'omit',redirect:'error',cache:'no-store',body:JSON.stringify({...body,op}),signal:AbortSignal.timeout(25000)});
@@ -57,7 +57,7 @@ for(const op of ['activate','login','ticket','invite','company','password']){
  const f=$(op);f.onsubmit=run(async()=>{
  const v=formData(f);if(v.repeat!==undefined&&(v.password!==v.repeat||new TextEncoder().encode(v.password).length>72))throw Error('Las contraseñas deben coincidir y ocupar como máximo 72 bytes.');delete v.repeat;
  const res=await call(op,v);f.reset();
- if(op==='activate'){$('new').open=false;$('login').elements.usuario.value=v.usuario;show('Cuenta activada. Inicia sesión con tu contraseña.');return}
+ if(op==='activate'){location.replace('/digital/?portal=empleados&activada=1');return}
  if(op==='login'){session=res.token;await refresh();sessionStorage.setItem(sessionName,session);if(location.hash==='#activar')location.replace('/empleados/');return}
  if(op==='password'){leave();show('Contraseña actualizada. Inicia sesión nuevamente.');return}
  if(op==='invite')code(res.codigo);
@@ -68,3 +68,4 @@ window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 if(!session&&location.hash!=='#activar')location.replace(location.pathname.startsWith('/admin/')?'/admin/':'/empleados/'+location.hash);else if(session){$('access').hidden=true;refresh().catch(e=>{leave();show(e.message,'error')})}
 if(location.hash==='#activar'){$('new').open=true;$('new').scrollIntoView({block:'nearest'})}
 })();
+

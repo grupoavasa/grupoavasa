@@ -1,0 +1,52 @@
+:root{--dark:#082e40;--green:#09655e;--gold:#f6cb8e;--rule:#dae4e7}
+body{background:#f1f5f6;color:#102f42;font:16px/1.55 system-ui,Arial,sans-serif}
+body>header{padding:16px 5%}body>header img{width:162px}
+body>main>h1{font-size:clamp(31px,4vw,50px)}
+body.console-on .av-top,.console-on main>.tag,.console-on main>h1,.console-on header>a,.console-on #login{display:none}
+.console-on>header{position:fixed;right:0;top:0;z-index:9;height:68px;border:0;padding:0 3%;background:white}
+.console-on main{width:auto;max-width:none;margin:0 0 0 258px;padding:86px clamp(18px,3.4vw,66px) 80px}
+#work{max-width:1380px;margin:auto}
+#rail{position:fixed;left:0;top:0;bottom:0;overflow-y:auto;width:258px;background:#082e40;color:white;padding:24px 17px;z-index:15;scrollbar-width:thin;scrollbar-color:#396171 #082e40}
+#rail .brand{display:block;font-size:17px;font-weight:750;color:#f5ce92;margin:0 10px 20px;text-decoration:none}
+.brand b{font:700 32px Arial;letter-spacing:-2px;color:white}
+#rail nav{display:block}
+#rail small,#rail label{display:block;padding:0 12px;font:bold 11px Arial;text-transform:uppercase;color:#93b6bc;letter-spacing:1.6px;margin:22px 0 7px}
+#rail a:not(.brand),#matches button{display:block;color:#e6f3f4;text-align:left;background:transparent;text-decoration:none;font:500 14px/1.4 system-ui;padding:10px 12px;border-radius:7px;width:100%}
+#rail nav a[aria-current=page],#rail a:not(.brand):hover,#matches button:hover{color:white;background:#1a5363;box-shadow:inset 3px 0 var(--gold)}
+#rail input{color:white;background:#153f50;border:1px solid #3c6572;padding:10px 12px;font-size:15px}
+#rail input::placeholder{color:#c1d6dd}
+#matches:not(:empty){border:1px solid #56808b;border-radius:8px;padding:5px}
+#rail .toSite{margin-top:18px}
+.headrow{position:fixed;left:258px;top:0;right:0;display:flex;align-items:center;height:68px;background:white;border-bottom:1px solid var(--rule);padding:0 3.4vw;gap:20px;z-index:7}
+.headrow strong{font-size:20px}.headrow a{font-size:14px}#toggleRail{display:none}
+#mode{font-size:14px;color:#556e7b;margin:0 0 14px}
+#work>section{border-radius:18px;border:1px solid var(--rule);margin:0;min-width:0;overflow-wrap:anywhere}
+#work h2{font:650 clamp(22px,2.2vw,30px)/1.16 system-ui;letter-spacing:-.035em;margin:8px 0 16px}
+#work h3{font-size:19px}#work input,#work select,#work textarea{border:1px solid #b3c8cc;border-radius:9px;padding:12px;min-width:0}
+#work button:not(.light),#work .action,#work .quickrow a{background:#09655e;color:white;font:600 15px/1.4 system-ui;border-radius:9px;padding:12px 15px;border:0;text-decoration:none}
+#work button:not(.light):hover,#work .quickrow a:hover{background:#0d4050}
+#work button:disabled{opacity:.55}
+#work #resumen{background:none;padding:0;border:0}
+.welcome{padding:clamp(22px,3vw,40px);border-radius:18px;background:linear-gradient(100deg,#072e42 15%,#09364af2 48%,#133b514f),url('/aurora-residencial/acceso.webp') center 55%/cover;color:white}
+.welcome small{color:#ffda99;letter-spacing:.13em;font-weight:bold;font-size:11px}
+#work .welcome h2{font:normal clamp(32px,4vw,52px)/1.1 Georgia;margin:14px 0}
+#work #reloadPulse{background:#fff;color:#14384a}
+.spread,.task,.quickrow{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.quickrow{justify-content:flex-start;gap:8px;margin:14px 0 20px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}
+.kpis a,#pending,#cash{background:white;border-radius:15px;border:1px solid var(--rule);padding:clamp(15px,1.6vw,28px)}
+.kpis a{font-weight:600;font-size:14px;line-height:1.35;text-decoration:none;color:#3c5863}
+.kpis a:hover{border-color:var(--green)}
+.kpis b{display:block;font-size:36px;color:#0a514d;font-variant-numeric:tabular-nums}
+#pending,#cash{margin:18px 0}.task{border-top:1px solid var(--rule);padding:18px 0}.task strong{display:block;font-size:18px;margin:4px 0}.task a{margin:0 10px 0 0}
+#work summary{font-weight:650;cursor:pointer;padding:8px 0}
+#workspace .avx{margin:0;padding:0;background:none}
+#workspace .avbox,#workspace details{background:#f2f6f6;border:1px solid var(--rule)}
+#workspace [data-records]{margin-top:30px}
+#work .item{padding:18px 0}#msg:not(:empty){z-index:8;top:72px}
+#work [hidden]{display:none!important}
+#work .grid>*{min-width:0}
+@media(max-width:1100px){.kpis{grid-template-columns:1fr 1fr}.headrow a{display:none}}
+@media(max-width:920px){.console-on main{margin:0;padding:80px 4% 60px}.headrow{left:0;height:62px;gap:12px;padding:0 4%}.headrow strong{font-size:16px;max-width:42%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.console-on>header{height:62px}.console-on>header a{display:none}#rail{display:none;top:62px;width:min(90vw,320px);box-shadow:8px 18px 40px #18364345}.showRail #rail,#work #toggleRail{display:block}#rail .brand{margin-bottom:6px}#work>section{padding:16px}#exit{font-size:13px;padding:10px}.kpis{gap:9px}#work .grid{grid-template-columns:1fr}#work .quickrow>*{flex:1 1 125px;text-align:center}#workspace .avgrid{grid-template-columns:1fr}}
+@media(max-width:410px){.headrow strong{max-width:33%}.kpis a{padding:12px;font-size:13px}#work .quickrow button{font-size:14px}}
+@media print{#rail,.headrow{display:none!important}}

@@ -1,0 +1,26 @@
+body.av-shell:has(.talentdesk){background:#f1f3f6;color:#132f40}
+body.av-shell:has(.talentdesk) main{width:100%;max-width:none;margin:0}
+body.av-shell:has(.talentdesk) header{max-width:none;padding:17px 5%;background:white}
+body.av-shell:has(.talentdesk) main>p{padding:14px 4%;text-align:right;margin:0}
+#av-app .identitybar{display:flex;justify-content:space-between;gap:18px;padding:14px 5%;background:#082e40;color:white;font-weight:600;overflow-wrap:anywhere}
+#av-app .identitybar a{color:#ffda9d;text-decoration:none}
+#av-app .talentdesk{gap:0;max-width:none;grid-template-columns:clamp(220px,19vw,290px) minmax(0,1fr);align-items:stretch;min-height:calc(100svh - 135px)}
+#av-app .talentdesk aside{background:linear-gradient(#103e51,#0b5656);border-radius:0;border:0;position:static;box-shadow:none;padding:28px 14px;margin:0;color:white}
+#av-app .talentdesk .who{border-color:#ffffff38;display:flex;align-items:center;gap:10px;padding:10px 4px 17px;overflow-wrap:anywhere}
+#av-app .who strong,#av-app .who small{color:white}#av-app .who b{background:#f8d59f;color:#103b49}
+#av-app .talentdesk aside button{color:white;border-radius:7px;font-weight:600;justify-content:flex-start}#av-app .talentdesk nav button[aria-current=page],#av-app .talentdesk aside button:hover{background:#ffffff24;box-shadow:inset 3px 0 #f7cd86}
+#av-app .deskbody{padding:clamp(18px,3vw,52px);min-width:0}
+#av-app .crumb{margin:0 0 20px;color:#3b5967;font-weight:600}
+#av-app .statusnote{background:#e3edfe;color:#214980;border-radius:9px;padding:18px 20px;margin:15px 0 22px;font-size:16px;font-weight:600}
+#av-app .profilecard{background:white;border-radius:12px;border:1px solid #dae2e5;padding:clamp(18px,2.3vw,34px);box-shadow:0 3px 9px #082d4010}
+#av-app .profilecard h2{font:650 25px system-ui}
+#av-app .profilecard dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 26px;margin:22px 0}
+#av-app .profilecard dt{font-size:14px;color:#455860}
+#av-app .profilecard dd{margin:4px 0 0;font-size:16px;font-weight:650;overflow-wrap:anywhere}
+#av-app .profilecard .state{border-radius:20px;background:#fff0bf;color:#704b12;display:inline-block;padding:4px 14px;font-size:14px}
+#av-app .profilecard a{display:inline-block;margin:8px 14px 0 0;color:#0d5956;font-weight:bold}
+#av-app .profilecard a:first-child{background:#0b5858;color:white;border-radius:8px;padding:12px 18px;text-decoration:none}
+#av-app .deskbody .avx{padding:0;background:transparent}
+#av-app .deskbody [hidden]{display:none!important}
+@media(max-width:850px){#av-app .talentdesk{display:block}#av-app .talentdesk aside{padding:10px 14px;display:flex;flex-wrap:wrap;align-items:center;gap:4px}#av-app .talentdesk .who{display:none}#av-app .talentdesk nav{display:flex;flex-wrap:wrap;gap:4px;margin:0;width:100%;order:1}#av-app .talentdesk aside button{width:auto;padding:10px;font-size:14px}#av-app .talentdesk #av-signout{order:2;border:none}#av-app .profilecard dl{grid-template-columns:repeat(2,minmax(0,1fr))}#av-app .identitybar{flex-wrap:wrap;font-size:14px}}
+@media(max-width:490px){#av-app .profilecard dl{grid-template-columns:1fr;gap:12px}#av-app .talentdesk nav button svg{display:none}}

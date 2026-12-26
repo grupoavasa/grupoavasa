@@ -9,7 +9,7 @@ for(const title of document.querySelectorAll('.gn summary,.gfgrid strong')){
  }else if(title.textContent==='Servicios')title.parentElement.querySelectorAll('a[href="/digital/"],a[href="/portal/"],a[href="/empleados/"]').forEach(a=>a.remove())
 }
 const entry=header.querySelector('.gnlogin')
-if(entry){entry.href='/#portales';entry.textContent='Portales ↗'}
+if(entry){entry.href='/digital/';entry.textContent='AVASA Digital ↗'}
 header.addEventListener('click',e=>{if(e.target.closest('a'))close()})
 const menu=header.querySelector('.gnmob'),items=header.querySelectorAll('details')
 function close(){items.forEach(x=>x.open=false);menu.setAttribute('aria-expanded','false')}

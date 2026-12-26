@@ -22,6 +22,7 @@ async function api(op,data={},portal=false){
 }
 function form(id,fn){$(id).onsubmit=e=>{e.preventDefault();run(()=>fn(Object.fromEntries(new FormData(e.target))))}}
 function login(){
+ if(!embedded&&page==='empleados'){location.replace('/digital/?portal=empleados'+location.hash);return}
  view.innerHTML=embedded?'<p>Inicia sesión como administrador para emitir credenciales.</p>':'<section class="av-access"><div class="av-intro"><small>GRUPO AVASA</small><h1>Portal de empleados</h1><p>Consulta tus documentos y gestiona tu jornada desde AVASA Digital.</p><ul><li>Contratos y firma electrónica</li><li>Credencial digital con QR</li><li>Asistencia y solicitudes</li></ul></div><div class="av-enter"><h2>Iniciar sesión</h2><form id="av-login"><label>Usuario<input name="usuario" required autocomplete="username"></label><label>Contraseña<input type="password" name="password" required autocomplete="current-password"></label><button>Entrar a Empleados</button></form><p>¿Primera vez? <a href="/empleados/gestion/#activar">Activar cuenta</a></p></div></section>'
  if(!embedded)form('login',async data=>{sessionStorage.setItem(key,(await api('login',data,true)).token);await refresh()})
 }
@@ -169,7 +170,7 @@ function signup(){
  <svg viewBox="0 0 360 150" aria-hidden="true" fill="none"><circle cx="263" cy="62" r="37" fill="#e6bf81"/><path fill="#246370" d="M0 30L38 42 66 27 114 66 148 45 198 91 251 70 280 88 330 51 360 66V150H0Z"/><path fill="#124757" d="M0 91L47 69 103 98 161 80 222 112 306 69 360 87V150H0Z"/><g stroke="#e4c191" stroke-width="1.5"><path d="M0 129H360M84 150V57L94 48V150M202 150V57L212 48V150"/><path d="M0 129L84 57 38 129 84 57 66 129M94 57L116 129 94 57 150 129 202 57 174 129 202 57 191 129M212 57L233 129 212 57 267 129 212 57 302 129"/></g></svg>
  </aside>
  <form id="av-join" novalidate>
- <div class="j-top"><strong id="av-count"></strong><a href="#entrar">Ya tengo cuenta</a></div>
+ <div class="j-top"><strong id="av-count"></strong><a href="/digital/?portal=vacantes">Ya tengo cuenta</a></div>
  <progress max="5" value="1" aria-label="Avance del registro"></progress>
  <div class="j-page"><h2 tabindex="-1">Verifica tu identidad</h2><p>Ten a la mano tu INE y activa la cámara cuando Verificamex lo solicite. Al terminar, completaremos tu nombre y apellidos con la CURP validada.</p>
  <label>CURP<input name="curp" maxlength="18" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="18 caracteres"></label>
@@ -359,25 +360,28 @@ async function account(){
  const jobs=p.history, hired=jobs.some(x=>x.estado==='Contratado')
  const paths={inicio:'M3 10L12 3l9 7v11H3z M9 21v-8h6v8',solicitudes:'M3 7h18v13H3z M8 7V4h8v3 M3 12h18',datos:'M12 12a4 4 0 1 0 0-8 4 4 0 1 0 0 8 M4 21a8 7 0 0 1 16 0',ayuda:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M9 9a3 3 0 1 1 3 3v2 M12 17h.01',check:'M12 2l8 3v6q0 7-8 11-8-4-8-11V5z M8 11l3 3 5-6'}
  const icon=k=>'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="'+paths[k]+'"/></svg>'
- const names={inicio:'Inicio',solicitudes:'Postulaciones',datos:'Mi perfil',ayuda:'Ayuda'}
+ const names={inicio:'Mis datos',solicitudes:'Mis trámites',datos:'Editar perfil',avisos:'Avisos y CV',ayuda:'Ayuda'}
  const initials=p.nombre.trim().split(/\s+/).slice(0,2).map(t=>t[0]).join('').toUpperCase()
- view.innerHTML=`<div class="talentdesk">
+ const latest=jobs[0]
+ const notice=hired?'Tu acceso de empleado está disponible. Usa tu misma cuenta para entrar.':!latest?'Tu perfil está listo. Envía tu CV para iniciar una postulación.':({'Recibida':'Recibimos tu postulación. Puedes consultar su avance en Mis trámites.','En revisión':'Tu postulación está en revisión. Consulta tus avisos para ver si hay novedades.',Entrevista:'Tu proceso avanzó a entrevista. Consulta la fecha y los detalles en Avisos y CV.',Finalizada:'El proceso de tu última postulación ha finalizado. Puedes consultar otras vacantes.'}[latest.estado]||'Revisa tus trámites para consultar el estado actual.')
+ view.innerHTML=`<div class="identitybar"><a href="/digital/">AVASA Digital · Vacantes</a><span>${esc(p.nombre)}</span></div><div class="talentdesk">
  <aside><div class="who"><b>${esc(initials)}</b><div><strong>${esc(p.nombre)}</strong><small>Postulante</small></div></div>
- <nav aria-label="Mi cuenta">${Object.entries(names).map(([k,v])=>'<button data-open="'+k+'">'+icon(k)+v+'</button>').join('')}</nav>
+ <nav aria-label="Mi cuenta">${Object.entries(names).map(([k,v])=>'<button data-open="'+k+'">'+icon(k==="avisos"?"solicitudes":k)+v+'</button>').join('')}</nav>
  <button id="av-signout">Cerrar sesión</button></aside>
  <div class="deskbody">
- <div id="av-homepanel"><div class="avx" data-avdesk="candidate"></div>
- <div class="deskhead"><small>AVASA DIGITAL &nbsp; / &nbsp; TALENTO</small><h1>Hola, ${esc(p.nombre.trim().split(/\s+/)[0])}</h1>
- <p>${hired?'Tu acceso de empleado ya está disponible.':jobs.length?'Consulta las novedades de tus postulaciones.':'¿Qué puesto te gustaría ocupar?'}</p>
- <a href="${hired?'/empleados/':'/vacantes/postular/'}">${hired?'Entrar como empleado':'Enviar mi CV'} &nbsp; ↗</a>${hired?'':'<a href="/vacantes/">Ver vacantes</a>'}
- <svg viewBox="0 0 280 220" aria-hidden="true"><circle cx="167" cy="112" r="87" fill="#f7c685"/><path fill="#27877f" d="M0 220L98 87l43 57 37-45 102 121Z"/><path fill="#0a535b" d="M48 220l119-99 32 21 81-83v161Z"/><path stroke="#fff0cc" stroke-width="2" fill="none" d="M66 220L171 60l92 160M92 220l79-160 64 160M123 220l48-160 36 160M171 60v160M16 193h264"/><path fill="#093c48" d="M0 198h280v22H0z"/></svg></div>
- <div class="idblock"><span>${icon('check')}</span><div><div id="av-identity"></div>
+ <div class="crumb">Vacantes &nbsp; › &nbsp; <span id="av-current">Mis datos</span></div>
+ <div id="av-homepanel">
+ <div class="statusnote" role="status">ⓘ &nbsp; ${esc(notice)}</div>
+ <div class="profilecard"><h2>Datos del postulante</h2>
+ <dl>${[['Nombre completo',p.nombre],['Correo electrónico',p.correo],['Celular',p.celular||'Sin registrar'],['CURP',p.curp?'•••• '+p.curp.slice(-4):'Sin registrar'],['Último folio',latest?latest.id.slice(0,12).toUpperCase():'Sin postulación'],['Estado de la última solicitud',latest?.estado||'Sin solicitud']].map(([k,v],i)=>'<div><dt>'+k+'</dt><dd class="'+(i===5?'state':'')+'">'+esc(v)+'</dd></div>').join('')}</dl>
+ <div><a href="${hired?'/digital/?portal=empleados':'/vacantes/postular/'}">${hired?'Entrar a Empleados':'Enviar mi CV'} →</a><a href="/vacantes/">Ver vacantes</a></div></div>
+  <div class="idblock"><span>${icon('check')}</span><div><div id="av-identity"></div>
  ${p.curp?'':`<form id="av-fast"><label for="av-curp">CURP</label><div><input id="av-curp" name="curp" required minlength="18" maxlength="18" autocomplete="off" spellcheck="false" placeholder="18 caracteres"><button>Guardar CURP</button></div><small id="av-length">0 de 18 · Verificación opcional</small></form>`}
  </div></div></div>
  <div id="av-track"><div class="tracktitle"><h2>Mis postulaciones <span>${jobs.length}</span></h2><a href="/vacantes/postular/">+ Nueva</a></div>
  ${jobs.length?`<div id="av-filters" hidden><input type="search" aria-label="Buscar por puesto o empresa" placeholder="Buscar puesto o empresa"></div><div id="av-results"></div>`:`<div class="emptyjobs">${icon('solicitudes')}<div><strong>Aún no has enviado tu CV</strong><small>Aquí verás el avance de cada solicitud.</small></div><a href="/vacantes/">Explorar vacantes →</a></div>`}</div>
  <div id="av-settings" hidden><h2>Mis datos</h2><p>Actualiza tu información de contacto e identidad.</p><form id="av-edit">${fields(p)}<button>Guardar cambios</button></form></div>
- <div id="av-support" hidden>${faq()}</div></div></div>`
+ <div id="av-notices" hidden><div class="avx" data-avdesk="candidate"></div></div><div id="av-support" hidden>${faq()}</div></div></div>`
  function results(all=false){
  if(!jobs.length)return
  const query=all?$('filters').querySelector('input').value.trim().toLowerCase():''
@@ -388,6 +392,7 @@ async function account(){
  }
  if(jobs.length)$('filters').querySelector('input').oninput=()=>results(true)
  function openPanel(k){
+ $('notices').hidden=k!=='avisos';$('current').textContent=names[k]
  $('homepanel').hidden=k!=='inicio';$('track').hidden=!['inicio','solicitudes'].includes(k)
  $('settings').hidden=k!=='datos';$('support').hidden=k!=='ayuda'
  view.querySelectorAll('[data-open]').forEach(b=>b.setAttribute('aria-current',b.dataset.open===k?'page':'false'))
@@ -401,11 +406,12 @@ async function account(){
  form('fast',async data=>{await talent('edit',{nombre:p.nombre,correo:p.correo,celular:p.celular||'',curp:data.curp});await account();note('CURP guardada. Puedes iniciar la verificación con tu INE y cámara.')})
  }
  form('edit',async data=>{await talent('edit',data);await account();note('Perfil actualizado.')})
- $('signout').onclick=()=>run(async()=>{try{await talent('exit')}finally{sessionStorage.removeItem(candidateKey);location.replace('/vacantes/perfil/')}})
+ $('signout').onclick=()=>run(async()=>{try{await talent('exit')}finally{window.avEndSession();location.replace('/digital/')}})
  return
  }
  const reg=location.hash==='#registro'||!!sessionStorage.getItem('avasa.pre.v1')&&location.hash!=='#entrar'
  if(reg)return signup()
+ if(page==='cuenta'){location.replace('/digital/?portal=vacantes');return}
  view.innerHTML='<section class="av-narrow entry"><small>ACCESO DE POSTULANTES</small><h2>Iniciar sesión</h2><form id="av-account"><label>Usuario<input name="usuario" required autocomplete="username" minlength="5" maxlength="30"></label><label>Contraseña<input type="password" required name="password" minlength="12" autocomplete="current-password"></label><button>Entrar</button></form><p><a href="#registro">Crear cuenta de postulante</a></p><a href="/empleados/gestion/#activar">Activar cuenta de empleado</a></section>'+faq()
  form('account',async d=>{
  const res=await talent('signin',d);sessionStorage.setItem(candidateKey,res.token);await account()
@@ -521,7 +527,7 @@ async function inbox(offset=0){
  const data=Object.fromEntries(new FormData(form))
  if(!confirm('¿Contratar a '+data.nombre+' como '+data.puesto+' en '+firm(row.empresa)+'? Se habilitará el acceso de empleado.'))return
  run(async()=>{
- const res=await talent('hire',{id,...data})
+ const res=await talent('hire',{id,...data});window.controlAV?.update()
  form.remove()
  const msg='Alta registrada · '+num(res.numero)+' · Usuario: '+res.usuario+(res.codigo?' · Código de activación privado: '+res.codigo:' · Conserva su contraseña.')
  note(msg)
@@ -533,7 +539,7 @@ async function inbox(offset=0){
  }
  })
  }
- sel.onchange=()=>run(async()=>{await talent('status',{id,estado:sel.value});note('Estado actualizado.')})
+ sel.onchange=()=>run(async()=>{await talent('status',{id,estado:sel.value});note('Estado actualizado.');window.controlAV?.update()})
  el.querySelector('[data-remove]').onclick=()=>run(async()=>{if(confirm('¿Eliminar definitivamente la postulación y sus documentos?')){await talent('remove',{id});await inbox(offset)}})
  el.querySelectorAll('[data-file]').forEach(btn=>btn.onclick=()=>run(async()=>{
  const index=Number(btn.dataset.file),blob=await talent('file',{id,index}),a=document.createElement('a')
@@ -652,7 +658,7 @@ async function refresh(){
  s=await api('state')
  const me=s.staff.find(p=>p.id===s.me.id)
  view.innerHTML=(embedded?'':'<div class="av-id"><span>'+esc(me.nombre)+' · '+esc(me.rol)+' · '+esc(firm(me.empresa))+'</span><button id="av-logout">Cerrar sesión</button></div>')+'<div id="av-content"></div>'
- if(!embedded)$('logout').onclick=()=>run(async()=>{try{await api('logout',{},true)}finally{sessionStorage.removeItem(key);location.replace('/empleados/')}})
+ if(!embedded)$('logout').onclick=()=>run(async()=>{try{await api('logout',{},true)}finally{window.avEndSession();location.replace('/digital/')}})
  const area=$('content')
  if(page==='tecnologia'&&s.it){
  area.innerHTML='<section id="av-ops"></section>';ledger(true)
@@ -661,6 +667,7 @@ async function refresh(){
  area.innerHTML='<p><a href="/empleados/gestion/#solicitudes">Solicitudes</a> · <a href="/empleados/">Empleados</a>'+(s.admin?' · <a href="/admin/personal/#cuentas">Dar de alta personal</a>':'')+'</p><label>Empleado con cuenta activada<select id="av-person">'+list.map(p=>option(p.id,num(p.numero)+' · '+p.nombre+' · '+firm(p.empresa))).join('')+'</select></label><div id="av-badge"></div>'+(embedded?'':attendance(true))
  {
  area.insertAdjacentHTML('afterbegin','<details><summary>Postulaciones, CV y contratación</summary><div id="av-inbox"></div></details>')
+ if(embedded)$('inbox').parentNode.open=true
  $('inbox').parentNode.ontoggle=e=>{if(e.target.open)inbox().catch(err=>note(err.message,true))}
  }
  if(!list.length){$('badge').textContent='No hay cuentas disponibles para emitir credenciales.';return}
@@ -719,3 +726,4 @@ else if(page==='credencial'){window.onhashchange=()=>location.reload();run(verif
 else run(refresh)
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
 })()
+

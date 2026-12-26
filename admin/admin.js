@@ -12,7 +12,7 @@ function dateNow(){let parts=new Intl.DateTimeFormat('en-CA',{timeZone:'America/
 $('date').value=dateNow();
 const sessionName='avasa.portal.v1';
 const portal=api.replace('avasa-web','portal-avasa');
-function clearSession(){document.querySelector('[data-avdesk]')?.remove();key='';sessionStorage.removeItem(sessionName)}
+function clearSession(){if(!$('work').hidden)window.controlAV?.stop();document.querySelector('[data-avdesk]')?.remove();key='';sessionStorage.removeItem(sessionName)}
 async function call(url,body,pdf=false){
  const headers={'Content-Type':pdf?'application/pdf':'application/json'};
  if(key)headers.Authorization='Bearer '+key;
@@ -46,12 +46,12 @@ async function save(next,message,pdf){
  const updated=await call(api,{op:'save',revision:base,data:next});
  base=updated.revision;data=next;render();note('Cambios guardados. Actualiza la página pública para verlos.')
 }
-function tab(){const id=['credenciales','jobs','press','personal','redes','editor','archivos','historial','sellos','resumen'].includes(location.hash.slice(1))?location.hash.slice(1):'resumen';for(const a of document.querySelectorAll('.tabs a')){let active=a.hash==='#'+id;$(a.hash.slice(1)).hidden=!active;if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}window.scrollTo(0,0);if(id==='credenciales')window.dispatchEvent(new Event('avasa-badge'))}
+function tab(){if(!$('work').hidden)window.controlAV?.navigate(demo)}
 window.onhashchange=tab;
 async function enter(){
  await load();$('login').hidden=true;$('work').hidden=false;$('exit').hidden=false;
  if(demo)$('mode').textContent='Prueba local · Sin publicación ni registro de sellos.';
- else {sessionStorage.setItem(sessionName,key);if(!document.querySelector('[data-avdesk]'))$('resumen').insertAdjacentHTML('afterbegin','<div class="avx" data-avdesk="admin"></div>')}
+ else {sessionStorage.setItem(sessionName,key);if(!document.querySelector('[data-avdesk]'))$('workspace').insertAdjacentHTML('afterbegin','<div class="avx" data-avdesk="admin"></div>')}
  tab()
 }
 $('auth').onsubmit=guard(async()=>{
@@ -60,13 +60,13 @@ $('auth').onsubmit=guard(async()=>{
  try{const access=await call(portal,{op:'login',usuario,password});key=access.token;await enter()}
  catch(err){clearSession();throw err}
 });
-$('exit').onclick=guard(async()=>{try{if(key)await call(portal,{op:'logout'})}finally{clearSession();location.reload()}});
+$('exit').onclick=guard(async()=>{try{if(key)await call(portal,{op:'logout'})}finally{window.avEndSession();sessionStorage.removeItem(sessionName);location.replace('/digital/')}});
 $('demo').onclick=guard(async()=>{demo=true;key='';$('secret').value='';await enter()});
 $('refresh').onclick=guard(load);
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 window.addEventListener('load',()=>{
  const saved=sessionStorage.getItem(sessionName);
- if(!saved)return;
+ if(!saved){if(new URLSearchParams(location.search).get('demo')==='1')$('demo').click();return}
  key=saved;guard(async()=>{try{await enter()}catch(e){clearSession();throw e}})()
 });
 const networks=window.avNetworks;
@@ -348,3 +348,4 @@ $('getPDF').onclick=guard(async()=>{
  document.body.append(link);link.click();link.remove()
 });
 })();
+

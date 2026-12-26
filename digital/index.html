@@ -1,1 +1,16 @@
-<!doctype html><html lang="es-MX"><meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex"><title>Portales | Grupo AVASA</title><script src="/rutas-avasa.js"></script><body><a href="/#portales">Elegir portal de Grupo AVASA</a></body></html>
+<!doctype html><html lang="es-MX"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; connect-src https://qslrledujufeeltimwec.supabase.co; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'"><title>Acceso central | AVASA Digital</title><link rel="manifest" href="/av.webmanifest"><link rel="stylesheet" href="/digital/central.css"><script defer src="/digital/central.js"></script></head>
+<body><header><a href="/"><img src="/logo.webp" alt="Grupo AVASA"></a><a href="/vacantes/">Ver vacantes</a><a href="/contacto/">Ayuda</a></header>
+<nav><strong>AVASA Digital</strong><a href="?portal=empleados">Empleados</a><a href="?portal=admin">Admin</a><a href="?portal=vacantes">Vacantes</a></nav>
+<main><section><div class="symbol" aria-hidden="true"><svg width="84" height="84" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 80 80"><path d="M40 4L68 15V37Q68 61 40 75Q12 61 12 37V15Z"/><path d="M25 51L40 21L55 51M30 42H50"/></svg></div><h1>Te damos la bienvenida a <span>AVASA Digital</span></h1><p>Una cuenta para tus servicios en Grupo AVASA.</p><details><summary>¿Cómo funciona mi acceso?</summary><p>Conserva tu usuario al pasar de postulante a empleado. Cada portal muestra los servicios asignados a tu cuenta. La administración requiere autorización.</p></details></section>
+<article><div class="dest">Estás por iniciar sesión en<strong id="destination">AVASA Digital</strong></div>
+<div role="status" id="message"></div>
+<div id="choices" hidden></div>
+<form id="signin"><h2>Iniciar sesión</h2>
+<label for="user">Usuario, celular o correo</label><input name="usuario" id="user" maxlength="150" required autocomplete="username" autocapitalize="none" spellcheck="false">
+<details><summary>¿Olvidaste tu usuario?</summary><p>Usa el correo o celular de tu perfil de Vacantes. Con una invitación, usa el usuario asignado.</p></details>
+<label for="pass">Contraseña</label><div class="pass"><input id="pass" type="password" name="password" required maxlength="128" autocomplete="current-password"><button id="show" type="button">Mostrar</button></div>
+<details><summary>¿Olvidaste tu contraseña?</summary><p>Solicita apoyo en <a href="/contacto/">Contacto</a>. No envíes tu contraseña ni códigos de activación.</p></details>
+<button class="submit">Iniciar sesión →</button>
+<p>¿Buscas empleo? <a href="/vacantes/perfil/#registro">Crear cuenta y enviar CV</a></p><a href="/empleados/gestion/#activar">Activar cuenta con invitación</a>
+</form><button id="exit" hidden>Cerrar sesión</button><a id="preview" hidden href="/admin/?demo=1">Explorar Admin en modo de prueba</a></article></main>
+<footer>Grupo AVASA · Ciudad Juárez <a href="/privacidad-biometrica/">Privacidad biométrica</a></footer></body></html>
