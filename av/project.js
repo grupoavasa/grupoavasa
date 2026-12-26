@@ -20,7 +20,8 @@ function floor(i,up){
  $('.plan').replaceChildren();$('#room').textContent=''
  rooms.forEach(name=>{const b=document.createElement('button');b.textContent=name;b.onclick=()=>$('#room').textContent=({Cocina:'Conexión directa con el comedor.',Patio:'Acceso desde la zona de convivencia.',Cochera:'Espacio previsto para dos autos.',Terraza:'Extensión de la sala al exterior.',Baño:'Zona de servicios.',Distribuidor:'Conecta la escalera y las recámaras.'}[name]||(/Recámara/.test(name)?'Zona de descanso.':'Área común para recibir visitas.'));$('.plan').append(b)})
 }
-models.forEach((m,k)=>{m.value=String((house?0:3)+k);m.onchange=()=>{
+const first=house?0:3,choice=names.indexOf(new URLSearchParams(location.search).get('modelo')),start=choice>=first&&choice<first+3?choice:first
+models.forEach((m,k)=>{m.value=String(k?first+(start-first+1)%3:start);m.onchange=()=>{
  const i=+m.value;m.parentNode.nextElementSibling.innerHTML='<strong class="avnum">'+money(price(i))+'</strong>'+sizes[i]+' m² '+(i<3?'construidos':'interiores')+' · '+beds[i]+' rec. · '+(i<3?'2 plantas':'1 planta')
  if(k)return
  u.cost.value=price(i);calc();$('#target').textContent='Modelo '+names[i]+' · '+(i<3?'AURORA':'Torre Ámbar 14')
