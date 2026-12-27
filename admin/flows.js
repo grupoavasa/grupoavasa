@@ -37,7 +37,7 @@ function mount(root){
  (groups.Finanzas.includes(r.tipo)?money(d.valor):r.tipo==='Vacaciones'?esc(d.valor)+' días de saldo informado':r.tipo==='Inventario'?esc(d.valor)+' unidades':'')+
  (d.adjunto?'<button data-pdf="'+r.id+'">Descargar PDF</button>':'')+
  (r.tipo==='Curso'&&!admin?'<button data-course="'+r.id+'">Registrar curso completado</button>':'')+
- (admin?'<button data-print="'+r.id+'">Ficha PDF</button>':'')+'</div>'
+ (admin?'<button data-print="'+r.id+'">Emitir ficha con QR</button>':'')+'</div>'
  }).join('')||'<p>Sin registros en esta selección.</p>'
  if(admin){
  const sum=t=>list.filter(r=>r.tipo===t).reduce((a,r)=>a+r.datos.valor,0)
@@ -77,30 +77,9 @@ function mount(root){
  f.scrollIntoView({block:'nearest'})
  }
  async function automaticPDF(d){
- const {PDFDocument,StandardFonts,rgb}=window.AVDoc
- const doc=await PDFDocument.create(),font=await doc.embedFont(StandardFonts.Helvetica),heading=await doc.embedFont(StandardFonts.TimesRomanBold)
  const target=data.staff.find(x=>x.id===d.persona)?.nombre||data.candidates.find(x=>x.id===d.persona)?.nombre
  if(!target)throw Error('Revisa a quién se dirige el documento.')
- const logo=await doc.embedJpg(await fetch('/admin/marca.jpg').then(r=>r.arrayBuffer()))
- let p,y
- function page(){
- p=doc.addPage([612,792]);p.drawImage(logo,{x:48,y:659,width:516,height:114})
- p.drawText('grupoavasa.mx    |    656 385 4341    /    Documento digital sin firma    /    '+doc.getPageCount(),{x:52,y:42,size:9,font});y=635
- }
- function line(t,size=12,face=font){
- for(const para of t.replace(/\r/g,'').split('\n')){
- let part=''
- const draw=()=>{if(y<80)page();p.drawText(part,{x:52,y,size,font:face,color:rgb(.04,.22,.29)});y-=size*1.55;part=''}
- for(const word of para.split(' ')){
- if(face.widthOfTextAtSize(part+word,size)>500&&part)draw()
- for(const ch of word){if(face.widthOfTextAtSize(part+ch,size)>500)draw();part+=ch}
- part+=' '
- }
- draw()
- }
- }
- page();line(d.tipo+'    /    '+d.fecha,11);line(d.titulo,24,heading);line(target,14);y-=18;line(d.detalle)
- return new Blob([await doc.save()],{type:'application/pdf'})
+ return window.issueAVDocument({asunto:d.tipo+' · '+d.titulo,destinatario:target,cuerpo:(d.fecha?'Fecha de referencia '+d.fecha+'\n':'')+d.detalle})
  }
  function compose(){
  if(candidate){cv(extra);return}
@@ -113,8 +92,13 @@ function mount(root){
  pick.onchange=()=>{
  if(!pick.value){draft.replaceChildren();return}
  const [name,guide,fields]=AVForms[+pick.value]
- draft.innerHTML='<p>'+esc(guide)+'</p>'+fields.split('|').map(k=>'<label>'+esc(k)+'<textarea required maxlength="600" name="'+esc(k)+'"></textarea></label>').join('')+'<button>Vista previa y PDF</button>'
- draft.onsubmit=e=>{e.preventDefault();print(name,'<p>Dirección General · Borrador sin emitir</p>'+Array.from(new FormData(draft),([k,v])=>'<strong>'+esc(k)+'</strong><pre>'+esc(v)+'</pre>').join('')+'<p>Revisión y firma _________________________</p>')}
+ draft.innerHTML='<p>'+esc(guide)+'</p>'+fields.split('|').map(k=>'<label>'+esc(k)+'<textarea required maxlength="600" name="'+esc(k)+'"></textarea></label>').join('')+'<button>Vista previa</button><button value="issue">Emitir PDF con QR</button><output></output>'
+ draft.onsubmit=async e=>{e.preventDefault();
+ if(e.submitter?.value==='issue'){
+ if(!confirm('¿Registrar el sello y emitir el formato '+name+'?'))return
+ const out=draft.querySelector('output'),button=e.submitter;button.disabled=true
+ try{out.textContent='Registrando…';await window.issueAVDocument({asunto:name,destinatario:'Registro interno',cuerpo:Array.from(new FormData(draft),([k,v])=>k+' — '+v).join('\n'),download:true});out.textContent='PDF registrado. Consulta el folio en el documento.'}catch(err){out.textContent=err.message}finally{button.disabled=false}return}
+ print(name,'<p>Dirección General · Borrador sin emitir</p>'+Array.from(new FormData(draft),([k,v])=>'<strong>'+esc(k)+'</strong><pre>'+esc(v)+'</pre>').join('')+'<p>Revisión y firma _________________________</p>')}
  }
  const f=form.querySelector('form'),type=f.elements.tipo
  type.onchange=()=>{source=null;f.querySelector('output').textContent=''
@@ -132,7 +116,7 @@ function mount(root){
  f.elements.fecha.value=new Date().toLocaleDateString('sv-SE',{timeZone:'America/Ciudad_Juarez'})
  if(['Entrevista','Calendario','Vacaciones'].includes(t))f.elements.fecha.value=''
  if(['Entrevista','Constancia','Oferta'].includes(t)){
- f.querySelector('[data-dynamic]').insertAdjacentHTML('beforeend','<p class="small">Sin adjunto se generará un PDF con el contenido revisado, sin firma ni sello.</p>')
+ f.querySelector('[data-dynamic]').insertAdjacentHTML('beforeend','<p class="small">Sin adjunto se generará un PDF con el contenido revisado, con folio, sello digital y QR, sin firma autógrafa.</p>')
  f.elements.titulo.value=t
  }
  }
@@ -205,7 +189,7 @@ function mount(root){
  a.href=URL.createObjectURL(blob);a.download='AVASA-'+pdf.slice(0,8)+'.pdf';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
  }else if(course){
  if(confirm('¿Ya terminaste el curso?')){await call({op:'save',tipo:'Curso completado',titulo:rows.find(x=>x.id===course).datos.titulo,detalle:course});await refresh()}
- }else{const r=rows.find(x=>x.id===id);print(r.tipo,'<p>Registro interno · '+esc(r.id)+'</p><pre>'+esc(label(r))+'</pre><p>'+esc(dt(r.creado))+' · '+esc(name(r.autor))+'</p><p>'+esc(r.datos.valor||'')+'</p>')}
+ }else{const r=rows.find(x=>x.id===id);if(confirm('¿Emitir y registrar la ficha de '+r.tipo+'?'))await window.issueAVDocument({asunto:r.tipo,destinatario:'Registro interno · '+r.id,cuerpo:[label(r),dt(r.creado)+' · '+name(r.autor),r.datos.valor||''].join('\n'),download:true})}
  }catch(err){msg.textContent=err.message}finally{b.disabled=false}
  })
  $('[data-refresh]').onclick=()=>refresh()

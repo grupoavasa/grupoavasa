@@ -110,6 +110,40 @@ for(const kind of ['jobs','press']){
  })
 }
 
+async function templateBytes(){
+ const model=templates[0];
+ if(!model.bytes){
+  const res=await fetch('/admin/direccion-general.docx');
+  if(!res.ok)throw Error('No se pudo cargar la plantilla de Dirección General. Intenta de nuevo.');
+  const raw=new Uint8Array(await res.arrayBuffer());
+  if(raw[0]!==80||raw[1]!==75)throw Error('Plantilla de Dirección General no disponible.');
+  model.bytes=raw;
+ }
+ const bytes=model.bytes;
+ return bytes
+}
+window.issueAVDocument=async function({asunto,destinatario,cuerpo,download=false}){
+ check();
+ if(busy)throw Error('Hay una emisión en proceso. Intenta de nuevo.');
+ busy=true;
+ try{
+ const current=await call(api,{op:'read'}),catalog=current.contenido,date=dateNow(),prefix='AVS-CHH-'+date.slice(0,4)+'-'
+ const n=catalog.seals.reduce((v,x)=>x.folio?.startsWith(prefix)?Math.max(v,Number(x.folio.slice(prefix.length))):v,0)
+ const folio=prefix+String(n+1).padStart(4,'0')
+ const stamp='AVS'+date.slice(0,4)+'CHH'+Array.from(crypto.getRandomValues(new Uint8Array(128)),v=>'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'[v%36]).join('');
+ const v={asunto,destinatario,cuerpo,folio,sello:stamp,fecha:new Date(date+'T12:00:00').toLocaleDateString('es-MX',{day:'numeric',month:'long',year:'numeric'}),firma:'Dirección General · Grupo AVASA',emisor:'GRUPO AVASA',cierre:'Documento de control interno sin firma autógrafa.'}
+ const raw=makeWord(await templateBytes(),v),pdf=await createLetterPDF(raw,v)
+ if(pdf.length>3145728)throw Error('El PDF supera 3 MB.')
+ const record={area:'grupo',date,folio,id:await hash(stamp),word:await hash(sealWord(raw,v)),pdf:await hash(pdf),issued:new Date().toISOString()}
+ const next={...catalog,seals:[...catalog.seals,record]}
+ const updated=await call(api,{op:'save',revision:current.revision,data:next})
+ if(base===current.revision){base=updated.revision;data=next;if(!draft)nextFolio()}
+ const blob=new Blob([pdf],{type:'application/pdf'})
+ try{await archive('put',record.id,blob)}catch{}
+ if(download){const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download=folio+'.pdf';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),60000)}
+ return blob
+ }finally{busy=false}
+}
 function nextFolio(){
  const prefix='AVS-CHH-'+$('date').value.slice(0,4)+'-';
  const n=data.seals.reduce((v,x)=>x.folio?.startsWith(prefix)?Math.max(v,Number(x.folio.slice(prefix.length))):v,0);
@@ -206,8 +240,8 @@ $('lookup').oninput=records;
 async function pdfBytes(f){if(!f||f.size>10000000||f.size<12)throw Error('Selecciona un PDF de hasta 10 MB.');let b=new Uint8Array(await f.arrayBuffer());if(!fflate.strFromU8(b.slice(0,5)).startsWith('%PDF-')||!new TextDecoder().decode(b.slice(-2048)).includes('%%EOF'))throw Error('El archivo no parece un PDF válido.');return b}
 $('upload').onsubmit=guard(async()=>{check();let area=$('dest').value,title=$('title').value.trim(),bytes=await pdfBytes($('pdf').files[0]),digest=await hash(bytes);if(!title||data.pdfs.some(x=>x.area===area&&(x.digest===digest||x.title.toLowerCase()===title.toLowerCase())))throw Error('Usa un título y un archivo nuevos para este destino.');let path='publicaciones/'+area+'/'+digest+'.pdf';if(!confirm('¿Publicar «'+title+'» en '+names[area]+' para cualquier visitante?'))return;await save({...data,pdfs:[...data.pdfs,{area,title,date:dateNow(),url:'/'+path,digest}]},'Publicar PDF de '+names[area],{path,bytes});$('upload').reset()});
 templates=[{name:'Direccion_General.docx'}];
-let pdfURL='',pdfCopy=null;
-function clearDraft(){pdfCopy=null;if(pdfURL)URL.revokeObjectURL(pdfURL);pdfURL='';if($('get').href)URL.revokeObjectURL($('get').href);$('get').removeAttribute('href'); $('getPDF').hidden=true;draft=null;$('ready').hidden=true;$('issue').reset()}
+let wordURL='',pdfURL='',pdfCopy=null;
+function clearDraft(){pdfCopy=null;if(pdfURL)URL.revokeObjectURL(pdfURL);pdfURL='';if(wordURL)URL.revokeObjectURL(wordURL);wordURL='';$('get').removeAttribute('href'); $('getPDF').hidden=true;draft=null;$('ready').hidden=true;$('issue').reset()}
 $('letter').oninput=clearDraft;
 const isDG=t=>/direcciongeneral/.test(t.name.normalize('NFD').toLowerCase().replace(/[^a-z]/g,''));
 let hiring=false,recipient=null;
@@ -263,28 +297,20 @@ $('letter').onsubmit=guard(async()=>{
  if(!sel||!isDG(templates[Number(sel)]))throw Error('Selecciona el membrete de Dirección General. El nombre del archivo debe incluir Dirección General.');
  if(/\[[^\]]*\]/.test($('body').value))throw Error('Completa los datos del contrato entre corchetes.');
  }
- const folio=$('folio').value;
+ nextFolio();const folio=$('folio').value;
  if(!folio.startsWith('AVS-CHH-'+date.slice(0,4)+'-'))throw Error('El año del folio debe coincidir con la fecha.');
  if(data.seals.some(s=>s.folio===folio))throw Error('Folio registrado. Elige otro consecutivo.');
  const stamp='AVS'+date.slice(0,4)+'CHH'+Array.from(crypto.getRandomValues(new Uint8Array(128)),v=>'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'[v%36]).join('');
  const values={fecha:new Date(date+'T12:00:00').toLocaleDateString('es-MX',{day:'numeric',month:'long',year:'numeric'}),sello:stamp,folio,cierre:$('closing').value.trim(),emisor:names[area].toUpperCase()};
  for(const [k,id] of Object.entries({asunto:'subject',destinatario:'recipient',cuerpo:'body',firma:'signer'})){values[k]=$(id).value.trim();if(!values[k])throw Error('Completa todos los campos.')}
- const model=templates[0];
- if(!model.bytes){
-  const res=await fetch('/admin/direccion-general.docx');
-  if(!res.ok)throw Error('No se pudo cargar la plantilla de Dirección General. Intenta de nuevo.');
-  const raw=new Uint8Array(await res.arrayBuffer());
-  if(raw[0]!==80||raw[1]!==75)throw Error('Plantilla de Dirección General no disponible.');
-  model.bytes=raw;
- }
- const bytes=model.bytes;
- const output=makeWord(bytes,values);
+ const bytes=await templateBytes();
+ const rawWord=makeWord(bytes,values),output=sealWord(rawWord,values);
  const info={area,date,folio,stamp,id:await hash(normalize(stamp)),word:await hash(output)};
  let pdf;
- try{pdf=await createLetterPDF(output,values);info.pdf=await hash(pdf)}
+ try{pdf=await createLetterPDF(rawWord,values);info.pdf=await hash(pdf)}
  catch(err){note('Se generó el Word. No se pudo crear el PDF con QR. Revisa el membrete y los caracteres especiales del texto.','warn')}
  $('manual').hidden=!!pdf;$('issue').hidden=!!pdf||demo;
- $('autoInfo').textContent=demo?'Modo de prueba. Las descargas no registran sellos. Inicia sesión para emitir documentos verificables.':pdf?'Al descargar el PDF se registrará automáticamente el sello del PDF y del Word. Descargar solo el Word no registra el sello.':'Revisa el Word y registra el sello manualmente si deseas emitirlo.';
+ $('autoInfo').textContent=demo?'Modo de prueba. Las descargas no registran sellos. Inicia sesión para emitir documentos verificables.':'Al descargar Word o PDF se registrará el sello automáticamente.';
  if(pdf){
   pdfCopy=new Blob([pdf],{type:'application/pdf'});pdfURL=URL.createObjectURL(pdfCopy);
   $('getPDF').textContent=demo?'Descargar PDF de prueba sin registrar':'Descargar PDF con QR';
@@ -293,7 +319,7 @@ $('letter').onsubmit=guard(async()=>{
  draft=info;
  $('sendContract').hidden=!hiring||!pdf||demo;
  if(hiring)$('sendContract').textContent='Enviar a firma · '+recipient.nombre+' · '+recipient.numero;
- $('get').href=URL.createObjectURL(new Blob([output],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}));$('get').download=folio+'.docx';$('proof').textContent=stamp+' · Sin registrar';$('ready').hidden=false;$('ready').scrollIntoView({block:'center'})
+ wordURL=URL.createObjectURL(new Blob([output],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}));$('get').download=folio+'.docx';$('proof').textContent=stamp+' · Sin registrar';$('ready').hidden=false;$('ready').scrollIntoView({block:'center'})
 });
 async function register(auto){
  check();
@@ -339,6 +365,11 @@ async function register(auto){
  nextFolio()
 }
 $('issue').onsubmit=guard(()=>register(false));
+$('get').onclick=guard(async()=>{
+ if(!draft||!wordURL)throw Error('Genera el documento antes de descargar.');
+ if(!demo)await register(true);
+ const link=document.createElement('a');link.href=wordURL;link.download=draft.folio+'.docx';link.click()
+});
 $('getPDF').onclick=guard(async()=>{
  if(!draft?.pdf||!pdfURL)throw Error('Genera el documento antes de descargar.');
  if(!demo){

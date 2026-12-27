@@ -26,11 +26,7 @@ async function createLetterPDF(word,v){
   return {image,width,height:width*image.height/image.width}
  }
  const top=await picture('header'),bottom=await picture('footer');
- const url='https://grupoavasa.mx/sellodigital/#'+v.sello;
- const q=qr(0,'M');q.addData(url);q.make();
- const n=q.getModuleCount(),canvas=document.createElement('canvas');canvas.width=canvas.height=(n+8)*8;
- const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.fillStyle='#000';
- for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))ctx.fillRect((x+4)*8,(y+4)*8,8,8);
+ const canvas=sealCanvas(v);
  const mark=await pdf.embedPng(canvas.toDataURL('image/png'));
  const W=496,left=58,low=29+(bottom?.height||0),limit=low+105,ink=rgb(.035,.045,.055);
  let page,y;
@@ -90,4 +86,23 @@ async function createLetterPDF(word,v){
   p.drawImage(mark,{x:462,y:low+2,width:92,height:92})
  });
  return pdf.save()
+}
+
+function sealCanvas(v){
+ const url='https://grupoavasa.mx/sellodigital/#'+v.sello;
+ const q=window.AVDoc.qr(0,'M');q.addData(url);q.make();
+ const n=q.getModuleCount(),canvas=document.createElement('canvas');canvas.width=canvas.height=(n+8)*8;
+ const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.fillStyle='#000';
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))ctx.fillRect((x+4)*8,(y+4)*8,8,8);
+ return canvas
+}
+function sealWord(bytes,v){
+ const z=fflate.unzipSync(bytes),get=k=>fflate.strFromU8(z[k]),put=(k,s)=>z[k]=fflate.strToU8(s)
+ const drawing=get('word/header1.xml').match(/<w:drawing>[\s\S]*?<\/w:drawing>/)[0]
+ .replace(/c[xy]="\d+"/g,m=>m.slice(0,4)+'1143000"').replace('id="1"','id="2"').replace('marca.jpg','QR.jpg')
+ const path='word/footer1.xml'
+ put(path,get(path).replace('</w:ftr>','<w:p><w:pPr><w:spacing w:before="0" w:after="0"/><w:jc w:val="center"/></w:pPr><w:r>'+drawing+'</w:r></w:p></w:ftr>'))
+ put('word/_rels/footer1.xml.rels',get('word/_rels/header1.xml.rels').replace('image1.jpg','QR.jpg'))
+ z['word/media/QR.jpg']=Uint8Array.from(atob(sealCanvas(v).toDataURL('image/jpeg',1).split(',')[1]),c=>c.charCodeAt(0))
+ return fflate.zipSync(z)
 }
