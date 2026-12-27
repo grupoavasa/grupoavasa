@@ -1,0 +1,186 @@
+/* Grupo AVASA · Ciudad Juárez */
+@media screen {
+html[data-vista]{--petroleo:#082f40;--pino:#00665c;--bronce:#e9bc7a;--lino:#f6f5ee;--borde:#dce4e0;--sombra:0 14px 38px #052e3d0c;--serif:Georgia,'Times New Roman',serif;--sans:system-ui,-apple-system,sans-serif}
+html[data-vista]:not([data-vista=privado]) body:not(.dark){background-color:var(--lino);color:var(--petroleo)}
+html[data-vista]:not([data-vista=privado]) body :is(button,a,input,textarea,select,summary):focus-visible{outline:3px solid #cb843d;outline-offset:4px}
+html[data-vista]:not([data-vista=privado]) :is(main h1,main h2,body>section h2){text-wrap:balance;overflow-wrap:anywhere}
+html[data-vista]:not([data-vista=privado]) :is(main p,body>section p){text-wrap:pretty}
+html[data-vista]:not([data-vista=privado]) #av-footer{background:#062b3b;border-top:4px solid #d6ae74}
+html[data-vista]:not([data-vista=privado]) .gn{box-shadow:0 2px 18px #072f4012}
+html[data-vista] .ruta-av{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;background:#fff;color:#143a48;font:600 14px/1.5 var(--sans);padding:19px max(5vw,calc((100vw - 1260px)/2));border-block:1px solid var(--borde);box-sizing:border-box;text-align:left}
+html[data-vista] .ruta-av strong{margin-right:auto;color:#946229;font:700 11px/1.5 var(--sans);letter-spacing:.13em}
+html[data-vista] .ruta-av a{color:#075b53;text-decoration:none;padding:6px 0;display:inline-flex;gap:8px;align-items:center}
+html[data-vista] .ruta-av a:hover{text-decoration:underline;text-underline-offset:5px}
+html[data-vista] .ruta-av a:after{content:'↗';font-size:15px}
+html[data-vista] .dark .ruta-av{background:#103342;border-color:#355564}
+html[data-vista] .dark .ruta-av a{color:#99e6d4}
+html[data-vista] .dark .ruta-av strong{color:#f7d199}
+/* Portada */
+.inicio-av .norte{background:#062c3b;padding-block:0;gap:0;grid-template-columns:42fr 58fr;padding-right:0;overflow:hidden}
+.inicio-av .nintro{padding:clamp(45px,6vw,96px) 5% clamp(45px,6vw,96px) 0;z-index:1}
+.inicio-av .nintro h1{color:#fff;font-size:clamp(70px,8.6vw,140px);line-height:.91;letter-spacing:-.059em}
+.inicio-av .nintro h1 em,.inicio-av .nintro small{color:#f2cf97}
+.inicio-av .nintro p{color:#d9e7e7;font-family:var(--sans);font-size:clamp(16px,1.3vw,20px)}
+.inicio-av .nintro a.nbtn{background:#f3cf92;color:#103744;border-radius:12px;display:flex;width:fit-content;margin:24px 0 14px;gap:22px}
+.inicio-av .nintro a.ntext{color:#fff;font-size:14px;margin:0 18px 0 0;display:inline-block}
+.inicio-av .nfot{border-radius:0;min-height:clamp(470px,70svh,770px);padding-right:max(5vw,calc((100vw - 1350px)/2))}
+.inicio-av .nfot:before{background:linear-gradient(90deg,#062c3b,transparent 32%),linear-gradient(0deg,#041e2bf5,#031f2c80 31%,transparent 65%)}
+.inicio-av .nfot .ncaption h2{font-family:var(--serif);font-weight:400;letter-spacing:-.045em}
+.inicio-av .nquick{background:#fff;box-shadow:var(--sombra);gap:0;padding-block:8px}
+.inicio-av .nquick a{border-radius:12px}
+.inicio-av .nquick svg{color:#006c60}
+.inicio-av .nfund{border-radius:22px;overflow:hidden}
+.inicio-av #directorio-av{background:linear-gradient(110deg,#052939,#084e51);border-top:5px solid #e4b36e}
+.inicio-av .ga-help>*,.inicio-av .projects article{border-radius:16px;overflow:hidden}
+/* Empresas y páginas institucionales */
+[data-vista=empresa] main.interior{display:flex;align-items:flex-end;min-height:clamp(330px,52svh,610px);padding:clamp(42px,6vw,100px) max(6vw,calc((100vw - 1240px)/2));background:linear-gradient(90deg,#052938f7 0%,#063343c2 42%,#062d3d14 85%),linear-gradient(0deg,#04243285,transparent 65%),var(--foto) center 55% /cover;color:white}
+[data-vista=empresa] main.interior>div{max-width:100%;min-width:0}
+[data-vista=empresa] main.interior h1{color:white;font:400 clamp(48px,7.3vw,112px)/.99 var(--serif);margin:20px 0 12px;letter-spacing:-.055em}
+[data-vista=empresa] main.interior small{color:#ffda9f;letter-spacing:.15em}
+[data-vista=empresa] main.interior aside{color:white;background:#062734b5;border-radius:25px;padding:7px 14px;font-size:12px}
+[data-vista=empresa] body>section{padding:clamp(30px,4.7vw,75px);width:min(91%,1240px);box-sizing:border-box;margin:32px auto;background:white;border:1px solid var(--borde);border-radius:22px;box-shadow:var(--sombra);color:var(--petroleo)}
+[data-vista=empresa] body>section h2{font:400 clamp(31px,3.4vw,56px)/1.08 var(--serif);margin-right:16px;letter-spacing:-.035em}
+[data-vista=empresa] body>section p{font:400 clamp(16px,1.18vw,19px)/1.75 var(--sans)}
+[data-vista=empresa] body>section img{max-width:100%;border-radius:14px}
+[data-vista=empresa] body>section small{color:#09655e;font-size:11px;letter-spacing:.14em}
+[data-vista=empresa] .cta{border-radius:10px;background:#f5cf92;color:#073243}
+[data-vista=empresa] body>section details{border-color:#dce4df}
+[data-vista=empresa] body>section summary{font-weight:600;color:#075c54}
+/* Proyectos y perfil */
+[data-vista=proyecto] body>nav,[data-vista=perfil] body>header{box-shadow:0 2px 20px #092f4112;background:#fff}
+[data-vista=proyecto] body>header{border-bottom:5px solid #d8b17c}
+[data-vista=proyecto] body>header h1,[data-vista=perfil] main h1{font-family:var(--serif);letter-spacing:-.055em;line-height:1.01}
+[data-vista=proyecto] body>header article{background:linear-gradient(140deg,#062e40,#095951);color:#fff}
+[data-vista=proyecto] body>header article :is(h1,p){color:#fff}
+[data-vista=proyecto] body>header article :is(small,em){color:#f6d59b}
+[data-vista=proyecto] main :is(.card,details){border-radius:16px;border:1px solid #91aba64f;overflow:hidden;margin-bottom:12px}
+[data-vista=proyecto] main details{padding-inline:18px}
+[data-vista=proyecto] main .card{background:white;color:#103948;box-shadow:var(--sombra)}
+[data-vista=proyecto] main :is(.green,.dark){background:#073a44;color:white}
+[data-vista=proyecto] main h2,[data-vista=perfil] main h2{font-family:var(--serif);letter-spacing:-.04em}
+[data-vista=perfil] main>section:first-child{background:#073344;color:white}
+[data-vista=perfil] main>section:first-child :is(h1,p){color:white}
+[data-vista=perfil] main>section:first-child :is(small,span){color:#efc98e}
+[data-vista=perfil] main .btn{border-radius:12px;background:#edcb8f;color:#062c3b}
+/* Servicios en línea */
+[data-vista=servicio] body{font-family:var(--sans)}
+[data-vista=servicio] body:not(.dark){--sheet:#fff;--ink:#0a3442;--accent:#00665d;--bg:var(--lino)}
+[data-vista=servicio] header{padding:17px 0;gap:14px}
+[data-vista=servicio] header img{display:block;width:158px;max-width:42vw}
+[data-vista=servicio] .dark header img{background:white;border-radius:10px;padding:6px}
+[data-vista=servicio] header nav{gap:18px;font-size:14px;font-weight:600}
+[data-vista=servicio] header nav button{border:1px solid #84a39d66;color:var(--ink);padding:8px 12px;background:var(--sheet)}
+[data-vista=servicio] main{padding-top:8px;min-height:66svh}
+[data-vista=servicio] main>section:first-child{background:linear-gradient(90deg,#052c3cfb,#073342e8 42%,#06384780 80%),var(--foto) center 48%/cover;color:white;border:0;border-radius:24px;padding:clamp(30px,5vw,74px);margin-bottom:26px}
+[data-vista=servicio] main>section:first-child small{color:#ffda9e;font-size:11px;letter-spacing:.18em}
+[data-vista=servicio] main>section:first-child h1{font:400 clamp(39px,5.5vw,82px)/1.02 var(--serif);letter-spacing:-.048em}
+[data-vista=servicio] main>section:first-child p{font-size:clamp(16px,1.4vw,19px);max-width:53ch;color:white;margin:0;text-shadow:0 1px 3px #082e40}
+[data-vista=servicio] main :is(section,article,.card),[data-vista=servicio] dialog{border:1px solid #7e9f982f;border-radius:18px;box-shadow:var(--sombra)}
+[data-vista=servicio] .grid{gap:17px}
+[data-vista=servicio] .grid .card{position:relative;padding:25px;font:15px/1.65 var(--sans);text-decoration:none;transition:transform .18s,border-color .18s}
+[data-vista=servicio] .grid .card:before{content:'';display:block;width:33px;border-top:3px solid #d6a361;margin-bottom:19px}
+[data-vista=servicio] .grid .card b{font:600 19px/1.25 var(--sans);color:var(--accent)}
+[data-vista=servicio] .grid .card:hover{transform:translateY(-3px);border-color:var(--accent)}
+[data-vista=servicio] main h2{font:400 clamp(26px,2.8vw,37px)/1.15 var(--serif);letter-spacing:-.03em}
+[data-vista=servicio] main>input[type=search]{padding:18px 24px;background:var(--sheet);border:1px solid #8ca9a699;border-radius:15px;box-shadow:var(--sombra)}
+[data-vista=servicio] main details{border-bottom:1px solid #97b4ab52;padding:8px 0}
+[data-vista=servicio] main :is(input,textarea,select){border-color:#809b988c}
+[data-vista=servicio] .row button{border-radius:11px}
+[data-vista=servicio] .ruta-av{background:transparent;padding:20px 0;margin:32px auto;width:min(1120px,92%)}
+
+/* Fundación y convocatoria */
+[data-vista=fundacion] .fund .intro{margin:clamp(22px,4vw,65px) auto;background:linear-gradient(120deg,#073346,#086658);color:white;border-radius:26px;padding:clamp(22px,4.4vw,70px);box-sizing:border-box}
+[data-vista=fundacion] .fund .intro :is(h1,p){color:white}
+[data-vista=fundacion] .fund .intro :is(small,em){color:#f4d49a}
+[data-vista=fundacion] .fund .intro a{background:#f2cf94;color:#063443;border-radius:10px}
+[data-vista=fundacion] .fund .intro h1{font-size:clamp(46px,6vw,94px);letter-spacing:-.05em}
+[data-vista=fundacion] .fund .talk{border-radius:22px}
+[data-vista=beca] .landing .hero{background:radial-gradient(ellipse at 85% 120%,#087266,transparent 60%),#072f41;color:white;border-radius:24px;box-shadow:var(--sombra);padding:clamp(25px,5vw,75px);margin:28px auto;width:min(92%,1250px);box-sizing:border-box}
+[data-vista=beca] .hero>div :is(h1,p),[data-vista=beca] .hero>div a:not(.cta){color:white}
+[data-vista=beca] .hero>div small{color:#f4ce92}
+[data-vista=beca] .hero h1{font:400 clamp(50px,6vw,96px)/.98 var(--serif);letter-spacing:-.05em}
+[data-vista=beca] .hero aside{color:#073442;background:#fff9ec;border-radius:18px;border-top:5px solid #edbd76;box-shadow:0 14px 35px #00203130}
+[data-vista=beca] .hero aside :is(strong,p,small,b,span){color:inherit}
+[data-vista=beca] .hero progress{accent-color:#076a61}
+[data-vista=beca] .req article{background:white;border-radius:16px;box-shadow:var(--sombra);border:1px solid var(--borde)}
+[data-vista=legal] main{background:white;border:1px solid var(--borde);border-radius:20px;width:min(940px,92%);margin:36px auto;line-height:1.75;overflow-wrap:anywhere;box-sizing:border-box}
+[data-vista=legal] main.req{padding:clamp(20px,4.5vw,62px);border-top:6px solid #0a695e}
+[data-vista=legal] main h1{font:400 clamp(36px,4.5vw,64px)/1.08 var(--serif);letter-spacing:-.045em}
+[data-vista=legal] main h2{padding-top:18px;border-top:1px solid var(--borde)}
+[data-vista=legal] .hero{border-radius:20px 20px 0 0}
+/* Información, verificación y empleo */
+[data-vista=panel] body>main{width:min(1100px,90%);margin:36px auto 70px}
+[data-vista=panel] main.short{max-width:880px}
+[data-vista=panel] main>h1,[data-vista=panel] .av-lead h1{font:400 clamp(39px,5vw,74px)/1.04 var(--serif);letter-spacing:-.04em}
+[data-vista=panel] main>h1{background:linear-gradient(95deg,#082f40fa,#063749a6),var(--foto) center 47%/cover;color:white;padding:clamp(28px,5vw,65px);border-radius:21px}
+[data-vista=panel] .av-lead{background:linear-gradient(90deg,#062d40fa,#0a4c4bc4,transparent),var(--foto) center/cover;color:white;padding:clamp(45px,6vw,86px) 6%}
+[data-vista=panel] .av-lead h1{color:white}
+[data-vista=panel] .av-lead .tag{color:#ffdda2}
+[data-vista=panel] main>:is(section,.av-filter,.row,.avx,#becas),[data-vista=panel] #publicFeed article{background:white;border-radius:17px;padding:clamp(18px,3vw,34px);box-shadow:var(--sombra);border:1px solid var(--borde);margin:18px 0}
+[data-vista=panel] main :is(button,.action){border-radius:10px}
+[data-vista=panel] main :is(input:not([type=checkbox]),textarea,select){border-radius:10px;border-color:#a5bab7}
+[data-vista=ayuda] .hero{background-image:linear-gradient(90deg,#052d3ff5,#062e40d9 45%,#062e404d),url('/aurora-residencial/club.webp')}
+[data-vista=ayuda] .topic{border-top:3px solid #c89c5e}
+[data-vista=ayuda] .panel{border-radius:22px}
+[data-vista=ayuda] .ruta-av{padding:14px 5%}
+/* Paneles privados. Los selectores requieren el panel activo. */
+[data-vista=privado] .console-on #rail,[data-vista=privado] .dash:has(#salir:not([hidden]))>aside{background:linear-gradient(170deg,#062b3c,#07554f);color:#fff}
+[data-vista=privado] .console-on #rail nav a[aria-current=page],[data-vista=privado] .dash:has(#salir:not([hidden])) #tabs button[aria-current=true]{background:#f4d297;color:#092f40;border-radius:10px}
+[data-vista=privado] .console-on #rail nav a{padding-block:10px}
+[data-vista=privado] .console-on #pulse .welcome{border-radius:22px;background:linear-gradient(105deg,#072c40,#053544dd 55%,#07514d66),url('/aurora-residencial/club.webp') center/cover}
+[data-vista=privado] .console-on #work :is(.task,.avbox,.kpis>a,details),[data-vista=privado] #inside:not([hidden])>section,[data-vista=privado] #av-app:has(#av-logout) #av-content :is(article,section,.avbox),[data-vista=privado] .dash:has(#salir:not([hidden])) #leona,[data-vista=privado] #becas:has(.scholar) .scholar{border-radius:17px;border:1px solid #dce5e0;box-shadow:var(--sombra)}
+[data-vista=privado] .console-on #work .kpis>a{border-top:4px solid #d4a663}
+[data-vista=privado] :is(.console-on #work,#inside:not([hidden]),#av-app:has(#av-logout) #av-content,.dash:has(#salir:not([hidden])) #leona) :is(input:not([type=checkbox]),textarea,select){border-radius:10px;border-color:#a5bab7;max-width:100%}
+[data-vista=privado] :is(#inside:not([hidden]),#av-app:has(#av-logout) #av-content,.dash:has(#salir:not([hidden])) #leona) h2{font:400 clamp(28px,3vw,42px)/1.1 var(--serif);letter-spacing:-.035em}
+[data-vista=privado] #av-app:has(#av-logout) #av-content{padding:clamp(12px,2vw,28px);border-radius:20px;background:#f4f5ef;color:var(--petroleo)}
+[data-vista=privado] #inside:not([hidden]) .tabs{padding:14px;background:#e4eeeb;border-radius:15px}
+[data-vista=privado] .console-on .quickrow :is(button,a){border-radius:10px}
+@media(max-width:850px){
+.inicio-av .norte{grid-template-columns:1fr;padding:0;gap:0}
+.inicio-av .nintro{padding:40px 6% 20px}
+.inicio-av .nintro h1{font-size:clamp(64px,12vw,94px)}
+.inicio-av .nfot{min-height:390px;padding:28px 6%}
+.inicio-av .nfot:before{background:linear-gradient(180deg,#062c3b,transparent 24%,#061e28cf 78%,#052c3a)}
+.inicio-av .nquick{grid-template-columns:1fr 1fr}
+[data-vista=empresa] main.interior{min-height:350px;padding-bottom:72px}
+[data-vista=empresa] body>section{grid-template-columns:1fr;gap:16px}
+[data-vista=empresa] main.interior h1{font-size:clamp(36px,8vw,65px)}
+[data-vista=servicio] header nav{gap:12px;font-size:13px}
+[data-vista=servicio] main>section:first-child{border-radius:18px;padding:30px 22px}
+[data-vista=servicio] main>section:first-child h1{font-size:clamp(32px,7.5vw,51px)}
+html[data-vista] .ruta-av strong{width:100%}
+[data-vista=beca] .landing .hero{grid-template-columns:1fr;gap:24px}
+[data-vista=beca] .hero h1{font-size:clamp(40px,9vw,66px)}
+[data-vista=fundacion] .fund .intro{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){html[data-vista] .grid .card{transition:none}}
+}
+html[data-pagina="servicios"]{--foto:url("/aurora-residencial/acceso.webp")}
+html[data-pagina="asistencia"]{--foto:url("/torre-ambar-14/torre.webp")}
+html[data-pagina="operaciones"]{--foto:url("/aurora-residencial/casa.webp")}
+html[data-pagina="en"]{--foto:url("/aurora-residencial/acceso.webp")}
+html[data-pagina="sellodigital"]{--foto:url("/torre-ambar-14/torre.webp")}
+html[data-pagina="nosotros"]{--foto:url("/aurora-residencial/acceso.webp")}
+html[data-pagina="divisiones"]{--foto:url("/torre-ambar-14/torre.webp")}
+html[data-pagina="vision"]{--foto:url("/aurora-residencial/casa.webp")}
+html[data-pagina="avasadesarrollos"]{--foto:url("/aurora-residencial/casa.webp")}
+html[data-pagina="avasaconstructora/contacto"]{--foto:url("/torre-ambar-14/restaurante.webp")}
+html[data-pagina="prensa"]{--foto:url("/torre-ambar-14/restaurante.webp")}
+html[data-pagina="avasaconstructora/documentos"]{--foto:url("/aurora-residencial/club.webp")}
+html[data-pagina="avasaconstructora/desarrollos"]{--foto:url("/torre-ambar-14/alberca.webp")}
+html[data-pagina="avasaconstructora"]{--foto:url("/aurora-residencial/acceso.webp")}
+html[data-pagina="documentos"]{--foto:url("/aurora-residencial/club.webp")}
+html[data-pagina="vacantes"]{--foto:url("/torre-ambar-14/alberca.webp")}
+html[data-pagina="contacto"]{--foto:url("/torre-ambar-14/torre.webp")}
+html[data-pagina="credencial"]{--foto:url("/aurora-residencial/acceso.webp")}
+html[data-pagina="inversionistas"]{--foto:url("/torre-ambar-14/restaurante.webp")}
+html[data-pagina="transparencia"]{--foto:url("/aurora-residencial/club.webp")}
+html[data-pagina="tramites"]{--foto:url("/torre-ambar-14/alberca.webp")}
+html[data-pagina="seguridad"]{--foto:url("/aurora-residencial/acceso.webp")}
+html[data-pagina="proveedores"]{--foto:url("/torre-ambar-14/torre.webp")}
+html[data-pagina="licitaciones"]{--foto:url("/aurora-residencial/casa.webp")}
+html[data-pagina="biblioteca"]{--foto:url("/torre-ambar-14/restaurante.webp")}
+html[data-pagina="verificar"]{--foto:url("/aurora-residencial/club.webp")}
+html[data-pagina="universidad"]{--foto:url("/torre-ambar-14/alberca.webp")}
+html[data-pagina="fundacion/becas/anterior"]{--foto:url("/torre-ambar-14/torre.webp")}
+@media print{.ruta-av{display:none!important}}
