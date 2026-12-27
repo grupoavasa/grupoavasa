@@ -16,7 +16,7 @@ function open(d){
  if(d.empleados)sessionStorage.setItem(keys[0],d.token)
  if(d.vacantes)sessionStorage.setItem(keys[1],d.token)
  if(d.admin)sessionStorage.setItem('avasa.admin','1')
- if(beca&&(d.empleados||d.vacantes)){location.replace('/fundacion/becas/');return}
+ if(beca&&(d.empleados||d.vacantes)){location.replace('/digital/becarios/');return}
  const available=['admin','empleados','vacantes'].filter(k=>d[k]===true)
  const next=target||available[0]
  if(next&&available.includes(next)){
