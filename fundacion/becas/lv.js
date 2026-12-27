@@ -142,7 +142,20 @@ function student(d){
  if(b.dataset.tab===active)by('ruta').textContent=b.textContent.slice(2).trim()
  }
  if(!session()){
- root.innerHTML='<h2>Accede con AVASA Digital</h2><p>Inicia sesión para registrarte, consultar tu estatus por CURP o revisar tus pagos.</p><a class="cta" href="'+login+(active==='consulta'?'?consulta=1':'')+'">Iniciar sesión →</a><p><a href="/vacantes/perfil/?servicio=becas#registro">Crear cuenta</a></p>';return}
+ if(by('lv-access'))return
+ root.innerHTML=`<form id="lv-access" method="post" action="/digital/becarios/" autocomplete="on">
+ <h2>Accede con AVASA Digital</h2>
+ <p>Usa tu cuenta para consultar la Beca Leona Vicario.</p>
+ <label for="lv-user">Usuario, celular o correo electrónico</label>
+ <input id="lv-user" name="usuario" required maxlength="150" autocomplete="username" autocapitalize="none" spellcheck="false">
+ <label for="lv-pass">Contraseña</label>
+ <div class="lv-passrow"><input id="lv-pass" type="password" name="password" required maxlength="128" autocomplete="current-password"><button type="button" id="lv-show" aria-controls="lv-pass" aria-pressed="false">Mostrar</button></div>
+ <output role="status" aria-live="polite"></output>
+ <button type="submit">Iniciar sesión →</button>
+ <div class="lv-options"><a href="/vacantes/perfil/?servicio=becas#registro">Crear cuenta</a><details><summary>¿Olvidaste tu contraseña?</summary><p>Solicita ayuda al <a href="tel:+526563854341">656 385 4341</a>. No compartas tu contraseña.</p></details></div>
+ </form>`
+ by('lv-show').onclick=()=>{const p=by('lv-pass'),b=by('lv-show'),show=p.type==='password';p.type=show?'text':'password';b.textContent=show?'Ocultar':'Mostrar';b.setAttribute('aria-pressed',String(show))}
+ return}
  if(active==='consulta'){
  root.innerHTML='<h2>Consulta por CURP</h2><p>Por privacidad solo puedes consultar solicitudes de esta cuenta.</p><form id="consultar">'+curpField+'<button>Consultar</button><output role="status"></output></form>';return}
  if(!x){
@@ -210,6 +223,23 @@ root.onclick=async e=>{const b=e.target.closest('button');if(!b)return;
 root.onsubmit=async e=>{
  e.preventDefault()
  const f=e.target,v=Object.fromEntries(new FormData(f))
+ if(f.id==='lv-access'&&portal&&!admin){
+ const btn=f.querySelector('[type=submit]'),out=f.querySelector('output')
+ if(btn.disabled)return
+ btn.disabled=true;out.textContent='Verificando tu acceso…'
+ try{
+ const res=await fetch(api.replace('avasa-leona','avasa-central'),{method:'POST',cache:'no-store',redirect:'error',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'login',portal:'',usuario:v.usuario.trim(),password:v.password}),signal:AbortSignal.timeout(25000)})
+ const d=await res.json()
+ if(!res.ok||!d.token||(!d.empleados&&!d.vacantes)){out.textContent=d.error||'Revisa tu usuario y contraseña.';return}
+ if(!f.isConnected)return
+ for(const k of ['avasa.portal.v1','avasa.candidato.v1','avasa.admin'])sessionStorage.removeItem(k)
+ if(d.empleados)sessionStorage.setItem('avasa.portal.v1',d.token)
+ if(d.vacantes)sessionStorage.setItem('avasa.candidato.v1',d.token)
+ if(d.admin)sessionStorage.setItem('avasa.admin','1')
+ current=null;f.reset();await load()
+ }catch{out.textContent='No se pudo conectar con AVASA Digital. Inténtalo nuevamente.'}finally{btn.disabled=false}
+ return
+ }
  if(f.dataset.photo){
  const btn=f.querySelector('button');btn.disabled=true
  try{await call('foto',{folio:f.dataset.photo,acepto:true},{foto:v.foto});await load('Foto guardada.')}catch(err){f.querySelector('output').textContent=err.message;btn.disabled=false}
