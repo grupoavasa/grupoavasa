@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id),keys=['avasa.portal.v1','avasa.candidato
 const routes={empleados:['Empleados','/empleados/'],admin:['Administración','/admin/'],vacantes:['Vacantes','/vacantes/perfil/']}
 const param=new URLSearchParams(location.search),portal=param.get('portal')||({ '#ingresar':'empleados','#tramites':'empleados','#registro':'vacantes' }[location.hash]),target=Object.hasOwn(routes,portal)?portal:''
 const beca=param.get('servicio')==='becas'
-if(beca){$('destination').textContent='Beca Fundación AVASA';document.querySelector('a.create').href='/vacantes/perfil/?servicio=becas#registro'}
+if(beca){$('destination').textContent=param.has('anterior')?'Beca Fundación AVASA':'Beca Leona Vicario';document.querySelector('a.create').href='/vacantes/perfil/?servicio=becas#registro'}
 const message=$('message'),form=$('signin')
 if(location.hash==='#registro'){location.replace('/vacantes/perfil/#registro');return}
 if(target){$('destination').textContent=routes[target][0];document.querySelector('nav a[href="?portal='+target+'"]').setAttribute('aria-current','page')}
@@ -16,7 +16,7 @@ function open(d){
  if(d.empleados)sessionStorage.setItem(keys[0],d.token)
  if(d.vacantes)sessionStorage.setItem(keys[1],d.token)
  if(d.admin)sessionStorage.setItem('avasa.admin','1')
- if(beca&&(d.empleados||d.vacantes)){location.replace('/digital/becarios/');return}
+ if(beca&&(d.empleados||d.vacantes)){location.replace('/digital/becarios/'+(param.has('anterior')?'anterior/':param.has('consulta')?'?consulta=1':''));return}
  const available=['admin','empleados','vacantes'].filter(k=>d[k]===true)
  const next=target||available[0]
  if(next&&available.includes(next)){
