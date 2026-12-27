@@ -37,7 +37,29 @@ if(route==='servicios'){
 if(route==='biblioteca')search([report,[t('Documentos institucionales','Corporate documents'),'/documentos/'],['Aurora Residencial','/aurora-residencial/AURORA-Residencial.pdf','PDF'],['Torre Ámbar 14','/torre-ambar-14/Torre-Ambar-14.pdf','PDF'],['Vivienda','/avasaconstructora/pdf/vivienda.pdf','PDF'],['Departamentos','/avasaconstructora/pdf/departamentos.pdf','PDF']])
 if(route==='transparencia'){
  add(grid([report,news,scholar])+'<section><h2>Leona Vicario</h2><p>'+t('Solicitudes aprobadas por entidad. Solo se incluyen grupos de cinco o más. Actualización cada minuto.','Approved applications by state. Only groups of five or more appear. Updated every minute.')+'</p><output id="impact"></output></section>')
- async function refresh(){try{const a=await api({op:'impacto'});$('#impact').innerHTML=a.length?a.map(x=>'<p>'+e(x.entidad)+' · <b>'+Number(x.total)+'</b></p>').join(''):t('Sin grupos publicables.','No reportable groups.')}catch{$('#impact').textContent=t('Datos no disponibles.','Data unavailable.')}}
+ const tiles=[["BCN","Baja California",1,1],["SON","Sonora",1,2],["CHH","Chihuahua",1,3],["BCS","Baja California Sur",2,1],["SIN","Sinaloa",2,2],["DUR","Durango",2,3],["COA","Coahuila",2,4],["NLE","Nuevo León",2,5],["NAY","Nayarit",3,2],["ZAC","Zacatecas",3,3],["SLP","San Luis Potosí",3,4],["TAM","Tamaulipas",3,5],["JAL","Jalisco",4,2],["AGS","Aguascalientes",4,3],["GTO","Guanajuato",4,4],["QRO","Querétaro",4,5],["HGO","Hidalgo",4,6],["YUC","Yucatán",4,10],["COL","Colima",5,2],["MIC","Michoacán",5,3],["MEX","Estado de México",5,4],["CMX","Ciudad de México",5,5],["TLA","Tlaxcala",5,6],["VER","Veracruz",5,7],["CAM","Campeche",5,9],["ROO","Quintana Roo",5,10],["GRO","Guerrero",6,4],["MOR","Morelos",6,5],["PUE","Puebla",6,6],["TAB","Tabasco",6,8],["OAX","Oaxaca",7,5],["CHP","Chiapas",7,7]]
+ const host=$('#impact')
+ host.innerHTML='<h3>'+t('Mapa esquemático por estado','State tile map')+'</h3><p id="count"></p><div style="overflow:auto"><div id="mexico" style="display:grid;grid-template-columns:repeat(10,1fr);min-width:480px;gap:4px;padding:5px"></div></div><p id="detail" aria-live="polite"></p><small>'+t('Selecciona un estado. El tono gris indica que no hay cifra pública.','Choose a state. Gray indicates no public figure.')+'</small>'
+ let totals=new Map()
+ for(const [code,name,row,col] of tiles){
+ const b=document.createElement('button')
+ b.type='button';b.style.cssText='grid-area:'+row+'/'+col+';padding:10px 2px;font-size:13px;font-weight:650'
+ b.textContent=code;b.title=name;b.setAttribute('aria-label',name)
+ b.onclick=()=>{const n=totals.get(name);$('#detail').textContent=name+' · '+(n||t('Sin cifra pública','No public figure'))}
+ $('#mexico').append(b)
+ }
+ async function refresh(){
+ try{const a=await api({op:'impacto'})
+ totals=new Map(a.filter(x=>Number(x.total)>=5).map(x=>[x.entidad,Number(x.total)]))
+ $('#count').textContent=t('Total de solicitudes aprobadas en estados con datos públicos','Approved applications in reporting states')+' · '+(totals.size?[...totals.values()].reduce((x,y)=>x+y,0):t('Sin cifras publicables','No reportable groups'))
+ }catch{totals.clear();$('#count').textContent=t('Datos no disponibles.','Data unavailable.')}
+ $('#detail').textContent=''
+ for(const b of $('#mexico').children){
+ const n=totals.get(b.title)
+ b.style.background=n?'var(--accent)':'#dbe3e5';b.style.color=n?'var(--sheet)':'#213e49'
+ b.setAttribute('aria-label',b.title+' · '+(n||t('Sin cifra pública','No public figure')))
+ }
+ }
  refresh();setInterval(()=>{if(!document.hidden)refresh()},60000)
 }
 if(route==='inversionistas')add(grid([report,...projects]))
@@ -115,6 +137,7 @@ if(['servicios','licitaciones','transparencia'].includes(route)){
  add('<section><h2>'+t('Publicaciones del grupo','Group updates')+'</h2><div id="posts">…</div></section>')
  call('cartelera',{op:'publicaciones'}).then(a=>{
  const list=a.filter(x=>route==='servicios'||x.tipo===(route==='licitaciones'?'Licitación':'Hito'))
+ if(route==='transparencia')list.sort((x,y)=>String(x.fecha).localeCompare(String(y.fecha)))
  $('#posts').innerHTML=list.map(x=>'<details><summary>'+e(x.fecha)+' · '+e(x.tipo)+' · '+e(x.titulo)+'</summary><p style="white-space:pre-line">'+e(x.detalle)+'</p></details>').join('')||t('Sin publicaciones en esta sección.','No posts in this section.')
  }).catch(()=>$('#posts').textContent='No se pudo cargar la cartelera.')
 }
@@ -122,7 +145,7 @@ if(route==='servicios'||route==='atencion'){
  add('<section><h2>'+t('Buscar una escuela por CCT','School lookup')+'</h2><form id="cct"><label>Clave de Centro de Trabajo<input name="codigo" required maxlength="10" minlength="10" placeholder="08ABC1234D"></label><button>Consultar directorio AVASA</button><output></output></form><a href="https://www.siged.sep.gob.mx/SIGED/escuelas.html" target="_blank" rel="noopener noreferrer">Consultar el directorio nacional de la SEP ↗</a></section>')
  bind('#cct',async v=>{const a=await call('cartelera',{op:'publicaciones',tipo:'Escuela',...v});return a.map(x=>x.titulo+' · '+x.detalle).join(' / ')||'Sin registro en AVASA. Consulta la clave en la SEP.'})
 }
-if(route==='servicios'&&token)add(grid([['Asistencia QR','/asistencia/'],['Centro de operaciones','/operaciones/','Administración']]))
+if(route==='servicios'&&token)add(grid([['Asistencia QR','/asistencia/'],...(sessionStorage.getItem('avasa.admin')==='1'?[['Centro de operaciones','/operaciones/','Administración']]:[])]))
 if(route==='asistencia'){
  const code=location.hash.slice(1)
  if(!token){
