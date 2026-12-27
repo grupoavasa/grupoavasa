@@ -5,11 +5,11 @@ const modules={actividad:[],personal:['Recibo','Vacaciones','Constancia','Docume
 const actions={actividad:['Comunicado','Entrevista','Oferta','Aviso personal'],personal:modules.personal.slice(0,13),finanzas:modules.finanzas,operacion:modules.operacion,obras:modules.obras.slice(1)}
 const key='avasa.portal.v1'
 let demo=false,started=false,summary={},generation=0,desired=null
-const button=(t,k='personal')=>'<button data-new="'+esc(t)+'" data-section="'+k+'">＋ '+esc(t)+'</button>'
+const button=(t,k='personal',label=t)=>'<button data-new="'+esc(t)+'" data-section="'+k+'">＋ '+esc(label)+'</button>'
 function close(){document.body.classList.remove('showRail');$('toggleRail').setAttribute('aria-expanded','false')}
 function setup(){
  started=true;document.body.classList.add('console-on')
- $('quickOps').innerHTML='<div class="quickrow"><a href="#jobs">＋ Vacante</a><a href="#cuentas">＋ Invitar personal</a><a href="#editor">＋ Documento</a>'+button('Ingreso','finanzas')+button('Avance público','obras')+'</div>'
+ $('quickOps').innerHTML='<div class="quickrow"><a href="#jobs">＋ Vacante</a><a href="#cuentas">＋ Invitar personal</a><a href="#editor">＋ Documento</a>'+button('Aviso personal')+button('Comunicado','actividad')+button('Ingreso','finanzas','Pago recibido')+button('Egreso','finanzas','Pago realizado')+button('Avance público','obras')+'</div>'
  if(!demo&&location.hash&&location.hash!=='#resumen')update()
  else if(demo)$('pulse').innerHTML='<div class="welcome"><small>DEMOSTRACIÓN</small><h2>Explora el panel</h2>Los expedientes y las operaciones privadas requieren una sesión de administrador.</div>'
 }
@@ -52,6 +52,7 @@ function navigate(isDemo){
  let bar=$('flowbar')
  if(!bar){bar=document.createElement('div');bar.id='flowbar';$('workspace').prepend(bar)}
  bar.innerHTML='<div class="quickrow">'+actions[id].map(t=>button(t,id)).join('')+'</div>'
+ if(id==='finanzas')bar.insertAdjacentHTML('beforeend','<p>Registra un pago recibido como ingreso y un pago realizado como egreso. Los registros son internos y no transfieren dinero.</p>')
  if(!desired||desired.id!==id)desired={id}
  window.avFlow?.(id,modules[id],desired)
  }
@@ -81,7 +82,7 @@ $('work').addEventListener('click',e=>{
 const clean=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
 $('findTools').oninput=e=>{
  const q=clean(e.target.value.trim())
- const results=links.filter(a=>clean(a.textContent+' '+({credenciales:'cv contratar expedientes recursos humanos',cuentas:'invitar cuentas',editor:'word pdf sello',personal:'nomina saldo',obras:'interesados citas'}[a.hash.slice(1)]||'')).includes(q)).map(a=>a.outerHTML)
+ const results=links.filter(a=>clean(a.textContent+' '+({credenciales:'cv contratar expedientes recursos humanos',cuentas:'invitar cuentas',editor:'word pdf sello',personal:'nomina saldo aviso personal',actividad:'comunicado avisos internos',finanzas:'pagos recibidos realizados ingresos egresos presupuesto',obras:'interesados citas'}[a.hash.slice(1)]||'')).includes(q)).map(a=>a.outerHTML)
  for(const [k,ts] of Object.entries(actions))if(k!=='actividad')for(const t of ts)if(clean(t).includes(q)||t==='Recibo'&&q==='nomina')results.push(button(t,k))
  $('matches').innerHTML=q?results.join('')||'Sin coincidencias':''
 }
