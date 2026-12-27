@@ -9,3 +9,12 @@ article{padding:22px clamp(28px,3.7vw,68px) 30px;border:1px solid #d7dfe2;border
 @media(max-width:900px){main{padding-right:2%;grid-template-columns:1fr 1.05fr}article{margin-left:2vw;padding:18px 24px}.hero p{font-size:1.05rem}.mark svg{width:88px}}
 @media(max-width:740px){.row{width:91%;gap:14px;min-height:66px;font-size:.88rem}.logo{font-size:.8rem}.logo b{font-size:1.75rem}nav .row{min-height:54px;justify-content:space-between;gap:8px}.drop{left:0;right:auto}#typeSize{width:33px;height:33px}.mini svg,.mini b{display:none}main{display:block;padding:0;min-height:auto}section{padding:22px 14px}.mark{display:none}h1{font-size:1.1rem;margin:0 0 8px}h1 span{margin-top:3px;font-size:2.2rem}.hero>p{display:none}.hero summary{font-size:.9rem}article{margin:0 auto 22px;border:0;max-width:530px;padding:18px 6%}.dest{padding:9px}h2{font-size:1.38rem}.large header .row{flex-wrap:wrap;gap:10px}}
 @media(max-width:355px){header .row{gap:10px}.logo b{font-size:1.4rem}header .row>a:last-child{display:none}}
+
+body.en-becarios{min-height:0;height:auto}
+.en-becarios header,.en-becarios footer,.en-becarios .skip,.en-becarios #signin a[href="/digital/becarios/"],.en-becarios .invite{display:none!important}
+.en-becarios main{min-height:0;padding:0;display:block}
+.en-becarios main>section{display:none}
+.en-becarios article{max-width:530px;margin:0 auto;border:0;padding:16px 4%}
+.en-becarios nav .row{min-height:54px}
+.en-becarios .mini b,.en-becarios .mini svg{display:inline-block}
+.en-becarios nav .drop{z-index:5}
