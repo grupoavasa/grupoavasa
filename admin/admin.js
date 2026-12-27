@@ -122,7 +122,7 @@ async function templateBytes(){
  const bytes=model.bytes;
  return bytes
 }
-window.issueAVDocument=async function({asunto,destinatario,cuerpo,download=false}){
+window.issueAVDocument=async function({asunto,destinatario,cuerpo,download=false,emitirBeca}){
  check();
  if(busy)throw Error('Hay una emisión en proceso. Intenta de nuevo.');
  busy=true;
@@ -136,8 +136,8 @@ window.issueAVDocument=async function({asunto,destinatario,cuerpo,download=false
  if(pdf.length>3145728)throw Error('El PDF supera 3 MB.')
  const record={area:'grupo',date,folio,id:await hash(stamp),word:await hash(sealWord(raw,v)),pdf:await hash(pdf),issued:new Date().toISOString()}
  const next={...catalog,seals:[...catalog.seals,record]}
- const updated=await call(api,{op:'save',revision:current.revision,data:next})
- if(base===current.revision){base=updated.revision;data=next;if(!draft)nextFolio()}
+ const updated=emitirBeca?await emitirBeca(new Blob([pdf],{type:'application/pdf'}),record,current.revision):await call(api,{op:'save',revision:current.revision,data:next})
+ if(emitirBeca){try{await load()}catch{}}else if(base===current.revision){base=updated.revision;data=next;if(!draft)nextFolio()}
  const blob=new Blob([pdf],{type:'application/pdf'})
  try{await archive('put',record.id,blob)}catch{}
  if(download){const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download=folio+'.pdf';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),60000)}
