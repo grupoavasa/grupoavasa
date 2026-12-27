@@ -215,6 +215,13 @@ function signup(){
  }
  $('retry').onclick=companies;companies()
  u.later.onchange=()=>{$('files').disabled=$('files').hidden=u.later.checked}
+ if(new URLSearchParams(location.search).get('servicio')==='becas'){
+ u.later.checked=true;u.later.onchange();u.later.closest('label').hidden=true
+ const panel=u.later.closest('.j-page')
+ panel.querySelector('h2').textContent='Beca Fundación AVASA'
+ panel.querySelector('p').textContent='Para solicitar la beca solo necesitas crear tu cuenta. No se enviará una postulación laboral ni necesitas adjuntar un CV.'
+ const title=view.querySelector('aside h1');if(title)title.textContent='Crea tu cuenta para solicitar la beca'
+ }
  for(const item of [u.cv,u.extra])item.onchange=()=>{
  item.setCustomValidity('')
  $('filesummary').textContent=[u.cv,u.extra].map(x=>x.files[0]).filter(Boolean).map(x=>x.name+' · '+Math.ceil(x.size/1024)+' KB').join(' / ')
@@ -357,6 +364,7 @@ async function account(){
  const session=sessionStorage.getItem(candidateKey)
  if(session){
  const p=await talent('profile')
+ if(new URLSearchParams(location.search).get('servicio')==='becas'){location.replace('/fundacion/becas/');return}
  const jobs=p.history, hired=jobs.some(x=>x.estado==='Contratado')
  const paths={inicio:'M3 10L12 3l9 7v11H3z M9 21v-8h6v8',solicitudes:'M3 7h18v13H3z M8 7V4h8v3 M3 12h18',datos:'M12 12a4 4 0 1 0 0-8 4 4 0 1 0 0 8 M4 21a8 7 0 0 1 16 0',ayuda:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M9 9a3 3 0 1 1 3 3v2 M12 17h.01',check:'M12 2l8 3v6q0 7-8 11-8-4-8-11V5z M8 11l3 3 5-6'}
  const icon=k=>'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="'+paths[k]+'"/></svg>'
@@ -367,7 +375,7 @@ async function account(){
  view.innerHTML=`<div class="identitybar"><a href="/digital/">AVASA Digital · Vacantes</a><span>${esc(p.nombre)}</span></div><div class="talentdesk">
  <aside><div class="who"><b>${esc(initials)}</b><div><strong>${esc(p.nombre)}</strong><small>Postulante</small></div></div>
  <nav aria-label="Mi cuenta">${Object.entries(names).map(([k,v])=>'<button data-open="'+k+'">'+icon(k==="avisos"?"solicitudes":k)+v+'</button>').join('')}</nav>
- <button id="av-signout">Cerrar sesión</button></aside>
+ <a href="/fundacion/becas/">Beca Fundación AVASA</a><button id="av-signout">Cerrar sesión</button></aside>
  <div class="deskbody">
  <div class="crumb">Vacantes &nbsp; › &nbsp; <span id="av-current">Mis datos</span></div>
  <div id="av-homepanel">
@@ -657,7 +665,7 @@ async function refresh(){
  if(page==='empleados'&&['#cuenta','#solicitudes','#activar'].includes(location.hash)){location.replace('/empleados/gestion/'+location.hash);return}
  s=await api('state')
  const me=s.staff.find(p=>p.id===s.me.id)
- view.innerHTML=(embedded?'':'<div class="av-id"><span>'+esc(me.nombre)+' · '+esc(me.rol)+' · '+esc(firm(me.empresa))+'</span><button id="av-logout">Cerrar sesión</button></div>')+'<div id="av-content"></div>'
+ view.innerHTML=(embedded?'':'<div class="av-id"><span>'+esc(me.nombre)+' · '+esc(me.rol)+' · '+esc(firm(me.empresa))+'</span><a href="/fundacion/becas/">Beca Fundación AVASA</a><button id="av-logout">Cerrar sesión</button></div>')+'<div id="av-content"></div>'
  if(!embedded)$('logout').onclick=()=>run(async()=>{try{await api('logout',{},true)}finally{window.avEndSession();location.replace('/digital/')}})
  const area=$('content')
  if(page==='tecnologia'&&s.it){
