@@ -25,6 +25,7 @@ function open(d){
  if(d.admin)sessionStorage.setItem('avasa.admin','1')
  if(embedded&&(d.empleados||d.vacantes)){window.frameElement.dispatchEvent(new Event('avasa-ready'));return}
  if(beca&&(d.empleados||d.vacantes)){location.replace('/digital/becarios/'+(param.has('anterior')?'anterior/':param.has('consulta')?'?consulta=1':param.has('registro')?'?registro=1':''));return}
+ if(param.get('servicio')==='atencion'&&(d.empleados||d.vacantes)){location.replace('/atencion/#solicitud');return}
  const available=['admin','empleados','vacantes'].filter(k=>d[k]===true)
  const next=target||available[0]
  if(next&&available.includes(next)){
