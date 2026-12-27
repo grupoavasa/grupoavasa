@@ -1,0 +1,7 @@
+main>section{background:radial-gradient(ellipse at 8% 100%,#155858,transparent 64%),#092f40;color:white}
+.hero .mark,.hero h1,.hero h1 span,.hero p,.hero summary{color:#fff}
+.hero h1 span{font:normal clamp(3rem,5.5vw,5.5rem)/1.07 Georgia,serif;color:#fae5bb;letter-spacing:-.035em}
+.hero .mark svg{width:96px;color:#a3ded0}.hero>p{margin:20px auto;max-width:460px;line-height:1.5}
+.hero details p{color:#d8efee}.hero h1{font-size:1rem;letter-spacing:.1em}
+.dest{background:#e9f5f1;color:#075854}.submit,.create{border-radius:12px}.invite{display:block;text-align:center}
+@media(max-width:740px){.hero h1 span{font-size:2.35rem}.hero>p{display:block;font-size:.96rem;margin:10px auto}.hero details{display:none}header .row{flex-wrap:wrap}.dest{display:none}}

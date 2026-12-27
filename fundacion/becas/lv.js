@@ -2,7 +2,7 @@
 const root=document.getElementById('leona')||document.querySelector('.landing'),admin=!!document.getElementById('rail')
 const h=x=>String(x??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
 const session=()=>sessionStorage.getItem('avasa.portal.v1')||(!admin&&sessionStorage.getItem('avasa.candidato.v1'))
-const login='/digital/?servicio=becas'
+const login='/fundacion/becas/login/'
 let entidad='',escuela='',generation=0,start=0,estado='Pendiente',folio=''
 const date=x=>new Date(x).toLocaleDateString('es-MX',{dateStyle:'medium',timeZone:'America/Ciudad_Juarez'})
 const docs={curp:'CURP del estudiante',domicilio:'Comprobante de domicilio',curptutor:'CURP del tutor',ine:'INE vigente del tutor'}
@@ -142,7 +142,7 @@ function student(d){
  if(b.dataset.tab===active)by('ruta').textContent=b.textContent.slice(2).trim()
  }
  if(!session()){
- root.innerHTML='<h2>Accede con AVASA Digital</h2><p>Inicia sesión para registrarte, consultar tu estatus por CURP o revisar tus pagos.</p><a class="cta" href="'+login+(active==='consulta'?'&consulta=1':'')+'">Iniciar sesión →</a><p><a href="/vacantes/perfil/?servicio=becas#registro">Crear cuenta</a></p>';return}
+ root.innerHTML='<h2>Accede con AVASA Digital</h2><p>Inicia sesión para registrarte, consultar tu estatus por CURP o revisar tus pagos.</p><a class="cta" href="'+login+(active==='consulta'?'?consulta=1':'')+'">Iniciar sesión →</a><p><a href="/vacantes/perfil/?servicio=becas#registro">Crear cuenta</a></p>';return}
  if(active==='consulta'){
  root.innerHTML='<h2>Consulta por CURP</h2><p>Por privacidad solo puedes consultar solicitudes de esta cuenta.</p><form id="consultar">'+curpField+'<button>Consultar</button><output role="status"></output></form>';return}
  if(!x){
