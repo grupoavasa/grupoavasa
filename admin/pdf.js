@@ -22,20 +22,19 @@ async function createLetterPDF(word,v){
   const bytes=files['word/'+target];
   if(!bytes)throw Error('No se pudo leer la imagen del membrete.');
   const image=bytes[0]===137?await pdf.embedPng(bytes):await pdf.embedJpg(bytes);
-  const width=Math.min(496,Number(tags(part,'extent')[0]?.getAttribute('cx'))/12700||496,146*image.width/image.height);
+  const width=Math.min(533,Number(tags(part,'extent')[0]?.getAttribute('cx'))/12700||496,146*image.width/image.height);
   return {image,width,height:width*image.height/image.width}
  }
  const top=await picture('header'),bottom=await picture('footer');
  const canvas=sealCanvas(v);
  const mark=await pdf.embedPng(canvas.toDataURL('image/png'));
- const W=496,left=58,low=29+(bottom?.height||0),limit=low+105,ink=rgb(.035,.045,.055);
+ const W=496,left=58,low=15+(bottom?.height||0),limit=low+105,ink=rgb(.035,.045,.055);
  let page,y;
  function draw(t,x,baseline,font,size){page.drawText(t,{x,y:baseline,font,size,color:ink})}
  function next(){
   page=pdf.addPage([612,792]);y=792-12-(top?.height||30)-21;
-  if(top)page.drawImage(top.image,{x:(612-top.width)/2,y:780-top.height,width:top.width,height:top.height});
-  page.drawText('grupoavasa.mx    |    656 385 4341',{x:236,y:14,size:9,font:normal});
-  if(bottom)page.drawImage(bottom.image,{x:(612-bottom.width)/2,y:12,width:bottom.width,height:bottom.height});
+  if(top)page.drawImage(top.image,{x:(612-top.width)/2,y:789-top.height,width:top.width,height:top.height});
+  if(bottom)page.drawImage(bottom.image,{x:(612-bottom.width)/2,y:6,width:bottom.width,height:bottom.height});
  }
  function clean(t){return t.normalize('NFC').replace(/[\t\u00a0]/g,' ').replace(/[\u0000-\u001f\u200b\ufeff]/g,'')}
  function wrap(t,font,size,width){
@@ -99,10 +98,10 @@ function sealCanvas(v){
 function sealWord(bytes,v){
  const z=fflate.unzipSync(bytes),get=k=>fflate.strFromU8(z[k]),put=(k,s)=>z[k]=fflate.strToU8(s)
  const drawing=get('word/header1.xml').match(/<w:drawing>[\s\S]*?<\/w:drawing>/)[0]
- .replace(/c[xy]="\d+"/g,m=>m.slice(0,4)+'1143000"').replace('id="1"','id="2"').replace('marca.jpg','QR.jpg')
+ .replace(/c[xy]="\d+"/g,m=>m.slice(0,4)+'1016000"').replace('id="1"','id="203"').replace('rId3','rIdQR').replace('encabezado_05_Direccion_General.png','QR.png')
  const path='word/footer1.xml'
- put(path,get(path).replace('</w:ftr>','<w:p><w:pPr><w:spacing w:before="0" w:after="0"/><w:jc w:val="center"/></w:pPr><w:r>'+drawing+'</w:r></w:p></w:ftr>'))
- put('word/_rels/footer1.xml.rels',get('word/_rels/header1.xml.rels').replace('image1.jpg','QR.jpg'))
- z['word/media/QR.jpg']=Uint8Array.from(atob(sealCanvas(v).toDataURL('image/jpeg',1).split(',')[1]),c=>c.charCodeAt(0))
+ put(path,get(path).replace(/<w:p(?=[ >])/,'<w:p><w:pPr><w:spacing w:before="0" w:after="0"/><w:jc w:val="center"/></w:pPr><w:r>'+drawing+'</w:r></w:p><w:p'))
+ put('word/_rels/footer1.xml.rels',get('word/_rels/footer1.xml.rels').replace('</Relationships>','<Relationship Id="rIdQR" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/QR.png"/></Relationships>'))
+ z['word/media/QR.png']=Uint8Array.from(atob(sealCanvas(v).toDataURL('image/png').split(',')[1]),c=>c.charCodeAt(0))
  return fflate.zipSync(z)
 }

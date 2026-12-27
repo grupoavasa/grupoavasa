@@ -113,7 +113,7 @@ for(const kind of ['jobs','press']){
 async function templateBytes(){
  const model=templates[0];
  if(!model.bytes){
-  const res=await fetch('/admin/direccion-general.docx');
+  const res=await fetch('/admin/direccion-general-original.docx');
   if(!res.ok)throw Error('No se pudo cargar la plantilla de Dirección General. Intenta de nuevo.');
   const raw=new Uint8Array(await res.arrayBuffer());
   if(raw[0]!==80||raw[1]!==75)throw Error('Plantilla de Dirección General no disponible.');
