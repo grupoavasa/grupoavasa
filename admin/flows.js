@@ -85,7 +85,7 @@ function mount(root){
  let p,y
  function page(){
  p=doc.addPage([612,792]);p.drawImage(logo,{x:48,y:659,width:516,height:114})
- p.drawText('GRUPO AVASA    /    Documento digital sin firma    /    '+doc.getPageCount(),{x:52,y:42,size:9,font});y=635
+ p.drawText('grupoavasa.mx    |    656 385 4341    /    Documento digital sin firma    /    '+doc.getPageCount(),{x:52,y:42,size:9,font});y=635
  }
  function line(t,size=12,face=font){
  for(const para of t.replace(/\r/g,'').split('\n')){

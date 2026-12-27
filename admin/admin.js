@@ -205,11 +205,7 @@ async function records(){
 $('lookup').oninput=records;
 async function pdfBytes(f){if(!f||f.size>10000000||f.size<12)throw Error('Selecciona un PDF de hasta 10 MB.');let b=new Uint8Array(await f.arrayBuffer());if(!fflate.strFromU8(b.slice(0,5)).startsWith('%PDF-')||!new TextDecoder().decode(b.slice(-2048)).includes('%%EOF'))throw Error('El archivo no parece un PDF válido.');return b}
 $('upload').onsubmit=guard(async()=>{check();let area=$('dest').value,title=$('title').value.trim(),bytes=await pdfBytes($('pdf').files[0]),digest=await hash(bytes);if(!title||data.pdfs.some(x=>x.area===area&&(x.digest===digest||x.title.toLowerCase()===title.toLowerCase())))throw Error('Usa un título y un archivo nuevos para este destino.');let path='publicaciones/'+area+'/'+digest+'.pdf';if(!confirm('¿Publicar «'+title+'» en '+names[area]+' para cualquier visitante?'))return;await save({...data,pdfs:[...data.pdfs,{area,title,date:dateNow(),url:'/'+path,digest}]},'Publicar PDF de '+names[area],{path,bytes});$('upload').reset()});
-function local(mode,files){return new Promise((resolve,reject)=>{let o=indexedDB.open('avasa-modelos',1);o.onupgradeneeded=()=>o.result.createObjectStore('docx',{keyPath:'name'});o.onerror=()=>reject(Error('Almacenamiento local no disponible.'));o.onsuccess=()=>{let db=o.result,t=db.transaction('docx','readwrite'),s=t.objectStore('docx');if(mode==='clear')s.clear();if(files)for(let f of files)s.put(f);let r=s.getAll();t.oncomplete=()=>{templates=r.result;let sel=$('template');sel.length=1;templates.forEach((f,i)=>sel.add(new Option(f.name.replace(/^AVASA_\d+_|_SinFecha|\.docx$/gi,'').replaceAll('_',' '),String(i))));db.close();resolve()};t.onabort=()=>reject(Error('No se pudieron guardar los membretes.'))}})}
-local().catch(()=>note('Permite el almacenamiento local para importar los membretes.','warn'));
-$('templates').onchange=guard(async()=>{let arr=[];let size=0;for(let f of $('templates').files){if(f.size>40000000)throw Error('Máximo 40 MB por archivo.');let b=new Uint8Array(await f.arrayBuffer());if(/\.pdf$/i.test(f.name)){arr.push({name:'Comunicación Social · Mensaje Informativo 2026.docx',bytes:await referenceTemplate(b)})}else if(/\.zip$/i.test(f.name)){const z=fflate.unzipSync(b,{filter:e=>{if(!/\.docx$/i.test(e.name)||e.name.includes('__MACOSX'))return false;size+=e.originalSize;if(size>65000000)throw Error('El ZIP descomprimido excede 65 MB.');return true}});for(let k in z)arr.push({name:k.split('/').pop(),bytes:z[k]})}else if(/\.docx$/i.test(f.name))arr.push({name:f.name,bytes:b})}
- if(!arr.length)throw Error('No se encontraron membretes compatibles.');await local('add',arr);if(arr.length===1)$('template').value=String(templates.findIndex(t=>t.name===arr[0].name));$('templates').value='';note(arr.length+' membretes importados en este navegador. Selecciona uno en Membrete.')});
-$('forget').onclick=guard(async()=>{if(confirm('¿Borrar las copias locales de los membretes importados?')){await local('clear');clearDraft()}});
+templates=[{name:'Direccion_General.docx'}];
 let pdfURL='',pdfCopy=null;
 function clearDraft(){pdfCopy=null;if(pdfURL)URL.revokeObjectURL(pdfURL);pdfURL='';if($('get').href)URL.revokeObjectURL($('get').href);$('get').removeAttribute('href'); $('getPDF').hidden=true;draft=null;$('ready').hidden=true;$('issue').reset()}
 $('letter').oninput=clearDraft;
@@ -257,7 +253,7 @@ window.addEventListener('avasa-contract',({detail:x})=>{
  ].join('\n');
  location.hash='editor';
  $('contractHelp').hidden=false;$('cancelContract').hidden=false;
- $('contractHelp').textContent='Borrador para revisión. Verifica emisor, representante y condiciones. Sustituye los campos entre corchetes antes de generar. '+(dg<0?'Importa el DOCX de Dirección General y selecciónalo en Membrete.':'Verifica el membrete de Dirección General seleccionado.');
+ $('contractHelp').textContent='Borrador para revisión. Verifica emisor, representante y condiciones. Sustituye los campos entre corchetes antes de generar. '+'Se usará la plantilla de Dirección General.';
 });
 $('cancelContract').onclick=()=>{if(confirm('¿Descartar el borrador y volver al editor normal?')){clearDraft();hiring=false;recipient=null;$('letter').reset();$('date').value=dateNow();nextFolio();$('contractHelp').hidden=true;$('cancelContract').hidden=true}};
 
@@ -273,7 +269,15 @@ $('letter').onsubmit=guard(async()=>{
  const stamp='AVS'+date.slice(0,4)+'CHH'+Array.from(crypto.getRandomValues(new Uint8Array(128)),v=>'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'[v%36]).join('');
  const values={fecha:new Date(date+'T12:00:00').toLocaleDateString('es-MX',{day:'numeric',month:'long',year:'numeric'}),sello:stamp,folio,cierre:$('closing').value.trim(),emisor:names[area].toUpperCase()};
  for(const [k,id] of Object.entries({asunto:'subject',destinatario:'recipient',cuerpo:'body',firma:'signer'})){values[k]=$(id).value.trim();if(!values[k])throw Error('Completa todos los campos.')}
- if(!sel)throw Error('Primero importa un membrete y selecciona un membrete.');const bytes=templates[Number(sel)].bytes;
+ const model=templates[0];
+ if(!model.bytes){
+  const res=await fetch('/admin/direccion-general.docx');
+  if(!res.ok)throw Error('No se pudo cargar la plantilla de Dirección General. Intenta de nuevo.');
+  const raw=new Uint8Array(await res.arrayBuffer());
+  if(raw[0]!==80||raw[1]!==75)throw Error('Plantilla de Dirección General no disponible.');
+  model.bytes=raw;
+ }
+ const bytes=model.bytes;
  const output=makeWord(bytes,values);
  const info={area,date,folio,stamp,id:await hash(normalize(stamp)),word:await hash(output)};
  let pdf;

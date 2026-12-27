@@ -4,3 +4,7 @@
 @media print{body.avprinting *{visibility:hidden}body.avprinting .avprint,body.avprinting .avprint *{visibility:visible}body.avprinting .avprint{position:absolute;inset:0;background:white;color:#102f43}}
 
 .avpaper{color:#09384a;white-space:normal;background:white;padding:1cm;font:13pt Georgia,serif}.avpaper pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12pt/1.4 Georgia,serif}.avpaper h3,.avpaper strong{break-after:avoid}@media print{body.avprinting>:not(.avpaper){display:none!important}body.avprinting .avpaper,body.avprinting .avpaper *{visibility:visible!important}body.avprinting{background:white!important;display:block!important}}dialog.avx{width:min(90vw,850px);max-height:90vh;margin:auto;border:0}dialog.avx::backdrop{background:#042739aa}.avx select,.avx textarea,.avx input{font-family:Arial,sans-serif}.avx [data-list]{max-height:540px;overflow:auto}.avx .avgrid>.avbox{overflow-wrap:anywhere}.avx .avrow button{margin:0}.avx .avbox b{font-size:inherit}.avx .avbox .avnum{font:30px Georgia}
+.avprint .dgpage,.avpaper .dgpage{width:100%;table-layout:fixed;border-collapse:collapse;font:12pt/1.45 Georgia,serif;color:#09384a;white-space:normal;overflow-wrap:anywhere}
+.dgpage>thead>tr>td img{width:100%;height:auto;display:block;margin-bottom:16pt}
+.dgpage>tfoot>tr>td{text-align:center;padding-top:14pt;font-size:10pt}
+@media print{.avpaper .dgpage>thead{display:table-header-group}.avpaper .dgpage>tfoot{display:table-footer-group}.avpaper .dgpage>tbody>tr{break-inside:auto}}

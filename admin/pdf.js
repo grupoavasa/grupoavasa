@@ -32,12 +32,13 @@ async function createLetterPDF(word,v){
  const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.fillStyle='#000';
  for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))ctx.fillRect((x+4)*8,(y+4)*8,8,8);
  const mark=await pdf.embedPng(canvas.toDataURL('image/png'));
- const W=496,left=58,low=12+(bottom?.height||0),limit=low+105,ink=rgb(.035,.045,.055);
+ const W=496,left=58,low=29+(bottom?.height||0),limit=low+105,ink=rgb(.035,.045,.055);
  let page,y;
  function draw(t,x,baseline,font,size){page.drawText(t,{x,y:baseline,font,size,color:ink})}
  function next(){
   page=pdf.addPage([612,792]);y=792-12-(top?.height||30)-21;
   if(top)page.drawImage(top.image,{x:(612-top.width)/2,y:780-top.height,width:top.width,height:top.height});
+  page.drawText('grupoavasa.mx    |    656 385 4341',{x:236,y:14,size:9,font:normal});
   if(bottom)page.drawImage(bottom.image,{x:(612-bottom.width)/2,y:12,width:bottom.width,height:bottom.height});
  }
  function clean(t){return t.normalize('NFC').replace(/[\t\u00a0]/g,' ').replace(/[\u0000-\u001f\u200b\ufeff]/g,'')}

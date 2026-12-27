@@ -9,7 +9,7 @@ const stats=(key,num)=>'<div class="avbox"><small>'+esc(key)+'</small><b class="
 const dt=t=>new Date(t).toLocaleString('es-MX')
 function cv(box){
  box.innerHTML=blocks('Crear mi CV en PDF',`<p>Este borrador se prepara en tu dispositivo. Guarda el PDF y adjúntalo al postularte.</p><form>${['Nombre completo','Correo o teléfono','Puesto deseado','Perfil profesional','Experiencia y logros','Estudios','Habilidades e idiomas'].map((n,i)=>'<label>'+n+'<textarea name="'+n+'" maxlength="1200" '+(i<3?'required':'')+'></textarea></label>').join('')}<button>Preparar CV</button></form>`)
- box.querySelector('form').onsubmit=e=>{e.preventDefault();const fields=[...new FormData(e.target)];print(fields.shift()[1],fields.filter(x=>x[1]).map(([k,v])=>'<h3>'+esc(k)+'</h3><pre>'+esc(v)+'</pre>').join(''))}
+ box.querySelector('form').onsubmit=e=>{e.preventDefault();const fields=[...new FormData(e.target)];print(fields.shift()[1],'<p>Información proporcionada por la persona postulante, sin validación institucional.</p>'+fields.filter(x=>x[1]).map(([k,v])=>'<h3>'+esc(k)+'</h3><pre>'+esc(v)+'</pre>').join(''))}
 }
 document.querySelectorAll('[data-cv]').forEach(cv)
 let active
