@@ -15,7 +15,7 @@ if(embedded){
  new ResizeObserver(()=>{frame.style.height=Math.ceil(document.body.getBoundingClientRect().height+12)+'px'}).observe(document.body)
 }
 const message=$('message'),form=$('signin')
-if(location.hash==='#registro'){location.replace(beca?'/vacantes/perfil/?servicio=becas#registro':'/vacantes/perfil/#registro');return}
+if(location.hash==='#registro'){location.replace(beca?'/vacantes/perfil/?servicio=becas#registro':'/digital/?vista=registro');return}
 if(target){destination(routes[target][0]);document.querySelector('nav a[href="?portal='+target+'"]').setAttribute('aria-current','page')}
 $('preview').hidden=target!=='admin'
 $('show').onclick=()=>{const b=$('pass');b.type=b.type==='password'?'text':'password';$('show').setAttribute('aria-pressed',String(b.type==='text'));$('show').setAttribute('aria-label',(ui?.translate||(s=>s))(b.type==='text'?'Ocultar contraseña':'Mostrar contraseña'))}
@@ -57,7 +57,7 @@ async function auth(t){
 }
 form.onsubmit=e=>{e.preventDefault();auth()}
 $('exit').onclick=async()=>{const employee=sessionStorage.getItem(keys[0]);try{await fetch(base+(employee?'portal-avasa':'avasa-talento'),{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token()},body:JSON.stringify({op:employee?'logout':'exit'})})}finally{clear();location.replace(target?'/digital/?portal='+target:'/digital/')}}
-if(param.has('activada'))notify('Cuenta activada. Ya puedes iniciar sesión.');if(token()){form.hidden=true;auth(token())}
+if(param.has('activada'))notify('Cuenta activada. Ya puedes iniciar sesión.');if(token()&&param.get('vista')!=='registro'){form.hidden=true;auth(token())}
 window.onpageshow=e=>{if(e.persisted)location.reload()}
 })()
 
