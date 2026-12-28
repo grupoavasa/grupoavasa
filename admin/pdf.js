@@ -4,7 +4,19 @@ async function createLetterPDF(word,v){
  const {PDFDocument,StandardFonts,qr,rgb}=window.AVDoc;
  const pdf=await PDFDocument.create();
  pdf.setTitle(v.folio);pdf.setAuthor(v.emisor);
- const normal=await pdf.embedFont(StandardFonts.TimesRoman),bold=await pdf.embedFont(StandardFonts.TimesRomanBold);
+ const regularPDF=await pdf.embedFont(StandardFonts.TimesRoman),boldPDF=await pdf.embedFont(StandardFonts.TimesRomanBold);
+ const layers=new Map();
+ const cambria=await localCambria();
+ const scale=4;
+ const measure=cambria&&document.createElement('canvas').getContext('2d');
+ function face(base,weight){
+  if(!measure)return base;
+  const style=size=>weight+' '+(size*scale)+'px AvasaCambria';
+  return {base,style,widthOfTextAtSize(t,size){
+   measure.font=style(size);return measure.measureText(t).width/scale
+  }}
+ }
+ const normal=face(regularPDF,400),bold=face(boldPDF,700);
  const files=fflate.unzipSync(word);
  function xml(path){return new DOMParser().parseFromString(fflate.strFromU8(files[path]),'application/xml')}
  const tags=(e,n)=>Array.from(e.getElementsByTagNameNS('*',n));
@@ -30,7 +42,11 @@ async function createLetterPDF(word,v){
  const mark=await pdf.embedPng(canvas.toDataURL('image/png'));
  const W=496,left=58,low=15+(bottom?.height||0),limit=low+105,ink=rgb(.035,.045,.055);
  let page,y;
- function draw(t,x,baseline,font,size){page.drawText(t,{x,y:baseline,font,size,color:ink})}
+ function draw(t,x,baseline,font,size){if(!measure){page.drawText(t,{x,y:baseline,font,size,color:ink});return}
+  // Preserve a searchable layer while rendering the installed face locally.
+  page.drawText(t,{x,y:baseline,font:font.base,size,color:ink,opacity:0});
+  if(!layers.has(page))layers.set(page,[]);
+  layers.get(page).push([t,x,baseline,font.style(size)])}
  function next(){
   page=pdf.addPage([612,792]);y=792-12-(top?.height||30)-21;
   if(top)page.drawImage(top.image,{x:(612-top.width)/2,y:789-top.height,width:top.width,height:top.height});
@@ -84,6 +100,20 @@ async function createLetterPDF(word,v){
   draw(v.folio+'   ·   '+(i+1)+' / '+pages.length,285,low+16,normal,8);
   p.drawImage(mark,{x:462,y:low+2,width:92,height:92})
  });
+ if(layers.size){
+  const sheet=document.createElement('canvas');
+  sheet.width=612*scale;sheet.height=792*scale;
+  const ctx=sheet.getContext('2d');ctx.fillStyle='#090b0e';
+  for(const [p,items] of layers){
+   ctx.clearRect(0,0,sheet.width,sheet.height);
+   for(const [t,x,y,style] of items){
+    ctx.font=style;ctx.fillText(t,x*scale,(792-y)*scale)
+   }
+   const png=await pdf.embedPng(sheet.toDataURL('image/png'));
+   p.drawImage(png,{x:0,y:0,width:612,height:792})
+  }
+  sheet.width=0
+ }
  return pdf.save()
 }
 
@@ -104,4 +134,19 @@ function sealWord(bytes,v){
  put('word/_rels/footer1.xml.rels',get('word/_rels/footer1.xml.rels').replace('</Relationships>','<Relationship Id="rIdQR" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/QR.png"/></Relationships>'))
  z['word/media/QR.png']=Uint8Array.from(atob(sealCanvas(v).toDataURL('image/png').split(',')[1]),c=>c.charCodeAt(0))
  return fflate.zipSync(z)
+}
+
+let cambriaReady;
+function localCambria(){
+ return cambriaReady??=(async()=>{
+  try{
+   const regular=await new FontFace('AvasaCambria','local("Cambria"), local("Cambria Regular")').load();
+   document.fonts.add(regular);
+   try{
+    const bold=await new FontFace('AvasaCambria','local("Cambria Bold"), local("Cambria-Bold")',{weight:'700'}).load();
+    document.fonts.add(bold)
+   }catch{/* Browser synthesizes bold from regular Cambria. */}
+   return true
+  }catch{return false}
+ })()
 }

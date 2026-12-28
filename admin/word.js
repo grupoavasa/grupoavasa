@@ -17,7 +17,7 @@ function para(e,text,foot=false){
  if(!foot){
  const pr=append(p,'pPr');p.insertBefore(pr,r);const sp=append(pr,'spacing');sp.setAttributeNS(w,'w:after','150');sp.setAttributeNS(w,'w:line','280');
  if(text.startsWith('Fecha:'))append(pr,'jc').setAttributeNS(w,'w:val','right');
- const rp=append(r,'rPr');append(rp,'rFonts').setAttributeNS(w,'w:ascii','Times New Roman');
+ const rp=append(r,'rPr');append(rp,'rFonts').setAttributeNS(w,'w:ascii','Cambria');
  if(text.startsWith('Asunto:')){append(rp,'b');append(rp,'color').setAttributeNS(w,'w:val','07394F')}
  append(rp,'sz').setAttributeNS(w,'w:val',text.startsWith('Asunto:')?'26':'23')
  }
@@ -58,7 +58,7 @@ if(blank){
  const p=node(body,'p'),pr=append(p,'pPr');if(keep)append(pr,'keepNext');append(pr,'keepLines');
  const sp=append(pr,'spacing');for(let [k,v] of Object.entries({before:before*20,after:after*20,line:leading*20,lineRule:'exact'}))sp.setAttributeNS(w,'w:'+k,String(v));
  append(pr,'jc').setAttributeNS(w,'w:val',align);
- const run=append(p,'r'),rp=append(run,'rPr'),font=append(rp,'rFonts');for(let a of ['ascii','hAnsi','cs'])font.setAttributeNS(w,'w:'+a,'Times New Roman');
+ const run=append(p,'r'),rp=append(run,'rPr'),font=append(rp,'rFonts');for(let a of ['ascii','hAnsi','cs'])font.setAttributeNS(w,'w:'+a,'Cambria');
  if(bold)append(rp,'b');append(rp,'sz').setAttributeNS(w,'w:val',String(size*2));
  const t=append(run,'t');t.setAttributeNS('http://www.w3.org/XML/1998/namespace','xml:space','preserve');t.textContent=text;if(size===8)seals.push(p);else body.insertBefore(p,sect)
  }
@@ -108,7 +108,7 @@ for(const path of Object.keys(z).filter(p=>/^word\/(document|styles|stylesWithEf
  }
  for(const fonts of all(part,'rFonts')){
  for(const attr of Array.from(fonts.attributes))if(/theme$/i.test(attr.localName))fonts.removeAttributeNode(attr)
- for(const key of ['ascii','hAnsi','eastAsia','cs'])fonts.setAttributeNS(w,'w:'+key,'Times New Roman')
+ for(const key of ['ascii','hAnsi','eastAsia','cs'])fonts.setAttributeNS(w,'w:'+key,'Cambria')
  }
  save(path,part)
 }
