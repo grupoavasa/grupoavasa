@@ -46,6 +46,7 @@ function navigate(isDemo){
  $('where').textContent=current.textContent
  const section=Object.hasOwn(modules,id)?'workspace':id
  document.querySelectorAll('#work>section').forEach(x=>x.hidden=x.id!==section)
+ if(id==='paginas27')window.editPages27(demo);else $('paginas27').replaceChildren()
  if(section==='workspace'){
  if(demo){$('workspace').textContent='Inicia sesión para usar esta sección.'}
  else{

@@ -1,0 +1,25 @@
+body[data-av27]{margin:0;background:#f6f5ef;color:#0b3341;font:16px/1.55 Arial,sans-serif}
+#site27{min-height:74vh}
+#site27 .hero27{background:linear-gradient(120deg,#062f40,#08665e);color:white;padding:clamp(38px,6vw,90px) max(5%,calc((100% - 1150px)/2))}
+#site27 .hero27 a{color:#f4cf91}
+#site27 h1{font:normal clamp(38px,5vw,76px)/1.06 Georgia;margin:22px 0;overflow-wrap:anywhere}
+#site27 h2,#site27 h3,#paginas27 article h3{font:normal 30px/1.18 Georgia;margin:12px 0}
+#site27 .hero27 p{font-size:18px;max-width:720px;white-space:pre-line;margin:0}
+#site27 .wrap27,body[data-av27] footer{width:min(90%,1150px);margin:32px auto}
+#site27 .grid27{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,295px),1fr));gap:18px}
+#site27 article,#site27 #special27:not(:empty),#paginas27 fieldset,#paginas27 article,#queue27 details{min-width:0;margin:12px 0;padding:clamp(16px,2vw,28px);border:1px solid #cfddda;border-radius:14px;background:white;color:#103846;overflow-wrap:anywhere}
+#site27 article{border-top:4px solid #c29954}
+#site27 article p,#site27 details p,#paginas27 p{white-space:pre-line}
+#site27 a,body[data-av27] footer a{color:#07665f;text-underline-offset:4px;font-weight:bold}
+#site27 label,#paginas27 label{display:block;font-weight:bold;margin:12px 0}
+#site27 input,#site27 textarea,#paginas27 :is(input,textarea,select){display:block;width:100%;background:white;color:#103846;border:1px solid #8ca6a7;padding:12px;border-radius:8px;font:16px Arial;margin-top:6px;box-sizing:border-box}
+#site27 button,#site27 .action{display:inline-block;background:#07665f;color:white;border:none;border-radius:8px;font:bold 16px Arial;padding:14px 20px;cursor:pointer;text-decoration:none}
+#site27 output,#paginas27 output{display:block;padding:16px 0;font-weight:bold;overflow-wrap:anywhere}
+#site27 output strong{display:block;color:#00665e;font:normal clamp(28px,4vw,50px) Georgia}
+#site27 details,#site27 .grid27>a{padding:14px 0;border-bottom:1px solid #d7e0df;overflow-wrap:anywhere}
+#site27 summary,#paginas27 summary{cursor:pointer;font-weight:bold}
+body[data-av27] footer{display:flex;flex-wrap:wrap;gap:22px;border-top:1px solid #bccfce;padding:24px 0}
+#paginas27 fieldset{display:block}
+#paginas27 textarea{min-height:95px}
+#paginas27:not([hidden]){display:block}
+#paginas27[hidden]{display:none!important}
