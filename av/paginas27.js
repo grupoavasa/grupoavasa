@@ -127,12 +127,12 @@ if(k==='simulador')simulate(h)
 if(k==='estado')checkServices(h)
 if(k==='impacto-social')impact(h)
 if(k==='mapa-del-sitio'){
- const paths=new Map([['/','Inicio'],['/digital/','AVASA Digital']])
+ const paths=new Map([['/','Inicio'],['/digital/','AVASA Digital'],['/asistencia/','Asistencia QR'],['/operaciones/','Centro de operaciones']])
  document.querySelectorAll('#gnitems a').forEach(a=>paths.set(a.getAttribute('href'),a.textContent.trim()))
  h.innerHTML='<label>Buscar en el mapa<input type="search" placeholder="Por ejemplo, becas"></label><p role="status"></p><div class="grid27"></div>'
  const input=h.firstElementChild.querySelector('input'),norm=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
  input.oninput=()=>{const found=[...paths].filter(([url,t])=>norm(t+' '+url).includes(norm(input.value.trim())))
- h.querySelector('p').textContent=found.length+' destinos';h.lastElementChild.innerHTML=found.map(([url,t])=>'<a href="'+esc(url)+'">'+esc(t)+' ↗</a>').join('')}
+ h.querySelector('p').textContent=found.length+(found.length===1?' destino':' destinos');h.lastElementChild.innerHTML=found.map(([url,t])=>'<a href="'+esc(url)+'">'+esc(t)+' ↗</a>').join('')}
  input.oninput()
 }
 window.addEventListener('pageshow',e=>{if(e.persisted&&isCase(k))location.reload()})
