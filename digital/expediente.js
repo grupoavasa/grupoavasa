@@ -45,7 +45,7 @@ function mount(host,team,demo=false){
  test.hidden=true;test.textContent='Probar carga y descarga'
  test.onclick=()=>run(test,async()=>{
  const tag='prueba-avasa-'+crypto.randomUUID()+'.png'
- const content='iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/aCEAAAAASUVORK5CYII='
+ const content='iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII='
  const saved=await call('upload',{categoria:'otro',archivo:tag,contenido:content})
  try{
  const r=await call('list',{team:true,filter:tag})
