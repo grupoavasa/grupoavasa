@@ -17,7 +17,7 @@ function para(e,text,foot=false){
  if(!foot){
  const pr=append(p,'pPr');p.insertBefore(pr,r);const sp=append(pr,'spacing');sp.setAttributeNS(w,'w:after','150');sp.setAttributeNS(w,'w:line','280');
  if(text.startsWith('Fecha:'))append(pr,'jc').setAttributeNS(w,'w:val','right');
- const rp=append(r,'rPr');append(rp,'rFonts').setAttributeNS(w,'w:ascii','Calibri');
+ const rp=append(r,'rPr');append(rp,'rFonts').setAttributeNS(w,'w:ascii','Times New Roman');
  if(text.startsWith('Asunto:')){append(rp,'b');append(rp,'color').setAttributeNS(w,'w:val','07394F')}
  append(rp,'sz').setAttributeNS(w,'w:val',text.startsWith('Asunto:')?'26':'23')
  }
@@ -58,7 +58,7 @@ if(blank){
  const p=node(body,'p'),pr=append(p,'pPr');if(keep)append(pr,'keepNext');append(pr,'keepLines');
  const sp=append(pr,'spacing');for(let [k,v] of Object.entries({before:before*20,after:after*20,line:leading*20,lineRule:'exact'}))sp.setAttributeNS(w,'w:'+k,String(v));
  append(pr,'jc').setAttributeNS(w,'w:val',align);
- const run=append(p,'r'),rp=append(run,'rPr'),font=append(rp,'rFonts');for(let a of ['ascii','hAnsi','cs'])font.setAttributeNS(w,'w:'+a,'Cambria');
+ const run=append(p,'r'),rp=append(run,'rPr'),font=append(rp,'rFonts');for(let a of ['ascii','hAnsi','cs'])font.setAttributeNS(w,'w:'+a,'Times New Roman');
  if(bold)append(rp,'b');append(rp,'sz').setAttributeNS(w,'w:val',String(size*2));
  const t=append(run,'t');t.setAttributeNS('http://www.w3.org/XML/1998/namespace','xml:space','preserve');t.textContent=text;if(size===8)seals.push(p);else body.insertBefore(p,sect)
  }
@@ -96,7 +96,23 @@ if(blank)for(let path of footPaths){const f=read(path),first=f.documentElement.f
 else for(let path of footPaths){let f=read(path);replace(f,true);let text=all(f,'t').map(e=>e.textContent).join('');
  if(!text.includes(values.sello))f.documentElement.append(para(f.documentElement,'SELLO DIGITAL AVASA · '+values.sello,true));
  if(!text.includes('grupoavasa.mx/sellodigital'))f.documentElement.append(para(f.documentElement,'grupoavasa.mx/sellodigital',true));save(path,f)}
-save(W,d);return fflate.zipSync(z,{level:5})
+save(W,d);
+for(const path of Object.keys(z).filter(p=>/^word\/(document|styles|stylesWithEffects|header\d*|footer\d*|footnotes|endnotes|numbering|comments)\.xml$/.test(p))){
+ const part=read(path)
+ for(const r of all(part,'r')){
+ if(!all(r,'t').length)continue
+ if(!all(r,'rPr').length)r.insertBefore(node(r,'rPr'),r.firstChild)
+ }
+ for(const pr of all(part,'rPr')){
+ if(!all(pr,'rFonts').length)pr.insertBefore(node(pr,'rFonts'),pr.firstChild)
+ }
+ for(const fonts of all(part,'rFonts')){
+ for(const attr of Array.from(fonts.attributes))if(/theme$/i.test(attr.localName))fonts.removeAttributeNode(attr)
+ for(const key of ['ascii','hAnsi','eastAsia','cs'])fonts.setAttributeNS(w,'w:'+key,'Times New Roman')
+ }
+ save(path,part)
+}
+return fflate.zipSync(z,{level:5})
 }
 
 // Import only the two JPEG letterhead images of the one-page reference.

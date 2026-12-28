@@ -122,14 +122,36 @@ async function templateBytes(){
  const bytes=model.bytes;
  return bytes
 }
+const docTypes=[["CON","Contrato","contratos?"],["CST","Constancia","constancias?"],["CER","Certificado","certificados?|certificacion"],["CIR","Circular","circulares|circular"],["MEM","Memorándum","memorandum|memorando|memo"],["ACT","Acta","actas?"],["INF","Informe","informes?|reporte"],["COM","Comunicado","comunicados?"],["SOL","Solicitud","solicitudes|solicitud"],["RES","Resolución","resoluciones|resolucion"],["NOM","Nombramiento","nombramientos?"],["AUT","Autorización","autorizaciones|autorizacion"],["BEC","Beca","becas?|becarios?|becarias?"],["OF","Oficio","oficios?"]]
+function classify(subject){
+ const clean=subject.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
+ let pos=Infinity,chosen='OF'
+ for(const [key,,pattern] of docTypes){
+ const i=clean.search(new RegExp('\\b(?:'+pattern+')\\b'))
+ if(i>=0&&i<pos){pos=i;chosen=key}
+ }
+ return chosen
+}
+function officialNumber(seals,date,code){
+ const year=date.slice(0,4)
+ if(!/^\d{4}$/.test(year))return ''
+ let last=0
+ for(const item of seals){
+ const match=/^(?:AVS-CHH|AVASA-DG-[A-Z]{2,3})-(\d{4})-(\d{4,8})$/.exec(item.folio||'')
+ if(match&&match[1]===year)last=Math.max(last,Number(match[2]))
+ }
+ if(last>=99999999)throw Error('Se agotaron los folios del año.')
+ return 'AVASA-DG-'+code+'-'+year+'-'+String(last+1).padStart(6,'0')
+}
 window.issueAVDocument=async function({asunto,destinatario,cuerpo,download=false,emitirBeca}){
  check();
  if(busy)throw Error('Hay una emisión en proceso. Intenta de nuevo.');
  busy=true;
  try{
- const current=await call(api,{op:'read'}),catalog=current.contenido,date=dateNow(),prefix='AVS-CHH-'+date.slice(0,4)+'-'
- const n=catalog.seals.reduce((v,x)=>x.folio?.startsWith(prefix)?Math.max(v,Number(x.folio.slice(prefix.length))):v,0)
- const folio=prefix+String(n+1).padStart(4,'0')
+ const current=await call(api,{op:'read'}),catalog=current.contenido,date=dateNow()
+ let folio=officialNumber(catalog.seals,date,emitirBeca?'BEC':classify(asunto))
+ // Leona Vicario still requires the original seal format.
+ if(emitirBeca&&/Leona Vicario/i.test(asunto))folio=folio.replace('AVASA-DG-BEC-', 'AVS-CHH-')
  const stamp='AVS'+date.slice(0,4)+'CHH'+Array.from(crypto.getRandomValues(new Uint8Array(128)),v=>'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'[v%36]).join('');
  const v={asunto,destinatario,cuerpo,folio,sello:stamp,fecha:new Date(date+'T12:00:00').toLocaleDateString('es-MX',{day:'numeric',month:'long',year:'numeric'}),firma:'Dirección General · Grupo AVASA',emisor:'GRUPO AVASA',cierre:'Documento de control interno sin firma autógrafa.'}
  const raw=makeWord(await templateBytes(),v),pdf=await createLetterPDF(raw,v)
@@ -145,10 +167,14 @@ window.issueAVDocument=async function({asunto,destinatario,cuerpo,download=false
  }finally{busy=false}
 }
 function nextFolio(){
- const prefix='AVS-CHH-'+$('date').value.slice(0,4)+'-';
- const n=data.seals.reduce((v,x)=>x.folio?.startsWith(prefix)?Math.max(v,Number(x.folio.slice(prefix.length))):v,0);
- $('folio').value=prefix+String(n+1).padStart(4,'0')
+ const type=$('docType'),code=hiring?'CON':type.value||classify($('subject').value)
+ type.disabled=hiring
+ if(hiring)type.value='CON'
+ $('docHint').textContent=docTypes.find(x=>x[0]===code)[1]+' · '+code+' · Dirección General'
+ $('folio').value=officialNumber(data.seals,$('date').value,code)
 }
+$('subject').addEventListener('input',nextFolio)
+$('docType').onchange=()=>{clearDraft();nextFolio()}
 $('date').onchange=nextFolio;
 function render(){
  renderCMS();
@@ -298,7 +324,7 @@ $('letter').onsubmit=guard(async()=>{
  if(/\[[^\]]*\]/.test($('body').value))throw Error('Completa los datos del contrato entre corchetes.');
  }
  nextFolio();const folio=$('folio').value;
- if(!folio.startsWith('AVS-CHH-'+date.slice(0,4)+'-'))throw Error('El año del folio debe coincidir con la fecha.');
+ if(!folio||folio.split('-')[3]!==date.slice(0,4))throw Error('El año del folio debe coincidir con la fecha.');
  if(data.seals.some(s=>s.folio===folio))throw Error('Folio registrado. Elige otro consecutivo.');
  const stamp='AVS'+date.slice(0,4)+'CHH'+Array.from(crypto.getRandomValues(new Uint8Array(128)),v=>'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'[v%36]).join('');
  const values={fecha:new Date(date+'T12:00:00').toLocaleDateString('es-MX',{day:'numeric',month:'long',year:'numeric'}),sello:stamp,folio,cierre:$('closing').value.trim(),emisor:names[area].toUpperCase()};
