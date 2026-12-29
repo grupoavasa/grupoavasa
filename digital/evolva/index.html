@@ -1,0 +1,56 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Llave Digital · Evolva Academy</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#eff5f4;color:#073240;font:17px/1.55 system-ui}header{background:#073240;color:white;padding:22px 6%;border-bottom:4px solid #dcb879}main{max-width:520px;background:white;border-radius:18px;padding:6%;margin:6% auto}h1{font: bold 32px Georgia}button,a{color:#00635b;font:inherit;font-weight:650}button{border:none;background:#00635b;color:white;padding:13px;border-radius:9px;width:100%;cursor:pointer}button:disabled{opacity:.55}#info{white-space:pre-line;overflow-wrap:anywhere;background:#eff5f4;padding:14px}img{width:76px}input{accent-color:#00635b}</style>
+<header>GRUPO AVASA　 /　 Llave Digital</header><main><small>EVOLVA ACADEMY</small><h1 id="title">Vincular inscripción</h1><p id="msg" role="status">Comprobando la conexión…</p><a hidden id="login" href="/digital/?servicio=evolva">Iniciar sesión con Llave Digital →</a>
+<section hidden id="panel"><p id="info"></p><label hidden id="photo"><img alt="Foto de credencial" id="pic"><input type="checkbox" id="include"> Incluir esta foto</label><p><label><input type="checkbox" id="yes"> <span id="terms"></span></label></p><button id="send" disabled>Compartir con Evolva</button></section><p><a href="#" id="cancel">Cancelar y cerrar</a></p></main>
+<script>
+const $=id=>document.getElementById(id),originEA='https://evolvacademy.mx',say=t=>$('msg').textContent=t
+$('cancel').onclick=()=>window.close()
+const token=()=>sessionStorage.getItem('avasa.portal.v1')||sessionStorage.getItem('avasa.candidato.v1')
+async function api(name,data){
+ const r=await fetch('https://qslrledujufeeltimwec.supabase.co/functions/v1/avasa-'+name,{method:'POST',headers:{Authorization:'Bearer '+token(),'Content-Type':'application/json'},body:JSON.stringify(data)})
+ if([401,403].includes(r.status)){$('login').hidden=false;throw Error('Inicia sesión para continuar.')}
+ const j=await r.json()
+ if(!r.ok)throw Error(j.error||'Intenta de nuevo.')
+ return j
+}
+let used=false
+async function receive(e){
+ if(used||e.origin!==originEA||e.source!==opener||e.data?.type!=='ea-request')return
+ used=true
+ const {file,id}=e.data
+ try{
+ if(!token()){$('login').hidden=false;say('Inicia sesión para continuar.');return}
+ const p=await api('evolva',{})
+ if(file){
+ if(!(file instanceof File)||file.size>4194304||!file.name.toLowerCase().endsWith('.pdf'))throw Error('Selecciona un PDF de hasta 4 MB.')
+ $('title').textContent='Guardar constancia'
+ $('info').textContent=p.nombre+' · '+file.name
+ $('terms').textContent='Confirmo que es mi documento. Autorizo guardarlo en Estudios, visible para mí y Dirección General de AVASA.'
+ $('send').textContent='Guardar en mi expediente'
+ say('Se guardará una copia del PDF sin verificar su autenticidad.')
+ }else{
+ $('info').textContent=[p.nombre,p.curp,p.correo,p.celular,p.pase].filter(Boolean).join('\n')
+ if(p.foto){$('photo').hidden=false;$('pic').src='data:image/jpeg;base64,'+p.foto}
+ say('Revisa los datos que recibirá Evolva Academy para tu inscripción. Se mantienen los precios y requisitos del curso.')
+ $('terms').textContent='Autorizo compartir los datos mostrados y la foto si la selecciono.'
+ }
+ $('panel').hidden=false
+ $('yes').onchange=()=>$('send').disabled=!$('yes').checked
+ $('send').onclick=async()=>{
+ if(!$('yes').checked||!opener||opener.closed)return say('Vuelve a iniciar la conexión desde Evolva.')
+ $('send').disabled=true;$('yes').disabled=true
+ try{
+ const current=await api('evolva',{})
+ if(JSON.stringify(p)!==JSON.stringify(current))throw Error('El perfil cambió. Reinicia la conexión.')
+ if(file){
+ const contenido=await new Promise((ok,fail)=>{const reader=new FileReader();reader.onload=()=>ok(reader.result.split(',')[1]);reader.onerror=fail;reader.readAsDataURL(file)})
+ await api('expediente',{op:'upload',categoria:'estudios',archivo:file.name,contenido})
+ }
+ opener.postMessage({type:'ea-result',id,profile:file?null:{...p,foto:$('include').checked?p.foto:''}},originEA)
+ $('panel').hidden=true;say(file?'Documento guardado.':'Datos enviados.');window.close()
+ }catch(err){say(err.message||'Vuelve a intentarlo.');$('send').disabled=false;$('yes').disabled=false}
+ }
+ }catch(err){say(err.message)}
+}
+if(top===self&&opener){addEventListener('message',receive);opener.postMessage({type:'av-ready'},originEA);setTimeout(()=>{if(!used)say('Abre esta ventana desde Evolva Academy.')},5000)}else say('Inicia la conexión desde Evolva Academy.')
+</script></html>

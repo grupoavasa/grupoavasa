@@ -6,6 +6,7 @@ const notify=s=>ui?ui.message(s):$('message').textContent=s
 const destination=s=>ui?ui.destination(s):$('destination').textContent=s
 const param=new URLSearchParams(location.search),portal=param.get('portal')||({ '#ingresar':'empleados','#tramites':'empleados','#registro':'vacantes' }[location.hash]),target=Object.hasOwn(routes,portal)?portal:''
 const beca=document.body.dataset.beca==='leona'||param.get('servicio')==='becas'
+if(param.get('servicio')==='evolva')destination('Evolva Academy')
 if(beca){destination(param.has('anterior')?'Beca Fundación AVASA':'Beca Leona Vicario');document.querySelector('a.create').href='/vacantes/perfil/?servicio=becas#registro'}
 const embedded=beca&&param.get('vista')==='portal'&&window.frameElement?.id==='av-central-frame'
 if(embedded){
@@ -26,6 +27,7 @@ function open(d){
  if(d.empleados)sessionStorage.setItem(keys[0],d.token)
  if(d.vacantes)sessionStorage.setItem(keys[1],d.token)
  if(d.admin)sessionStorage.setItem('avasa.admin','1')
+ if(param.get('servicio')==='evolva'&&(d.empleados||d.vacantes)){location.replace('/digital/evolva/');return}
  if(embedded&&(d.empleados||d.vacantes)){window.frameElement.dispatchEvent(new Event('avasa-ready'));return}
  if(beca&&(d.empleados||d.vacantes)){location.replace('/digital/becarios/'+(param.has('anterior')?'anterior/':param.has('consulta')?'?consulta=1':param.has('registro')?'?registro=1':''));return}
  if(param.get('servicio')==='atencion'&&(d.empleados||d.vacantes)){location.replace('/atencion/#solicitud');return}
