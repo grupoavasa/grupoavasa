@@ -20,6 +20,37 @@ async function receive(e){
  const {file,id}=e.data
  try{
  if(!token()){$('login').hidden=false;say('Inicia sesión para continuar.');return}
+ if(e.data.mode==='campus'){
+ const p=await api('pase',{op:'preview'})
+ $('title').textContent='Pase directo al campus'
+ $('info').textContent=[p.nombre,p.curp,p.correo,p.celular,p.pase].join('\n')
+ if(p.foto){$('photo').hidden=false;$('pic').src='data:image/jpeg;base64,'+p.foto;$('include').checked=true;$('include').disabled=true}
+ say('Evolva creará tu matrícula si es tu primer acceso y activará los cursos disponibles con beca del 100 %.')
+ $('terms').textContent='Autorizo el envío de estos datos'+(p.foto?' y la foto':'')+' a Evolva Academy y acepto el aviso de privacidad y el reglamento del campus.'
+ $('send').textContent='Autorizar y entrar'
+ $('panel').hidden=false
+ $('yes').onchange=()=>$('send').disabled=!$('yes').checked
+ $('send').onclick=async()=>{
+ if(!$('yes').checked||!opener||opener.closed)return
+ $('send').disabled=true;$('yes').disabled=true
+ try{
+ say('Preparando tu acceso…')
+ const r=await api('pase',{op:'issue',fingerprint:p.fingerprint,accept:true})
+ $('panel').hidden=true
+ $('title').textContent='Tu acceso a Evolva'
+ $('cancel').textContent='Cerrar'
+ say('Correo del campus · '+r.email)
+ if(r.password){
+ const label=document.createElement('p');label.textContent='Guarda tu contraseña. Se muestra una sola vez.'
+ const output=document.createElement('code');output.style.overflowWrap='anywhere';output.textContent=r.password
+ $('msg').after(label,output)
+ }
+ opener.postMessage({type:'av-campus-session',id,session:r.session},originEA)
+ if(!r.password)window.close()
+ }catch(err){say(err.message);$('send').disabled=false;$('yes').disabled=false}
+ }
+ return
+ }
  const p=await api('evolva',{})
  if(file){
  if(!(file instanceof File)||file.size>4194304||!file.name.toLowerCase().endsWith('.pdf'))throw Error('Selecciona un PDF de hasta 4 MB.')
