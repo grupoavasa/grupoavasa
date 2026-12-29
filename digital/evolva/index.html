@@ -1,7 +1,7 @@
 <!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Llave Digital · Evolva Academy</title>
-<style>*{box-sizing:border-box}body{margin:0;background:#eff5f4;color:#073240;font:17px/1.55 system-ui}header{background:#073240;color:white;padding:22px 6%;border-bottom:4px solid #dcb879}main{max-width:520px;background:white;border-radius:18px;padding:6%;margin:6% auto}h1{font: bold 32px Georgia}button,a{color:#00635b;font:inherit;font-weight:650}button{border:none;background:#00635b;color:white;padding:13px;border-radius:9px;width:100%;cursor:pointer}button:disabled{opacity:.55}#info{white-space:pre-line;overflow-wrap:anywhere;background:#eff5f4;padding:14px}img{width:76px}input{accent-color:#00635b}</style>
+<style>*{box-sizing:border-box}body{margin:0;background:#eff5f4;color:#073240;font:17px/1.55 system-ui}header{background:#073240;color:white;padding:22px 6%;border-bottom:4px solid #dcb879}main{max-width:520px;background:white;border-radius:18px;padding:6%;margin:6% auto}h1{font: bold 32px Georgia}button,a{color:#00635b;font:inherit;font-weight:650}button{border:none;background:#00635b;color:white;padding:13px;border-radius:9px;width:100%;cursor:pointer}button:disabled{opacity:.55}#info{white-space:pre-line;overflow-wrap:anywhere;background:#eff5f4;padding:14px}img{width:76px}input{accent-color:#00635b}#complete input{display:block;width:100%;padding:12px;border:1px solid #abc;border-radius:8px;font:inherit;margin:6px 0 18px}#complete input[name=curp]{text-transform:uppercase}</style>
 <header>GRUPO AVASA　 /　 Llave Digital</header><main><small>EVOLVA ACADEMY</small><h1 id="title">Vincular inscripción</h1><p id="msg" role="status">Comprobando la conexión…</p><a hidden id="login" href="/digital/?servicio=evolva">Iniciar sesión con Llave Digital →</a>
-<section hidden id="panel"><p id="info"></p><label hidden id="photo"><img alt="Foto de credencial" id="pic"><input type="checkbox" id="include"> Incluir esta foto</label><p><label><input type="checkbox" id="yes"> <span id="terms"></span></label></p><button id="send" disabled>Compartir con Evolva</button></section><p><a href="#" id="cancel">Cancelar y cerrar</a></p></main>
+<form id="complete" hidden><p id="owner"></p><label id="curpRow">CURP<input name="curp" maxlength="18" minlength="18" autocapitalize="characters" autocomplete="off" spellcheck="false"></label><label id="celularRow">Celular<input name="celular" type="tel" maxlength="22" autocomplete="tel"></label><p>Verifica los datos antes de guardarlos. Para corregirlos después, contacta a Recursos Humanos. El envío a Evolva requiere tu autorización en el siguiente paso.</p><button id="save" type="submit">Guardar en AVASA y continuar</button></form><section hidden id="panel"><p id="info"></p><label hidden id="photo"><img alt="Foto de credencial" id="pic"><input type="checkbox" id="include"> Incluir esta foto</label><p><label><input type="checkbox" id="yes"> <span id="terms"></span></label></p><button id="send" disabled>Compartir con Evolva</button></section><p><a href="#" id="cancel">Cancelar y cerrar</a></p></main>
 <script>
 const $=id=>document.getElementById(id),originEA='https://evolvacademy.mx',say=t=>$('msg').textContent=t
 $('cancel').onclick=()=>window.close()
@@ -10,6 +10,7 @@ async function api(name,data){
  const r=await fetch('https://qslrledujufeeltimwec.supabase.co/functions/v1/avasa-'+name,{method:'POST',headers:{Authorization:'Bearer '+token(),'Content-Type':'application/json'},body:JSON.stringify(data)})
  if([401,403].includes(r.status)){$('login').hidden=false;throw Error('Inicia sesión para continuar.')}
  const j=await r.json()
+ if(r.status===422&&data.op==='preview'&&Array.isArray(j.missing))return j
  if(!r.ok)throw Error(j.error||'Intenta de nuevo.')
  return j
 }
@@ -21,7 +22,32 @@ async function receive(e){
  try{
  if(!token()){$('login').hidden=false;say('Inicia sesión para continuar.');return}
  if(e.data.mode==='campus'){
- const p=await api('pase',{op:'preview'})
+ $('title').textContent='Pase directo al campus'
+ let p=await api('pase',{op:'preview'})
+ if(p.missing){
+ const form=$('complete')
+ $('title').textContent='Completa tu perfil de AVASA'
+ say('Tu empleo está activo. Solo faltan estos datos para tu primer acceso.')
+ $('owner').textContent=p.nombre+' · '+p.correo
+ for(const key of ['curp','celular']){
+ const show=p.missing.includes(key)
+ $(key+'Row').hidden=!show
+ form.elements.namedItem(key).required=show
+ form.elements.namedItem(key).disabled=!show
+ }
+ form.hidden=false
+ await new Promise(resolve=>{form.onsubmit=async ev=>{
+ ev.preventDefault()
+ $('save').disabled=true
+ try{
+ await api('pase',{op:'complete',save:true,...Object.fromEntries(new FormData(form))})
+ form.reset();form.hidden=true;resolve()
+ }catch(err){say(err.message);$('save').disabled=false}
+ }})
+ say('Datos guardados. Consultando tu perfil…')
+ p=await api('pase',{op:'preview'})
+ if(p.missing)throw Error('Vuelve a abrir el pase para verificar tu perfil.')
+ }
  $('title').textContent='Pase directo al campus'
  $('info').textContent=[p.nombre,p.curp,p.correo,p.celular,p.pase].join('\n')
  if(p.foto){$('photo').hidden=false;$('pic').src='data:image/jpeg;base64,'+p.foto;$('include').checked=true;$('include').disabled=true}
