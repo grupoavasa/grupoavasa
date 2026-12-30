@@ -139,7 +139,7 @@ function cards(id,items,staff=false){
 }
 function render(d){
  data=d
- display();if($('enter'))$('enter').hidden=true
+ display();if($('enter')){$('enter').hidden=true;document.body.classList.add('signed')}
  $('login').title='Mi cuenta Onex'
  $('cuenta').hidden=page!=='mionex'
  $('profile').textContent='Llave Digital · '+d.descuento+'% de descuento en recargas'
@@ -148,14 +148,14 @@ function render(d){
  showLines(d.lineas||[])
  cards('items',d.items)
  quote()
- for(const f of document.forms){
+ for(const f of document.querySelectorAll('form[data-service]')){
   const exists=d.items.some(x=>x.servicio===f.dataset.service)
   f.querySelector('button').textContent=exists?'Ver solicitud registrada':f.dataset.service==='Recarga'?'Registrar interés':'Solicitar información'
   if(f.elements.sim){$('identity').disabled=exists;f.querySelector('fieldset').disabled=exists;f.querySelector('fieldset').hidden=exists;$('authNote').hidden=true}
   f.noValidate=exists
  }
 }
-for(const f of document.forms){
+for(const f of document.querySelectorAll('form[data-service]')){
  const btn=f.querySelector('button')
  btn.textContent='Entrar con Llave Digital'
  f.noValidate=true
@@ -229,4 +229,36 @@ if(page==='recargas'){
  const n=sessionStorage.getItem('onex.topup')
  sessionStorage.removeItem('onex.topup')
  if(n&&/^\d{10}$/.test(n))document.querySelector('input[name=linea]').value=n
+}
+
+if($('phoneLogin')){
+ const phone=$('cell7'),pass=$('pass7'),show=$('show7'),go=$('go7'),form=$('phoneLogin'),info=$('loginInfo')
+ let busy=false
+ const valid=()=>{go.disabled=busy||!/^\d{10}$/.test(phone.value)||!pass.value}
+ form.oninput=form.onchange=valid
+ valid()
+ show.onclick=()=>{
+ const reveal=pass.type==='password'
+ pass.type=reveal?'text':'password'
+ show.setAttribute('aria-pressed',String(reveal))
+ show.setAttribute('aria-label',reveal?'Ocultar contraseña':'Mostrar contraseña')
+ $('slash7').style.display=reveal?'none':''
+ }
+ form.onsubmit=async e=>{
+ e.preventDefault()
+ if(busy||!form.reportValidity())return
+ busy=true;valid();info.textContent='Verificando tu cuenta…'
+ try{
+ const r=await fetch(base+'avasa-central',{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'login',usuario:phone.value,password:pass.value,portal:''})})
+ if(!r.ok){info.textContent='Revisa tu celular registrado y contraseña, o entra con Llave Digital.';return}
+ const d=await r.json()
+ if(!d.token||(!d.empleados&&!d.vacantes))throw Error()
+ for(const key of [...keys,'avasa.admin','onex.return'])sessionStorage.removeItem(key)
+ if(d.empleados)sessionStorage.setItem(keys[0],d.token)
+ if(d.vacantes)sessionStorage.setItem(keys[1],d.token)
+ if(d.admin)sessionStorage.setItem('avasa.admin','1')
+ render(await api('profile'));info.textContent=''
+ }catch{info.textContent='No se pudo abrir Mi Onex. Vuelve a intentarlo.'}
+ finally{pass.value='';busy=false;valid()}
+ }
 }
