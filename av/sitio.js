@@ -30,7 +30,7 @@ function close(){ $('#tray').hidden=true;root.querySelectorAll('[data-open]').fo
 function show(key){
  close()
  const tray=$('#tray'),groups=groupLinks(config.links)
- tray.hidden=false
+ tray.style.top=$('.bar').offsetHeight+'px';tray.hidden=false
  const active=$('[data-open="'+key+'"]')
  if(active)active.setAttribute('aria-expanded','true')
  $('#q').value=''
@@ -46,7 +46,7 @@ async function mount(){
  document.body.classList.add('av-unificado')
  refresh()
  $('#close').onclick=()=>{close();$('.all').focus()}
- root.onclick=e=>{const b=e.target.closest('button[data-open]');if(b)b.getAttribute('aria-expanded')==='true'?close():show(b.dataset.open);if(e.target.closest('a'))close()}
+ root.addEventListener('click',e=>{const b=e.target.closest('button[data-open]');if(b)b.getAttribute('aria-expanded')==='true'?close():show(b.dataset.open);if(e.target.closest('a'))close()})
  $('#q').oninput=e=>{
  const norm=x=>x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
  const q=norm(e.target.value.trim())
