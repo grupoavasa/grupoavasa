@@ -44,4 +44,4 @@ async function init(){
 init().catch(()=>{if(box)box.textContent='No se pudo cargar el listado. Actualiza la página para volver a intentarlo.'})
 })();
 
-;if(location.pathname.startsWith('/alexisoto/')){const s=document.createElement('script');s.src='/av/sitio.js?v=1';document.head.append(s)}
+;if(location.pathname.startsWith('/alexisoto/')){const s=document.createElement('script');s.src='/av/sitio.js?v=3';document.head.append(s)}

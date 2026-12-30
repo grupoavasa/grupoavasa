@@ -24,7 +24,7 @@ function refresh(){
  const groups=groupLinks(config.links)
  $('#groups').innerHTML=groups.slice(0,5).map(([n],i)=>'<button data-open="'+i+'" aria-expanded="false">'+esc(n)+'　⌄</button>').join('')
  $('#notice').innerHTML=feature(config.pages[path])
- if(!$('#tray').hidden)show('all')
+ if(!$('#tray').hidden&&!$('#q').value)show('all')
 }
 function close(){ $('#tray').hidden=true;root.querySelectorAll('[data-open]').forEach(b=>b.setAttribute('aria-expanded','false')) }
 function show(key){
@@ -45,8 +45,9 @@ async function mount(){
  document.body.prepend(host)
  document.body.classList.add('av-unificado')
  refresh()
+ $('#sets').addEventListener('click',e=>{if(e.target.closest('a'))close()})
  $('#close').onclick=()=>{close();$('.all').focus()}
- root.addEventListener('click',e=>{const b=e.target.closest('button[data-open]');if(b)b.getAttribute('aria-expanded')==='true'?close():show(b.dataset.open);if(e.target.closest('a'))close()})
+ $('.bar').addEventListener('click',e=>{const b=e.target.closest('button[data-open]');if(b)e.stopPropagation();if(b)b.getAttribute('aria-expanded')==='true'?close():show(b.dataset.open);if(e.target.closest('a'))close()})
  $('#q').oninput=e=>{
  const norm=x=>x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
  const q=norm(e.target.value.trim())
