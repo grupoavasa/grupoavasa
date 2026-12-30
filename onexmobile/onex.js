@@ -2,7 +2,7 @@ const $=id=>document.getElementById(id)
 const keys=['avasa.portal.v1','avasa.candidato.v1']
 const token=()=>sessionStorage.getItem(keys[0])||sessionStorage.getItem(keys[1])
 const base='https://qslrledujufeeltimwec.supabase.co/functions/v1/'
-let data,timer,plans=[]
+let data,timer,plans=[],loading=false
 const page=document.querySelector('main').dataset.page
 const path=id=>'/onexmobile/'+({nueva:'linea-nueva',ayuda:'atencion'}[id]||id)+'/'
 const loginUrl='/digital/?vista=login&servicio=onex'
@@ -28,6 +28,7 @@ function display(){
 async function catalog(){
  const select=$('amount'),wanted=new URLSearchParams(location.search).get('plan')
  try{
+ if(select){loading=true;select.disabled=true;quote()}
  const r=await fetch(base+'onex-catalogo',{cache:'no-store'})
  if(!r.ok)throw Error()
  plans=(await r.json()).items
@@ -44,6 +45,7 @@ async function catalog(){
  if($('plans'))$('plans').textContent='No se pudo cargar el catálogo. Actualiza la página.'
  if(select&&wanted){select.selectedIndex=-1;notify('No pudimos verificar el paquete. Vuelve a intentarlo.')}
  }
+ if(select){loading=false;select.disabled=false}
  quote()
 }
 if($('plans')||$('amount'))catalog()
@@ -57,6 +59,7 @@ function notify(s){
 function quote(){
  if(!$('amount'))return
  const btn=$('amount').form.querySelector('button')
+ if(loading){btn.disabled=true;$('total').textContent='Consultando paquete…';return}
  btn.disabled=!$('amount').value
  if(btn.disabled){$('total').textContent='Selecciona un monto o paquete';return}
  const amount=selected()?.precio||Number($('amount').value),d=data?.descuento||0
@@ -110,6 +113,7 @@ for(const f of document.forms){
  f.noValidate=true
  f.onsubmit=async e=>{
   e.preventDefault()
+  if(btn.disabled)return
   if(!data){sessionStorage.setItem('onex.return',page+'/'+(selected()?'?plan='+selected().id:$('amount')?'?monto='+$('amount').value:''));location.assign(loginUrl);return}
   const servicio=f.dataset.service
   if(data.items.some(x=>x.servicio===servicio)){location.assign(path('mionex'));return}
