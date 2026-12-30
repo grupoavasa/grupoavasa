@@ -102,6 +102,9 @@ async function receive(e){
  const legal=document.createElement('p')
  legal.innerHTML='<a target="_blank" rel="noopener" href="https://evolvacademy.mx/privacidad/">Aviso de privacidad</a> · <a target="_blank" rel="noopener" href="https://evolvacademy.mx/reglamento/">Reglamento</a>'
  $('panel').prepend(legal)
+ const sync=document.createElement('input'),option=document.createElement('label'),original=token()
+ sync.type='checkbox';option.append(sync,' Guardar las constancias que descargue en los próximos 10 minutos en Estudios, visible para mí y Dirección General. Mantén abierta esta ventana.')
+ $('send').before(option)
  $('terms').textContent='Autorizo el envío de estos datos'+(p.foto?' y, solo si la selecciono, la foto':'')+' a Evolva Academy y acepto el aviso de privacidad y el reglamento del campus.'
  $('send').textContent='Autorizar y entrar'
  $('panel').hidden=false
@@ -121,8 +124,29 @@ async function receive(e){
  const output=document.createElement('code');output.style.overflowWrap='anywhere';output.textContent=r.password
  $('msg').after(label,output)
  }
- opener.postMessage({type:'av-campus-session',id,session:r.session},originEA)
- if(!r.password)window.close()
+ opener.postMessage({type:'av-campus-session',id,session:r.session,sync:sync.checked},originEA)
+ if(sync.checked){
+ const peer=opener,until=Date.now()+600000,status=document.createElement('p'),seen=new Set()
+ $('msg').after(status);status.textContent='Conectando tu expediente…'
+ const ping=setInterval(()=>{if(peer.closed||original!==token())return stop();peer.postMessage({type:'av-sync-ready',id,until},originEA)},1200)
+ const stop=()=>{clearInterval(ping);removeEventListener('message',save);status.textContent='Conexión finalizada.'}
+ async function save(e){
+ if(e.source!==peer||e.origin!==originEA||e.data?.id!==id)return
+ if(e.data.type==='ea-ack'){clearInterval(ping);status.textContent='Expediente conectado. Cierra esta ventana para detener el guardado.';return}
+ if(e.data.type!=='ea-save'||original!==token()||Date.now()>=until)return
+ const file=e.data.file
+ try{
+ if(!(file instanceof File)||file.size>4194304||!/^constancia-finalizacion-[\w.-]+\.pdf$/i.test(file.name)||await file.slice(0,5).text()!=='%PDF-')throw Error()
+ const contenido=await new Promise((ok,fail)=>{const reader=new FileReader();reader.onload=()=>ok(reader.result.split(',')[1]);reader.onerror=fail;reader.readAsDataURL(file)})
+ if(original!==token()||Date.now()>=until||seen.size>=20||seen.has(file.name))throw Error()
+ seen.add(file.name)
+ await api('expediente',{op:'upload',categoria:'estudios',archivo:file.name,contenido})
+ status.textContent='Guardada en Estudios · '+file.name
+ peer.postMessage({type:'av-result',id,ok:true},originEA)
+ }catch{status.textContent='No se guardó otra copia. Revisa Estudios o sube tu PDF manualmente.';peer.postMessage({type:'av-result',id,ok:false},originEA)}
+ }
+ addEventListener('message',save);setTimeout(stop,600000)
+ }else if(!r.password)window.close()
  }catch(err){say(err.message);$('include').disabled=false;$('send').disabled=false;$('yes').disabled=false}
  }
  return
@@ -173,7 +197,8 @@ function open(d){
  if(beca&&(d.empleados||d.vacantes)){location.replace('/digital/becarios/'+(param.has('anterior')?'anterior/':param.has('consulta')?'?consulta=1':param.has('registro')?'?registro=1':''));return}
  if(param.get('servicio')==='atencion'&&(d.empleados||d.vacantes)){location.replace('/atencion/#solicitud');return}
  const available=['admin','empleados','vacantes'].filter(k=>d[k]===true)
- if((ui?.file||ui?.home)&&!target&&available.length){ui.records(d);return}
+ if(ui?.file&&!target&&available.length){ui.records(d);return}
+ if(!target&&available.length&&(ui?.home||param.get('vista')==='login'||!param.has('servicio')&&!param.has('vista'))){const back=param.get('volver');location.replace(["digital/inicio","digital/identidad","digital/aplicaciones","digital/seguridad","digital/certificados","digital/avisos","beneficios","talento","tutores","comunidad","convenios","admin/plataformas","digital/estado"].includes(back)?'/'+back+'/':'/digital/inicio/');return}
  const next=target||available[0]
  if(next&&available.includes(next)){
  const suffix=target&&/^#[a-z]{1,28}$/.test(location.hash)&&location.hash!=='#ingresar'?location.hash:''
