@@ -1,0 +1,1 @@
+self.onpush=e=>e.waitUntil(self.registration.showNotification('Mi Onex',{body:'Tienes un nuevo mensaje en Avisos y chat.',icon:'/onexmobile/logo.webp',tag:'onex'}));self.onnotificationclick=e=>{e.notification.close();e.waitUntil(clients.openWindow('/onexmobile/mionex/'))}

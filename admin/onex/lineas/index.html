@@ -4,7 +4,7 @@
 <style>article{display:block;overflow-wrap:anywhere}form{background:#eef6ff;padding:14px}select,input:not([type=checkbox]){font:inherit;width:100%;max-width:270px;padding:9px}label{max-width:100%}button:disabled{opacity:.45}summary{cursor:pointer;font-weight:bold}details{margin:18px 0}#status{position:sticky;top:0;background:#fff;padding:12px;z-index:2}</style>
 <h1>Onex Mobile · Líneas y solicitudes</h1><p>Registros internos de prelanzamiento. Estos cambios no activan servicios en la red, generan envíos ni realizan cobros.</p>
 <p id="status" role="status">Validando acceso…</p><a id="access" hidden href="/digital/?portal=admin">Entrar como administrador</a>
-<div id="panel" hidden><button id="lines">Líneas</button> <button id="requests">Solicitudes</button>
+<link rel="stylesheet" href="/onexmobile/club13.css"><div id="panel" hidden><details id="staff13"><summary>Onex Puntos · Transferencias · Avisos y chat</summary></details><button id="lines">Líneas</button> <button id="requests">Solicitudes</button>
 <form id="filter"><label>Buscar por número<input name="numero" inputmode="numeric" pattern="[0-9]{1,10}" maxlength="10"></label><button>Buscar</button></form>
 <h2 id="title"></h2><div id="results"></div><button id="prev">Anterior</button> <button id="next">Siguiente</button></div>
 <script>
@@ -141,4 +141,4 @@ $('prev').onclick=()=>{page--;refresh()}
 $('next').onclick=()=>{page++;refresh()}
 window.onpageshow=e=>{if(e.persisted)location.reload()}
 refresh()
-</script></html>
+</script><script src="/onexmobile/club13.js"></script></html>
