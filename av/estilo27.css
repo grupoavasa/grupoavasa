@@ -1,0 +1,35 @@
+body.av-unificado{--av-ink:#082e40;--av-green:#00665e;--av-gold:#edc78a;--av-paper:#f0f5f4;--av-edge:max(5vw,(100vw - 1320px)/2);--av-title:Cambria,Georgia,serif}
+.av-unificado>header.gn,.av-unificado>header:has(>.wrap>.logo):not(:has(#theme)),.av-unificado>.gn,.av-unificado.lv>header,.av-unificado>header:has(>#session)>.logo,.av-unificado>header:has(#theme)>a:first-child:has(img),.av-unificado.av-shell>header>a:first-child:has(img){display:none!important}
+.av-unificado>header:has(#theme),.av-unificado.av-shell>header{justify-content:flex-end;padding-block:8px;min-height:0}
+.av-unificado>header:has(#theme) .logo,.av-unificado>header:has(#theme) img{display:none}
+.av-unificado>header:has(#theme) nav,.av-unificado.av-shell>header nav{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:14px}
+.av-unificado :is(button,a,summary,input,select,textarea):focus-visible{outline:3px solid #c38a36;outline-offset:3px}
+.av-unificado :is(main,section,article,aside){min-width:0}
+.av-unificado:not(.inicio-av) main h1,.av-unificado main :is(.hero27,.hero,.box) h2,.av-unificado #app h2{font-family:var(--av-title);letter-spacing:-.035em;line-height:1.12;text-wrap:balance}
+.av-unificado:not(.inicio-av) :is(main,.layout) :is(.card,.box,.tile27,.panel27,.panel,.info27){border-radius:14px;box-shadow:0 8px 26px #062e3e0a}
+.av-unificado:not(.inicio-av) :is(main,.layout) :is(a.card,a.box,a.tile27):hover{box-shadow:0 9px 28px #082e401c;outline:2px solid #178678}
+.av-unificado :is(main.interior>div:first-child,main#site27 .hero27,main.landing .hero,main .newHero,#app .hero,main[data-page] .hero):not(.panorama),html[data-vista=servicio] .av-unificado main>section:first-child{background:radial-gradient(ellipse at 100% 0%,#0c746b,transparent 62%),linear-gradient(120deg,#062838,#0b4251);border-bottom:4px solid var(--av-gold);color:white}
+.av-unificado :is(.hero27,main.interior>div:first-child) :is(h1,p),.av-unificado #app .hero :is(h1,p){color:#fff}
+.av-unificado :is(.hero27,main.interior>div:first-child) :is(small,.eyebrow){color:#ffdaa0}
+.av-unificado main#site27 .hero27{padding:clamp(28px,5vw,84px);border-radius:16px}
+.av-unificado main#site27 .hero27 h1,.av-unificado main.interior h1{font-size:clamp(36px,5.5vw,88px);overflow-wrap:anywhere}
+html[data-vista=servicio] .av-unificado:not(.dark),.av-unificado[data-page],.av-unificado[data-av27]{background:var(--av-paper)}
+html[data-vista=servicio] .av-unificado main>section:first-child small{color:#ffdaa0}
+.av-unificado[data-page] .layout{max-width:1440px}
+.av-unificado :is(#menu,#tabs) a:hover{text-decoration:underline;text-underline-offset:4px}
+.av-unificado :is(#menu,#tabs) :is(.active,[aria-current=page]){border-left:4px solid #e8b976}
+.av-unificado #app :is(a.box,.hero){border-radius:15px}
+.av-unificado .dash>aside{background:linear-gradient(145deg,#072d40,#00665e)}
+.av-unificado main.wrap .crumb{font-size:15px;color:#40606b}
+.av-unificado main.wrap #archivo{border-radius:8px}
+.av-unificado main.wrap .poll{background:linear-gradient(135deg,#082e40,#00645f);border-top:4px solid #eac48c}
+.av-unificado>nav:has(.wrap.row){background:#082e40}
+.av-unificado>nav:has(.wrap.row)>.row{padding-block:11px}
+.av-unificado>header:has(#session){padding-block:12px}
+.av-unificado .models h2,.av-unificado .projects h2{font-family:var(--av-title)}
+.av-unificado main[data-page] h1{letter-spacing:-.04em}
+.av-unificado main[data-page] .newHero{border-radius:18px;overflow:hidden}
+.av-unificado .ruta-av{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+@media(max-width:760px){.av-unificado main#site27 .hero27{padding:24px 19px}.av-unificado main h1{overflow-wrap:anywhere}.av-unificado>header:has(#theme) nav{gap:10px}.av-unificado>header:has(#session){flex-wrap:wrap}.av-unificado .ruta-av{gap:10px}}
+@media(prefers-reduced-motion:no-preference){.av-unificado :is(a.card,a.box,a.tile27){transition:box-shadow .2s,outline-color .2s}}
+@media print{av-navegacion{display:none!important}}

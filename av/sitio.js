@@ -1,0 +1,145 @@
+(()=>{
+if(top!==self||document.querySelector('av-navegacion'))return
+const path=location.pathname.replace(/index\.html$/,''),catalog={"/admin/direccion/":"Dirección","/admin/":"Administración","/admin/onex/":"Onex Mobile","/admin/onex/lineas/":"Líneas Onex","/admin/plataformas/":"Administrar plataformas","/admin/rh/":"Recursos Humanos","/admin/tecnologia/":"Tecnología","/alexisoto/":"Alexis Soto","/alianzas/":"Alianzas","/asistencia/":"Asistencia QR","/atencion/":"Centro de atención","/aurora-residencial/":"AURORA Residencial","/avasaconstructora/contacto/":"Contacto","/avasaconstructora/desarrollos/":"Desarrollos","/avasaconstructora/documentos/":"Documentos PDF","/avasaconstructora/":"AVASA Constructora","/avasadesarrollos/":"AVASA Desarrollos Inmobiliarios","/beneficios/":"Beneficios","/biblioteca/":"Biblioteca","/clientes/":"Portal de clientes","/comunidad/":"Comunidad","/contacto/":"Contacto","/convenios/":"Convenios","/convocatorias/":"Convocatorias","/credencial/":"Verificar credencial","/cursos/":"Cursos de Evolva Academy","/denuncias/":"Canal de denuncias","/digital/aplicaciones/":"Aplicaciones","/digital/avisos/":"Avisos y trámites","/digital/becarios/anterior/":"Portal de becarios","/digital/becarios/":"Portal de becarios","/digital/certificados/":"Certificados","/digital/estado/":"Estado de servicios","/digital/identidad/":"Mi identidad","/digital/inicio/":"Mi inicio","/digital/seguridad/":"Seguridad","/divisiones/":"Divisiones","/documentos/":"Documentos","/empleados/gestion/":"Gestiones de empleados","/empleados/":"Empleados","/en/":"Grupo AVASA","/estado/":"Estado de los servicios","/eventos/":"Agenda de eventos","/fundacion/becas/anterior/":"Beca Fundación AVASA","/fundacion/becas/":"Beca Leona Vicario","/fundacion/becas/privacidad/":"Aviso de privacidad","/fundacion/becas/reglas/":"Reglas de operación","/fundacion/":"Fundación AVASA","/gobierno-corporativo/":"Gobierno corporativo","/impacto-social/":"Impacto social","/":"Grupo AVASA","/inversionistas/":"Inversionistas","/licitaciones/":"Licitaciones","/mapa-del-sitio/":"Mapa del sitio","/normatividad/":"Normatividad","/nosotros/":"Nosotros","/onexmobile/atencion/":"Atención a clientes","/onexmobile/beneficios/":"Beneficios AVASA","/onexmobile/calculadora/":"Calculadora de datos","/onexmobile/comparador/":"Comparar paquetes","/onexmobile/guia/":"Guía de Mi Onex","/onexmobile/":"Onex Mobile","/onexmobile/linea-nueva/":"Línea nueva","/onexmobile/mionex/ayuda/":"Ayuda","/onexmobile/mionex/consumos/":"Consumos","/onexmobile/mionex/":"Mi Onex","/onexmobile/mionex/movimientos/":"Movimientos","/onexmobile/mionex/paquetes/":"Paquetes","/onexmobile/mionex/recargas/":"Recargas","/onexmobile/mionex/servicios/":"Servicios","/onexmobile/paquetes/":"Paquetes de prepago","/onexmobile/portabilidad/":"Portabilidad","/onexmobile/recargas/":"Recargas","/onexmobile/sim/":"SIM física o eSIM","/operaciones/":"Centro de operaciones","/prensa/comunicado/":"Comunicado","/prensa/":"Prensa","/privacidad-biometrica/":"Aviso de privacidad biométrica","/proveedores/":"Proveedores","/seguridad/":"Seguridad digital","/sellodigital/":"Verificar sello digital","/servicios/":"Servicios en línea","/simulador/":"Simulador de vivienda","/sustentabilidad/":"Sustentabilidad","/talento/":"Talento","/torre-ambar-14/":"Torre Ámbar 14","/tramites/":"Mis trámites","/transparencia/":"Transparencia","/tutores/":"Familias y tutores","/universidad/":"Universidad Corporativa","/vacantes/":"Vacantes","/vacantes/perfil/":"Mi cuenta","/vacantes/postular/":"Postulantes","/verificar/":"Verificar documentos","/vision/":"Visión","/digital/":"Llave Digital"},defaults=[{"group":"Grupo","url":"/nosotros/","label":"Nosotros"},{"group":"Grupo","url":"/divisiones/","label":"Divisiones"},{"group":"Grupo","url":"/gobierno-corporativo/","label":"Gobierno corporativo"},{"group":"Grupo","url":"/prensa/","label":"Prensa"},{"group":"Grupo","url":"/transparencia/","label":"Transparencia"},{"group":"Grupo","url":"/contacto/","label":"Contacto"},{"group":"Proyectos","url":"/avasaconstructora/desarrollos/","label":"Desarrollos"},{"group":"Proyectos","url":"/aurora-residencial/","label":"AURORA Residencial"},{"group":"Proyectos","url":"/torre-ambar-14/","label":"Torre Ámbar 14"},{"group":"Proyectos","url":"/avasadesarrollos/","label":"AVASA Desarrollos Inmobiliarios"},{"group":"Proyectos","url":"/avasaconstructora/","label":"AVASA Constructora"},{"group":"Comunidad","url":"/fundacion/","label":"Fundación AVASA"},{"group":"Comunidad","url":"/fundacion/becas/","label":"Beca Leona Vicario"},{"group":"Comunidad","url":"/tutores/","label":"Familias y tutores"},{"group":"Comunidad","url":"/beneficios/","label":"Beneficios"},{"group":"Comunidad","url":"/cursos/","label":"Cursos de Evolva Academy"},{"group":"Comunidad","url":"/vacantes/","label":"Vacantes"},{"group":"Servicios","url":"/servicios/","label":"Servicios en línea"},{"group":"Servicios","url":"/tramites/","label":"Mis trámites"},{"group":"Servicios","url":"/atencion/","label":"Centro de atención"},{"group":"Servicios","url":"/proveedores/","label":"Proveedores"},{"group":"Servicios","url":"/licitaciones/","label":"Licitaciones"},{"group":"Servicios","url":"/onexmobile/","label":"Onex Mobile"},{"group":"Servicios","url":"/verificar/","label":"Verificar documentos"},{"group":"Portales","url":"/digital/inicio/","label":"Mi inicio"},{"group":"Portales","url":"/digital/becarios/","label":"Portal de becarios"},{"group":"Portales","url":"/empleados/","label":"Empleados"},{"group":"Portales","url":"/onexmobile/mionex/","label":"Mi Onex"},{"group":"Portales","url":"/admin/","label":"Administración"}]
+if(!catalog[path]||path==='/digital/')return
+const host=document.createElement('av-navegacion'),root=host.attachShadow({mode:'open'}),$=s=>root.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
+const english=path==='/en/'||document.documentElement.lang==='en',t=(a,b)=>english?b:a
+const gate=document.querySelector(path==='/admin/'?'#work':path==='/empleados/gestion/'?'#inside':path.startsWith('/onexmobile/mionex/')?'#cuenta':path.startsWith('/admin/onex/')?'#panel':'#never')
+const editor=path==='/admin/plataformas/',compact=!document.querySelector('header.gn')&&!!document.querySelector('body>header,body>nav')
+let config={pages:{},links:defaults},revision
+const api=async(op,params={})=>{
+ const headers={'Content-Type':'application/json'}
+ if(op==='save')headers.Authorization='Bearer '+(sessionStorage.getItem('avasa.portal.v1')||sessionStorage.getItem('avasa.candidato.v1')||'')
+ const r=await fetch('https://qslrledujufeeltimwec.supabase.co/functions/v1/avasa-sitio',{method:'POST',cache:'no-store',headers,body:JSON.stringify({op,...params})})
+ const d=await r.json();if(!r.ok)throw Error(d.error||'Revisa tu sesión y tus permisos.');return d
+}
+function groupLinks(links){
+ const groups=new Map()
+ for(const l of links){if(!groups.has(l.group))groups.set(l.group,[]);groups.get(l.group).push(l)}
+ return [...groups]
+}
+function link(l){return '<a href="'+esc(l.url)+'" '+(l.url===path?'aria-current="page"':'')+'>'+esc(l.label)+' <span>↗</span></a>'}
+function feature(p){return !p||!(p.title||p.text||p.cta)?'':'<div class="notice"><div><strong>'+esc(p.title)+'</strong><div>'+esc(p.text)+'</div></div>'+(p.cta?link({url:p.url,label:p.cta}):'')+'</div>'}
+function refresh(){
+ const groups=groupLinks(config.links)
+ $('#groups').innerHTML=groups.slice(0,5).map(([n],i)=>'<button data-open="'+i+'" aria-expanded="false">'+esc(n)+'　⌄</button>').join('')
+ $('#notice').innerHTML=feature(config.pages[path])
+ if(!$('#tray').hidden)show('all')
+}
+function close(){ $('#tray').hidden=true;root.querySelectorAll('[data-open]').forEach(b=>b.setAttribute('aria-expanded','false')) }
+function show(key){
+ close()
+ const tray=$('#tray'),groups=groupLinks(config.links)
+ tray.hidden=false
+ const active=$('[data-open="'+key+'"]')
+ if(active)active.setAttribute('aria-expanded','true')
+ $('#q').value=''
+ $('#sets').innerHTML=groups.map(([n,ls],i)=>key==='all'||String(i)===key?'<section><strong>'+esc(n)+'</strong>'+ls.map(link).join('')+'</section>':'').join('')
+ $('#sets').className=key==='all'?'':'single'
+}
+async function mount(){
+ if(host.isConnected)return
+ const css=document.createElement('link');css.rel='stylesheet';css.href='/av/estilo27.css?v=1';document.head.append(css)
+ root.innerHTML='<link rel="stylesheet" href="/av/nav27.css?v=1"><div class="bar '+(compact?'compact':'')+'"><a href="/" class="brand"><img src="/logo.webp" alt="Grupo AVASA"></a><nav id="groups"></nav><button data-open="all" aria-expanded="false" class="all">☰　'+t('Menú','Menu')+'</button><a class="digital" href="/digital/inicio/">AVASA Digital ↗</a></div><div hidden id="tray"><div class="find"><input id="q" type="search" placeholder="'+t('Buscar servicios, empresas y trámites','Search services and pages')+'" aria-label="'+t('Buscar','Search')+'"><button id="close" aria-label="'+t('Cerrar','Close')+'">✕</button></div><div id="sets"></div></div><div id="notice"></div><div id="edit"></div>'
+ const old=document.querySelector('header.gn#inicio');if(old){old.removeAttribute('id');host.id='inicio'}
+ document.body.prepend(host)
+ document.body.classList.add('av-unificado')
+ refresh()
+ $('#close').onclick=()=>{close();$('.all').focus()}
+ root.onclick=e=>{const b=e.target.closest('button[data-open]');if(b)b.getAttribute('aria-expanded')==='true'?close():show(b.dataset.open);if(e.target.closest('a'))close()}
+ $('#q').oninput=e=>{
+ const norm=x=>x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+ const q=norm(e.target.value.trim())
+ if(!q)return show('all')
+ const list=[...config.links,...Object.entries(catalog).map(([url,label])=>({url,label,group:''}))]
+ const seen=new Set()
+ $('#sets').className='single'
+ $('#sets').innerHTML=list.filter(l=>norm(l.group+' '+l.label+' '+l.url).includes(q)&&!seen.has(l.url)&&seen.add(l.url)).map(link).join('')||t('Sin coincidencias','No matches')
+ }
+ try{
+ const r=await api('read');revision=r.revision
+ config={pages:r.contenido.pages||{},links:r.contenido.links?.length?r.contenido.links:defaults}
+ refresh()
+ if(editor){
+const target=document.getElementById('app')
+if(document.querySelector('#publish'))initEdit()
+else if(target){const watch=new MutationObserver(()=>{if(document.querySelector('#publish')){watch.disconnect();initEdit()}});watch.observe(target,{childList:true,subtree:true})}
+}
+ }catch{if(editor)$('#edit').textContent='Configuración del sitio no disponible. Recarga para intentar de nuevo.'}
+}
+document.addEventListener('click',e=>{if(host.isConnected&&!e.composedPath().includes(host))close()})
+document.addEventListener('keydown',e=>{if(host.isConnected&&e.key==='Escape'&&!$('#tray').hidden){close();$('.all').focus()}})
+function sync(){if(gate&&gate.hidden){host.remove();document.body.classList.remove('av-unificado')}else mount()}
+if(gate)new MutationObserver(sync).observe(gate,{attributes:true,attributeFilter:['hidden']})
+sync()
+
+function initEdit(){
+ const draft=structuredClone(config),options=Object.entries(catalog).filter(([u])=>!u.includes('/mionex/')&&!['/digital/','/admin/','/empleados/gestion/'].includes(u))
+ const select=items=>items.map(([u,n])=>'<option value="'+esc(u)+'">'+esc(n)+' · '+esc(u)+'</option>').join('')
+ $('#edit').innerHTML=`<details id="sitio"><summary>Editar sitio y menú</summary>
+ <p>Los cambios se publican en las páginas con el menú de Grupo AVASA. Los avisos son públicos. Evita datos personales.</p>
+ <div class="cols"><div><h3>Aviso por página</h3>
+ <label>Página<select id="page">${select(options)}</select></label>
+ <label>Título<input maxlength="100" id="title"></label><label>Texto<textarea rows="4" maxlength="420" id="text"></textarea></label>
+ <label>Texto del botón<input id="cta" maxlength="45"></label><label>Destino<select id="url">${select(Object.entries(catalog))}</select></label>
+ <button id="clear">Quitar aviso</button></div>
+ <div><h3>Menú principal</h3><label>Enlace<select id="choose"></select></label>
+ <label>Grupo<input maxlength="32" id="group" list="known"></label><datalist id="known"></datalist>
+ <label>Nombre<input maxlength="48" id="label"></label><label>Destino<select id="dest">${select(Object.entries(catalog))}</select></label>
+ <div class="buttons"><button id="add">Añadir</button><button id="up">Subir</button><button id="down">Bajar</button><button id="del">Quitar</button></div></div></div>
+ <h3>Vista previa</h3><div id="preview"></div><div id="sample"></div>
+ <div class="buttons"><button id="save">Publicar cambios</button><button id="undo">Descartar borrador</button><button id="restore">Restablecer menú</button></div><p role="status" id="feedback"></p></details>`
+ $('#page').value='/'
+ if(location.hash==='#sitio')$('#sitio').open=true
+ const keys=['title','text','cta','url'],current=()=>$('#page').value
+ function preview(){
+ $('#preview').innerHTML=feature(draft.pages[current()])
+ $('#sample').innerHTML=groupLinks(draft.links).map(([n,ls])=>'<p><strong>'+esc(n)+'</strong> · '+ls.map(l=>esc(l.label)).join(' / ')+'</p>').join('')
+ }
+ function loadPage(){
+ const p=draft.pages[current()]||{url:'/'}
+ for(const k of keys)$('#'+k).value=p[k]||''
+ preview()
+ }
+ for(const k of keys)$('#'+k).oninput=()=>{
+ const p=Object.fromEntries(keys.map(k=>[k,$('#'+k).value]))
+ draft.pages[current()]=p;preview()
+ }
+ $('#page').onchange=loadPage
+ $('#clear').onclick=()=>{delete draft.pages[current()];loadPage()}
+ const index=()=>Number($('#choose').value)
+ function loadLinks(i){
+ $('#choose').innerHTML=draft.links.map((l,j)=>'<option value="'+j+'">'+esc(l.group+' / '+l.label)+'</option>').join('')
+ $('#known').innerHTML=[...new Set(draft.links.map(l=>l.group))].map(n=>'<option value="'+esc(n)+'"></option>').join('')
+ $('#choose').value=String(i)
+ const l=draft.links[i]
+ $('#group').value=l.group;$('#label').value=l.label;$('#dest').value=l.url
+ preview()
+ }
+ $('#choose').onchange=()=>loadLinks(index())
+ for(const id of ['group','label','dest'])$('#'+id).oninput=()=>{
+ const l=draft.links[index()]
+ l[id==='dest'?'url':id]=$('#'+id).value
+ $('#choose').selectedOptions[0].textContent=l.group+' / '+l.label
+ preview()
+ }
+ $('#add').onclick=()=>{if(draft.links.length<100){draft.links.push({group:$('#group').value,label:'Inicio',url:'/'});loadLinks(draft.links.length-1)}}
+ $('#del').onclick=()=>{if(draft.links.length>1){draft.links.splice(index(),1);loadLinks(0)}}
+ for(const [key,delta] of [['up',-1],['down',1]])$('#'+key).onclick=()=>{
+ const i=index(),j=i+delta
+ if(j<0||j>=draft.links.length)return
+ draft.links.splice(j,0,...draft.links.splice(i,1));loadLinks(j)
+ }
+ $('#restore').onclick=()=>{draft.links=structuredClone(defaults);loadLinks(0)}
+ $('#undo').onclick=()=>{Object.assign(draft,structuredClone(config));loadPage();loadLinks(0);$('#feedback').textContent='Borrador descartado.'}
+ $('#save').onclick=async()=>{
+ const b=$('#save');b.disabled=true
+ try{
+ const r=await api('save',{revision,contenido:draft})
+ revision=r.revision;config=r.contenido;refresh()
+ $('#feedback').textContent='Publicado. Las páginas mostrarán la nueva configuración al abrirse.'
+ }catch(e){$('#feedback').textContent=e.message}finally{b.disabled=false}
+ }
+ loadPage();loadLinks(0)
+}
+})()
