@@ -1,0 +1,26 @@
+
+#inicio .newHero{border-radius:24px;overflow:hidden;margin:24px auto;max-width:1240px;box-shadow:0 12px 36px #00468519}
+#inicio .short a:hover,.amounts10 a:hover{background:#e2f5ff;color:#064789}
+#inicio .grid article,#cuenta article,.choice10,#done10{border:1px solid #d5e7f7;border-radius:22px;background:white;color:#093e76;box-shadow:0 8px 28px #0446890b;padding:clamp(18px,3vw,34px);min-width:0}
+#cuenta .top8{background:linear-gradient(120deg,#043f80,#0068ba 74%,#007da6)}
+#cuenta .top8 nav{display:flex;gap:5px;justify-content:center;flex-wrap:wrap}
+#cuenta .top8 nav button{padding:10px 16px;border-radius:15px;font-size:14px;min-width:0}
+#cuenta .top8 nav button:hover{box-shadow:inset 0 0 0 1px #a9eaff}
+#cuenta .summary8{border-radius:24px;background:linear-gradient(115deg,#fff 43%,#e1f5ff);box-shadow:0 12px 35px #084b9114;border:1px solid #cbe6fa}
+#cuenta .metric8{color:#0468bd;font-size:clamp(36px,5vw,60px);letter-spacing:-.04em}
+#checkout10{display:grid;grid-template-columns:1.15fr 1fr;gap:20px}
+.choice10 small,#cuenta .ticket10 small{color:#0063a1;font-weight:800;letter-spacing:.12em}
+.amounts10{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:24px 0}
+#cuenta .amounts10 button,.amounts10 a{padding:18px 0;border:1px solid #badbf6;text-align:center;border-radius:15px;color:#0658a9;background:#f3faff;font-weight:750;font-size:clamp(16px,2vw,22px);text-decoration:none}
+#cuenta .amounts10 button[aria-pressed=true],#cuenta .amounts10 button:hover{background:#0659ac;color:white}
+#cuenta .choice10 select,#cuenta .filter10 :is(select,input){width:100%;background:white;color:#064582;border:1px solid #aacde9;border-radius:12px;padding:13px;min-width:0}
+#cuenta .ticket10{background:linear-gradient(145deg,#fff,#eaf7ff);margin:0}
+#cuenta .ticket10 h3{border-top:1px dashed #95cbe9;padding-top:16px;color:#054884}
+#cuenta .ticket10 button,#cuenta #done10 button,#cuenta #activity10 button{border-radius:30px;background:#0659ac;color:white;padding:12px 19px;margin:4px}
+#done10{margin-bottom:18px;background:#ddf9ff;border-left:6px solid #0097b8}
+#cuenta .movement10,.filter10{display:flex;gap:15px;align-items:center;flex-wrap:wrap;margin-bottom:12px;overflow-wrap:anywhere}
+.movement10>div{flex:1;min-width:min(235px,100%)}
+.movement10 h3{margin:5px 0}
+.filter10 :is(input,select){flex:1 1 155px}
+#recargas .choice10{max-width:760px;margin:auto}
+@media(max-width:800px){#checkout10{grid-template-columns:minmax(0,1fr)}#cuenta .top8 nav button{font-size:12px;padding:7px 6px;flex:1 0 21%}#cuenta .top8 nav{gap:2px}#inicio .newHero{margin:10px;border-radius:18px}}

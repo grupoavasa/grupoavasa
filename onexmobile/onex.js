@@ -9,8 +9,13 @@ function historyOnex(box,l){
  if(!rows.length)addNode(list,'p','Aún no hay recargas registradas.')
  for(const x of rows)addNode(list,'p',new Date(x.creado).toLocaleString('es-MX')+' · '+x.concepto+' · '+mx(x.importe)+' de valor nominal')
 }
-let tab8=0
-function switch8(i){
+const routes10=['','consumos','paquetes','servicios','ayuda','recargas','movimientos']
+const initial10=()=>Math.max(0,routes10.indexOf(location.pathname.split('/').filter(Boolean).pop()))
+let tab8=initial10()
+const route10=i=>'/onexmobile/mionex/'+(i?routes10[i]+'/':'')
+window.addEventListener('popstate',()=>{if($('number8'))switch8(initial10(),false)})
+function switch8(i,push=true){
+ if(push&&i!==tab8)history.pushState({},'',route10(i))
  tab8=i
  document.querySelectorAll('[data-view]').forEach(el=>el.hidden=Number(el.dataset.view)!==i)
  document.querySelectorAll('[data-tab]').forEach(el=>el.setAttribute('aria-current',String(Number(el.dataset.tab)===i)))
@@ -28,13 +33,15 @@ async function phone8(numero,password){
  render(await api('profile'))
 }
 function onexDashboard(d){
- const picker=$('number8'),old=picker.value
+ const saved=sessionStorage.getItem('onex.tab10')
+ if(saved!==null&&routes10[Number(saved)]!==undefined){sessionStorage.removeItem('onex.tab10');switch8(Number(saved))}
+ const picker=$('number8'),old=picker.value||sessionStorage.getItem('onex.selected')
  const newNumber=sessionStorage.getItem('onex.new')
  if(newNumber)sessionStorage.removeItem('onex.new')
  picker.replaceChildren()
  for(const l of d.lineas)picker.add(new Option(l.numero,l.id,false,newNumber?l.numero===newNumber:l.id===old))
  picker.hidden=!d.lineas.length
- picker.onchange=draw8
+ picker.onchange=()=>{$('done10').hidden=true;draw8()}
  $('profile').textContent=d.descuento?d.descuento+'% de descuento en recargas':'Explora tus beneficios Onex'
  $('hello').textContent='¡Hola'+(d.nombre?', '+d.nombre.split(' ')[0]:'')+'!'
  $('refresh8').onclick=async()=>{try{render(await api('profile'))}catch(e){notify(e.message)}}
@@ -45,7 +52,11 @@ function onexDashboard(d){
  function draw8(){
  const l=d.lineas.find(x=>x.id===picker.value)
  const home=$('summary8'),usage=$('usage8'),settings=$('settings8'),parcel=$('parcel8')
- for(const el of [home,usage,settings,parcel])el.replaceChildren()
+ for(const el of [home,usage,settings,parcel,$('activity10'),$('checkout10')])el.replaceChildren()
+ if(l)sessionStorage.setItem('onex.selected',l.id)
+ if(!l||l.locked){
+ for(const id of ['activity10','checkout10'])addNode($(id),'a','Abre Inicio para consultar el acceso a tu línea →','btn').href=route10(0)
+ }
  $('stamp').textContent='Consulta del '+new Date().toLocaleString('es-MX')
  const action=(el,label,fn)=>{
  const btn=addNode(el,'button',label,'primary8')
@@ -62,6 +73,10 @@ function onexDashboard(d){
  action(home,'Entrar con número Onex',()=>{$('exit').click()})
  return
  }
+ activity10(l)
+ const preselect=sessionStorage.getItem('onex.plan10')||new URLSearchParams(location.search).get('plan')
+ checkout10(l,preselect)
+ if(plans.length||!preselect)sessionStorage.removeItem('onex.plan10')
  const expired=l.vence&&l.vence<new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Ciudad_Juarez'}).format(new Date())
  const gb=(expired||l.estado!=='Activa'?0:l.gb)+' GB'
  const date=l.vence?(expired?'Venció el ':'Vence el ')+l.vence.split('-').reverse().join('/'):'Sin vigencia'
@@ -75,8 +90,8 @@ function onexDashboard(d){
  addNode(right,'p','Saldo · '+mx(l.saldo))
  addNode(right,'p',date)
  const top=addNode(right,'a','Recargar','btn')
- top.href=path('recargas')
- top.onclick=()=>sessionStorage.setItem('onex.topup',l.numero)
+ top.href=route10(5)
+ top.onclick=e=>{e.preventDefault();checkout10(l);$('done10').hidden=true;switch8(5)}
  action(right,'Quiero un paquete',()=>switch8(2))
  addNode(home,'p','Saldo registrado el '+new Date(l.actualizado).toLocaleString('es-MX')+' · Sin medición en tiempo real.')
  const box=addNode(usage,'article','')
@@ -84,7 +99,9 @@ function onexDashboard(d){
  addNode(box,'strong',gb+' disponibles · '+mx(l.saldo))
  addNode(box,'p',date)
  historyOnex(box,l)
+ action(box,'Ver movimientos y PDF',()=>switch8(6))
  panel9(usage,l)
+ action(home,'Mis comprobantes',()=>switch8(6))
  action(home,'Estados de cuenta',()=>{switch8(1);usage.querySelector('.pdf9').scrollIntoView({block:'center'})})
  const track=addNode(parcel,'article','')
  addNode(track,'h3','Seguimiento de '+l.sim+' · '+(l.logistica||'Sin novedades'))
@@ -152,9 +169,9 @@ function display(){
  add('h3',p.nombre)
  add('strong',p.gb+' GB')
  add('div','Vigencia de '+p.dias+(p.dias===1?' día':' días'))
- add('p','$'+p.precio+' MXN'+(data?.descuento?' · Con descuento $'+cost(p.precio)+' MXN':''))
- const link=add('a','Elegir paquete →')
- link.className='btn';link.href=path('recargas')+'?plan='+p.id
+ add('p','Referencia '+mx(p.precio)+' · Prueba $0 MXN')
+ const link=add('a','Comprar por $0 →')
+ link.className='btn';link.href=route10(5)+'?plan='+p.id
  box.append(card)
  if($('featured8')&&$('featured8').childElementCount<3)$('featured8').append(card.cloneNode(true))
  }
@@ -167,6 +184,12 @@ async function catalog(){
  if(!r.ok)throw Error()
  plans=(await r.json()).items
  display()
+ if($('number8')&&data){
+ const line=data.lineas.find(x=>x.id===$('number8').value)
+ const wanted=sessionStorage.getItem('onex.plan10')||new URLSearchParams(location.search).get('plan')
+ if(wanted&&line&&!line.locked){checkout10(line,wanted);sessionStorage.removeItem('onex.plan10')}
+ else if(line&&!line.locked&&$('checkout10').querySelector('select')?.options.length===1)checkout10(line)
+ }
  if(select){
  for(const p of plans)select.add(new Option(p.nombre+' · '+p.gb+' GB · '+p.dias+' días · $'+p.precio,p.id))
  const saved=new URLSearchParams(location.search).get("monto");if(saved&&[...select.options].some(o=>o.value===saved))select.value=saved
@@ -183,7 +206,12 @@ async function catalog(){
  quote()
 }
 if($('plans')||$('amount'))catalog()
-if($('access'))$('access').onclick=()=>sessionStorage.setItem('onex.return','mionex/')
+if($('access'))$('access').onclick=()=>{
+ sessionStorage.setItem('onex.return','mionex/')
+ sessionStorage.setItem('onex.tab10',String(tab8))
+ const wanted=new URLSearchParams(location.search).get('plan')
+ if(wanted)sessionStorage.setItem('onex.plan10',wanted)
+}
 
 function notify(s){
  $('notice').textContent=s
@@ -356,7 +384,7 @@ if($('phoneLogin')){
  }
 }
 
-async function statement9(l,month,logoBytes){
+async function statement9(l,month,logoBytes,receipt){
  const {PDFDocument,StandardFonts,rgb}=window.AVDoc
  const pdf=await PDFDocument.create()
  const normal=await pdf.embedFont(StandardFonts.Helvetica),bold=await pdf.embedFont(StandardFonts.HelveticaBold)
@@ -372,8 +400,8 @@ async function statement9(l,month,logoBytes){
  page=pdf.addPage([595,842])
  rect(729,77,blue)
  page.drawImage(logo,{x:51,y:741,width:111,height:51})
- text9(195,771,'Estado de cuenta de prueba',21,bold,white)
- text9(195,748,'ONEX MOBILE   /   '+month+'   /   Línea '+l.numero,11,normal,white)
+ text9(195,771,receipt?'Comprobante de recarga':'Estado de cuenta de prueba',21,bold,white)
+ text9(195,748,'ONEX MOBILE   /   '+(receipt?'PRUEBA':month)+'   /   Línea '+l.numero,11,normal,white)
  rect(685,32,pale)
  text9(52,697,'SIMULACIÓN   -   SIN VALIDEZ FISCAL NI COMO COMPROBANTE DE DOMICILIO',10,bold,blue)
  text9(40,34,'Grupo AVASA   /   Onex Mobile   /   Sin cobros ni servicio de red real',9)
@@ -397,6 +425,27 @@ async function statement9(l,month,logoBytes){
  const date=v=>fmt.format(new Date(v)),inMonth=v=>new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Ciudad_Juarez'}).format(new Date(v)).startsWith(month)
  const d=l.detalle_prueba,a=l.domicilio||{}
  start()
+ if(receipt){
+ const r=receipt,x=r.resumen
+ row('Folio',r.id)
+ row('Fecha y hora',new Date(r.creado).toLocaleString('es-MX',{timeZone:'America/Ciudad_Juarez'})+' · Ciudad Juárez')
+ row('Titular',x?.nombre||l.nombre_cliente||'Sin nombre registrado')
+ row('Línea',x?.numero||l.numero)
+ heading('Detalle de la operación simulada')
+ row('Concepto',r.concepto)
+ row('Valor nominal',mx(r.importe))
+ row('Bonificación de prueba','- '+mx(r.importe))
+ heading('Total pagado    '+mx(0)+' MXN   /   Sin cargo')
+ if(x){
+ row('Saldo anterior',mx(x.saldoAnterior))
+ row('Saldo resultante',mx(x.saldo))
+ row('Paquete',x.paquete||'Sin paquete')
+ row('Datos disponibles',x.gb+' GB')
+ row('Vigencia',x.vence||'Sin paquete vigente')
+ }
+ row('Información','Movimiento interno de prueba. No acredita un pago ni una activación de red.')
+ return pdf.save()
+ }
  row('Titular',l.nombre_cliente||'Sin nombre registrado')
  row('Domicilio',d?.domicilio||[a.calle,a.colonia,a.cp,a.ciudad,a.estado].filter(Boolean).join(', ')||'Sin domicilio registrado')
  row('Número y SIM',l.numero+' / '+l.sim+' / '+l.estado)
@@ -423,13 +472,13 @@ async function statement9(l,month,logoBytes){
  heading('Total a pagar    '+mx(0)+' MXN   /   Sin cargo')
  return pdf.save()
 }
-async function download9(l,month){
+async function download9(l,month,receipt){
  try{
  const img=new Image();img.src='/onexmobile/logo.webp';await img.decode()
  const c=document.createElement('canvas');c.width=600;c.height=276
  c.getContext('2d').drawImage(img,0,(img.height-img.width*.46)/2,img.width,img.width*.46,0,0,600,276)
  const logo=await new Promise(resolve=>c.toBlob(resolve,'image/jpeg',.94))
- const bytes=await statement9(l,month,await logo.arrayBuffer())
+ const bytes=await statement9(l,month,await logo.arrayBuffer(),receipt)
  const url=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}))
  const a=document.createElement('a');a.href=url;a.download='Onex-Prueba-'+l.numero+'-'+month+'.pdf';a.click();setTimeout(()=>URL.revokeObjectURL(url),60000)
  }catch{notify('No se pudo crear el PDF. Actualiza la página y vuelve a intentarlo.')}
@@ -495,4 +544,109 @@ if($('buy9')){
  if(choice){els.lada.value=choice[0];els.custom.value=choice[1];els.sim.value=choice[2];if(options.some(p=>p.id===choice[3]))els.plan.value=choice[3];sessionStorage.removeItem('onex.choice')}
  cost9();submit.disabled=false
  }).catch(()=>result.textContent='No hay paquetes disponibles. Actualiza la página.')
+}
+function receiptButton(box,line,r){
+ const btn=addNode(box,'button','Descargar comprobante PDF','primary8 receipt10')
+ btn.type='button'
+ btn.onclick=async()=>{btn.disabled=true;try{await download9(line,'Recarga-'+r.id,r)}finally{btn.disabled=false}}
+}
+function activity10(line){
+ const root=$('activity10')
+ root.replaceChildren()
+ const rows=[...line.onex_recargas].sort((a,b)=>b.creado.localeCompare(a.creado))
+ const filters=addNode(root,'div','','filter10')
+ const kind=addNode(filters,'select','')
+ kind.setAttribute('aria-label','Tipo de movimiento')
+ for(const label of ['Todos','Saldo','Paquete'])kind.add(new Option(label,label))
+ const month=addNode(filters,'input','');month.type='month';month.setAttribute('aria-label','Mes')
+ const clear=addNode(filters,'button','Limpiar')
+ clear.onclick=()=>{month.value='';kind.selectedIndex=0;show()}
+ const out=addNode(root,'div','')
+ function show(){
+ out.replaceChildren()
+ const fmt=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Ciudad_Juarez'})
+ const filtered=rows.filter(r=>(kind.value==='Todos'||kind.value===(r.resumen?.tipo||(/saldo/i.test(r.concepto)?'Saldo':'Paquete')))&&fmt.format(new Date(r.creado)).startsWith(month.value))
+ addNode(out,'p',filtered.length+' movimientos · Valor de referencia '+mx(filtered.reduce((a,r)=>a+Number(r.importe),0))+' · Pagado $0 MXN')
+ for(const r of filtered){
+ const row=addNode(out,'article','','movement10')
+ const item=addNode(row,'div','')
+ addNode(item,'small',new Date(r.creado).toLocaleString('es-MX',{timeZone:'America/Ciudad_Juarez'}))
+ addNode(item,'h3',r.concepto)
+ addNode(item,'small','Folio '+r.id)
+ addNode(row,'b',mx(r.importe))
+ receiptButton(row,line,r)
+ }
+ }
+ kind.onchange=month.onchange=show;show()
+}
+function checkout10(line,preselect){
+ const root=$('checkout10')
+ if(!root)return
+ root.replaceChildren()
+ if(!line||line.locked||line.estado!=='Activa'){
+ addNode(root,'p','Selecciona una línea activa para hacer una recarga.')
+ addNode(root,'a','Comprar línea de prueba','btn').href=path('linea-nueva')
+ return
+ }
+ const choices=addNode(root,'div','','choice10')
+ addNode(choices,'small','LÍNEA · '+line.numero)
+ addNode(choices,'h2','¿Qué quieres agregar?')
+ const group=addNode(choices,'div','','amounts10')
+ const select=addNode(choices,'select','')
+ select.setAttribute('aria-label','Paquete de prepago')
+ select.add(new Option('Elegir paquete de datos',''))
+ for(const p of plans)select.add(new Option(p.nombre+' · '+p.gb+' GB · '+p.dias+' días',p.id))
+ const summary=addNode(root,'article','','ticket10')
+ let amount=100,order=crypto.randomUUID(),busy=false
+ const amounts=[50,100,150,200,300,500]
+ for(const n of amounts){
+ const button=addNode(group,'button','$'+n)
+ button.onclick=()=>{if(!busy){amount=n;select.value='';review()}}
+ }
+ select.onchange=review
+ if(preselect&&plans.some(x=>x.id===preselect))select.value=preselect
+ else if(preselect&&amounts.includes(Number(preselect)))amount=Number(preselect)
+ else if(preselect){amount=0}
+ function review(){
+ order=crypto.randomUUID()
+ summary.replaceChildren()
+ const p=plans.find(x=>x.id===select.value)
+ for(const btn of group.children)btn.setAttribute('aria-pressed',String(!p&&btn.textContent==='$'+amount))
+ if(!p&&!amount){addNode(summary,'p','Elige una opción disponible.');return}
+ const price=p?p.precio:amount
+ addNode(summary,'small','RESUMEN DE PRUEBA')
+ addNode(summary,'h2',p?p.nombre:'Recarga de saldo')
+ addNode(summary,'p',p?'Reemplaza los datos actuales por '+p.gb+' GB durante '+p.dias+' días desde hoy. Conservas tu saldo.':'Tu saldo pasa de '+mx(line.saldo)+' a '+mx(Number(line.saldo)+amount)+'. Conservas tus GB y vigencia.')
+ addNode(summary,'p','Precio de referencia   '+mx(price))
+ addNode(summary,'p','Bonificación de prueba   −'+mx(price))
+ addNode(summary,'h3','Total $0.00 MXN')
+ const buy=addNode(summary,'button',p?'Activar paquete gratis':'Recargar gratis','primary8')
+ buy.onclick=async()=>{
+ if(busy)return
+ busy=true;buy.disabled=select.disabled=true
+ for(const btn of group.children)btn.disabled=true
+ $('number8').disabled=true;$('refresh8').disabled=true
+ buy.textContent='Aplicando…'
+ let receipt
+ try{
+ const r=await api('applyDemo',{id:line.id,pedido:order,plan:p?.id,revision:p?.version,valor:p?null:amount})
+ receipt=r.receipt
+ }catch(err){
+ notify(err.message);buy.textContent='Reintentar';buy.disabled=select.disabled=false
+ for(const btn of group.children)btn.disabled=false
+ }finally{busy=false;$('number8').disabled=false;$('refresh8').disabled=false}
+ if(!receipt)return
+ const done=$('done10')
+ done.replaceChildren();done.hidden=false
+ addNode(done,'strong',(p?'Paquete activado':'Saldo actualizado')+' · '+line.numero+' · $0 MXN')
+ addNode(done,'p',receipt.concepto+' · Saldo '+mx(receipt.resumen.saldo)+' · '+receipt.resumen.gb+' GB · Vigencia '+(receipt.resumen.vence||'sin paquete'))
+ receiptButton(done,line,receipt)
+ const home=addNode(done,'button','Ver mi línea')
+ home.onclick=()=>{switch8(0);window.scrollTo(0,0)}
+ buy.textContent='Aplicado'
+ try{render(await api('profile'))}catch{notify('Operación registrada. Pulsa Actualizar para ver los datos recientes.')}
+ done.scrollIntoView({block:'center'})
+ }
+ }
+ review()
 }
