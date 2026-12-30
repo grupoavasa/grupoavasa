@@ -1,0 +1,58 @@
+.inicio-av{--edge:max(6vw,(100vw - 1320px)/2);--sea:#00695e;--ink:#082e40}
+.inicio-av .panorama,.inicio-av .inicioDigital,.inicio-av .panorama *,.inicio-av .inicioDigital *{box-sizing:border-box}
+.inicio-av .panorama{display:flex;isolation:isolate;position:relative;background:#062c3b;color:#fff;flex-direction:column;min-height:clamp(490px,71svh,810px);padding:0 var(--edge);text-align:left;overflow:hidden}
+.panorama #avpic,.panorama:before{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 56%;z-index:-2}
+.panorama:before{content:"";z-index:-1;background:linear-gradient(90deg,#031f30ed,#04273891 40%,transparent 83%),linear-gradient(0deg,#032231f5,transparent 46%)}
+.panCopy{margin:auto 0;padding:60px 0}
+.panLabel{display:flex;align-items:center;gap:14px;text-transform:uppercase;color:#ffdaa0;font:700 11px/1.5 Arial;letter-spacing:2px}
+.panLabel:before{content:"";width:36px;height:2px;background:currentColor}
+.inicio-av .panorama h1,.inicio-av .inicioDigital h2{font:400 clamp(62px,8.6vw,142px)/1.06 Cambria,Georgia,serif;color:inherit;letter-spacing:-.055em;margin:19px 0}
+.panorama h1 em{font-style:normal;color:#ffdaa0}
+.inicio-av .panCopy p,.inicio-av .inicioDigital p{font:400 clamp(17px,1.4vw,21px)/1.55 Arial;color:inherit;max-width:480px;margin:0 0 27px}
+.panLinks,.panTabs,.panFoot{display:flex;align-items:center;gap:24px}
+.panLinks{flex-wrap:wrap}
+.inicio-av .panorama a,.inicio-av .inicioDigital a{color:inherit;font:600 16px/1.4 Arial;text-decoration:none}
+.panLinks a:first-child,.inicioDigital>div:first-child a{background:#ffdaa0;color:#072e40!important;display:inline-block;padding:16px 23px;border-radius:6px}
+.inicio-av .panorama a:hover,.inicio-av .inicioDigital a:hover{text-decoration:underline;text-underline-offset:5px}
+.panFoot{border-top:1px solid #ffffff70;justify-content:space-between;padding:22px 0 28px}
+.panFoot .panLabel{font-size:10px;letter-spacing:1.5px}
+.panFoot .panLabel:before{display:none}
+.panFoot #avgo{display:inline-block;margin-top:5px;font:400 26px/1.3 Cambria,Georgia,serif}
+.panFoot #avdesc{display:block;color:#deebed;font:14px/1.5 Arial}
+.panTabs button{display:grid;gap:7px;min-width:90px;color:#fff;background:none;border:none;cursor:pointer;padding:0;font:600 14px Arial;text-align:left}
+.panTabs button img{border-radius:5px;width:106px;height:54px;object-fit:cover;border:2px solid transparent;opacity:.78}
+.panTabs button:is(:hover,[aria-pressed=true]) img{border-color:#ffdaa0;opacity:1}
+.panTabs button[aria-pressed=true]{color:#ffdaa0}
+.inicio-av .nquick{padding:15px var(--edge);box-shadow:none;border-bottom:1px solid #dfe8e5}
+.inicio-av .nquick a{border-radius:0}
+.inicio-av .inicioDigital{display:grid;grid-template-columns:1fr 1fr;gap:8%;padding:clamp(45px,5vw,88px) var(--edge);background:#edf4f1;color:var(--ink)}
+.inicioDigital .panLabel,.inicioDigital .accesos span{color:var(--sea)}
+.inicio-av .inicioDigital h2{font-size:clamp(38px,4.7vw,76px)}
+.inicioDigital>div:first-child a{background:var(--sea);color:white!important}
+.accesos{align-self:center}
+.inicio-av .accesos a{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #b3ccc6;padding:17px 0;font-size:18px}
+.accesos span{font-size:22px}
+.inicio-av .news.inner{margin:0 auto;padding:50px var(--edge);width:100%;max-width:none;box-sizing:border-box;background:white;color:var(--ink)}
+.inicio-av .news.inner :is(h2,a,strong,span){color:var(--ink)}
+.inicio-av .news.inner a{background:transparent;border-color:#b3ccc6}
+.inicio-av .news.inner a:hover{color:var(--sea);text-decoration:underline}
+@media(max-width:760px){
+.inicio-av .panorama{min-height:580px}
+.panorama:before{background:linear-gradient(0deg,#032231 1%,#0427383d 50%,#031f30c9 89%),linear-gradient(90deg,#041e2a77,transparent)}
+.panCopy{padding:44px 0 65px}
+.inicio-av .panorama h1{font-size:12.4vw}
+.panLabel{font-size:10px;letter-spacing:1.3px}
+.panLinks,.panFoot{gap:15px}
+.panFoot{display:grid;padding:20px 0}
+.panTabs{gap:14px}
+.panTabs button{display:flex;align-items:center}
+.panTabs button img{width:62px;height:38px}
+.inicio-av .inicioDigital{grid-template-columns:1fr;gap:20px}
+.inicio-av .nquick{padding:8px 3vw}
+.inicio-av .nquick a{padding:18px 8px;gap:8px}
+.inicio-av .nquick a i{display:none}
+.inicio-av .nquick b{font-size:14px}
+.inicio-av .nquick small{font-size:12px}
+.inicio-av .nquick svg{width:22px}
+}
+@media(prefers-reduced-motion:no-preference){.panTabs img,.inicio-av .accesos a{transition:.2s}.inicio-av .accesos a:hover{padding-left:8px}}
