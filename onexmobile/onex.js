@@ -41,7 +41,7 @@ function cards(id,items,staff=false){
 function render(d){
  data=d
  $('login').href='#cuenta'
- $('login').textContent='Mi Onex'
+ $('login').title='Mi cuenta Onex'
  $('cuenta').hidden=false
  $('profile').textContent='Llave Digital · '+d.descuento+'% de descuento en recargas'
  $('admin').hidden=!d.admin
@@ -84,3 +84,58 @@ if(token())api('profile').then(d=>{
  if(['recargas','portabilidad'].includes(target))$(target).scrollIntoView()
 }).catch(e=>notify(e.message))
 window.onpageshow=e=>{if(e.persisted)location.reload()}
+
+const banners=[
+ [$('headline').textContent,$('copy').innerHTML,'Me interesa','portabilidad'],
+ ['Calcula tu recarga','Elige un monto de referencia.<br>Consulta cuánto pagarías con tu descuento.','Calcular','recargas'],
+ ['Beneficios de Grupo AVASA','40% para empleados activos.<br>100% para becarios vigentes.','Ver beneficios','beneficios'],
+ ['¿Quieres una línea nueva?','Registra tu interés con Llave Digital.<br>Consulta tu folio en Mi Onex.','Conocer más','nueva']
+]
+const dots=[...document.querySelectorAll('.pages button')].slice(1)
+let slide=0,rotation
+function showSlide(n){
+ slide=(n+4)%4
+ const [title,copy,label,id]=banners[slide]
+ $('headline').textContent=title
+ $('copy').innerHTML=copy
+ $('action').textContent=label
+ $('action').href='#'+id
+ dots.forEach((b,i)=>b.setAttribute('aria-current',String(i===slide)))
+}
+function rotate(on){
+ clearInterval(rotation)
+ rotation=on?setInterval(()=>showSlide(slide+1),7500):null
+ $('play').textContent=on?'Ⅱ':'▶'
+ $('play').setAttribute('aria-label',on?'Pausar carrusel':'Reproducir carrusel')
+}
+function choose(i){rotate(false);showSlide(i)}
+dots.forEach((b,i)=>b.onclick=()=>choose(i))
+$('prev').onclick=()=>choose(slide-1)
+$('next').onclick=()=>choose(slide+1)
+$('play').onclick=()=>rotate(!rotation)
+showSlide(0)
+rotate(!matchMedia('(prefers-reduced-motion: reduce)').matches)
+document.querySelector('.stage').onfocusin=()=>rotate(false)
+document.querySelector('.strip button').onclick=e=>e.currentTarget.parentElement.hidden=true
+const finder=$('find'),results=$('results')
+const clean=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim()
+function search(){
+ const q=clean(finder.value)
+ results.replaceChildren()
+ for(const link of document.querySelectorAll('.short a,footer a[href*="digital"],footer a[href="#ayuda"],footer a[href="/atencion/"]')){
+ const label=link.textContent.trim()
+ if(clean(label+(label.includes('Beneficios')?' descuento becarios empleados':label.includes('Portabilidad')?' cambiar numero':label.includes('Llave')?' mi onex iniciar sesion':'')).includes(q)){
+ const a=document.createElement('a');a.href=link.href;a.textContent=label;results.append(a)
+ }
+ }
+ if(!results.children.length)results.textContent='Sin resultados'
+ results.hidden=!q
+}
+finder.oninput=finder.onfocus=search
+finder.onkeydown=e=>{if(e.key==='Enter')results.querySelector('a')?.click()}
+function closeMenus(target){
+ if(!target?.closest('.search')||target.closest('a'))results.hidden=true
+ document.querySelectorAll('header details').forEach(d=>{if(!d.contains(target)||target?.closest('a'))d.open=false})
+}
+document.addEventListener('click',e=>closeMenus(e.target))
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenus(null)})
