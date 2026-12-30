@@ -9,45 +9,129 @@ function historyOnex(box,l){
  if(!rows.length)addNode(list,'p','Aún no hay recargas registradas.')
  for(const x of rows)addNode(list,'p',new Date(x.creado).toLocaleString('es-MX')+' · '+x.concepto+' · '+mx(x.importe)+' de valor nominal')
 }
-function showLines(lines){
- const root=document.getElementById('myLines')
- if(!root)return
- root.replaceChildren()
- if(!lines.length){addNode(root,'p','Todavía no tienes líneas vinculadas.');addNode(root,'a','Solicitar una línea →','btn').href='/onexmobile/linea-nueva/';return}
- const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Ciudad_Juarez'}).format(new Date())
- for(const l of lines){
- const card=addNode(root,'article','','accountLine')
- if(l.nombre_cliente)addNode(card,'b',l.nombre_cliente)
- addNode(card,'h3',l.numero+' · '+l.sim+' · '+l.estado)
- const grid=addNode(card,'div','','grid')
- const expired=l.vence&&l.vence<today
- for(const [name,v] of [['Saldo registrado',mx(l.saldo)],['Datos disponibles',(expired||l.estado!=='Activa'?0:l.gb)+' GB'],[l.paquete||'Sin paquete',l.vence?(expired?'Venció ':'Hasta ')+l.vence.split('-').reverse().join('/'):'Sin vigencia']]){
- const tile=addNode(grid,'div','')
- addNode(tile,'small',name);addNode(tile,'strong',v)
+let tab8=0
+function switch8(i){
+ tab8=i
+ document.querySelectorAll('[data-view]').forEach(el=>el.hidden=Number(el.dataset.view)!==i)
+ document.querySelectorAll('[data-tab]').forEach(el=>el.setAttribute('aria-current',String(Number(el.dataset.tab)===i)))
+}
+async function account8(op,fields={},auth=''){
+ const r=await fetch(base+'onex-cuenta',{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json',...(auth?{Authorization:'Bearer '+auth}:{})},body:JSON.stringify({op,...fields})})
+ const d=await r.json()
+ if(!r.ok)throw Error(r.status===403?'La Llave debe pertenecer al titular de la línea.':d.error||'No se pudo completar la operación.')
+ return d
+}
+async function phone8(numero,password){
+ const res=await account8('login',{numero,password})
+ sessionStorage.setItem('onex.line',res.token)
+ sessionStorage.removeItem('onex.return')
+ render(await api('profile'))
+}
+function onexDashboard(d){
+ const picker=$('number8'),old=picker.value
+ picker.replaceChildren()
+ for(const l of d.lineas)picker.add(new Option(l.numero,l.id,false,l.id===old))
+ picker.hidden=!d.lineas.length
+ picker.onchange=draw8
+ $('profile').textContent=d.descuento?d.descuento+'% de descuento en recargas':'Explora tus beneficios Onex'
+ $('hello').textContent='¡Hola'+(d.nombre?', '+d.nombre.split(' ')[0]:'')+'!'
+ $('refresh8').onclick=async()=>{try{render(await api('profile'))}catch(e){notify(e.message)}}
+ document.querySelectorAll('[data-tab]').forEach(el=>el.onclick=()=>switch8(Number(el.dataset.tab)))
+ draw8()
+ if(sessionStorage.getItem('onex.pair')&&d.direct){tab8=3;sessionStorage.removeItem('onex.pair')}
+ switch8(tab8)
+ function draw8(){
+ const l=d.lineas.find(x=>x.id===picker.value)
+ const home=$('summary8'),usage=$('usage8'),settings=$('settings8'),parcel=$('parcel8')
+ for(const el of [home,usage,settings,parcel])el.replaceChildren()
+ $('stamp').textContent='Consulta del '+new Date().toLocaleString('es-MX')
+ const action=(el,label,fn)=>{
+ const btn=addNode(el,'button',label,'primary8')
+ btn.onclick=async()=>{btn.disabled=true;try{await fn()}catch(e){notify(e.message)}finally{btn.disabled=false}}
  }
- addNode(card,'p','Actualizado el '+new Date(l.actualizado).toLocaleString('es-MX'))
- const reload=addNode(card,'a','Recargar esta línea →','btn')
- reload.href='/onexmobile/recargas/'
- reload.onclick=()=>sessionStorage.setItem('onex.topup',l.numero)
- const parcel=addNode(card,'div','','parcel')
- addNode(parcel,'b','Seguimiento de '+l.sim+' · '+(l.logistica||'Sin actualización'))
+ if(!l){
+ for(const el of [home,usage,settings])addNode(el,'p','No hay una línea asignada. Consulta tus solicitudes en Servicios o solicita un número nuevo.')
+ addNode(home,'a','Solicitar línea','btn').href=path('linea-nueva')
+ return
+ }
+ addNode(settings,'h3','Acceso a la línea '+l.numero)
+ if(l.locked){
+ for(const el of [home,usage,settings])addNode(el,'p','Esta línea tiene acceso independiente. Entra con tu número y contraseña Onex para consultar los datos o vincular tu Llave Digital.')
+ action(home,'Entrar con número Onex',()=>{$('exit').click()})
+ return
+ }
+ const expired=l.vence&&l.vence<new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Ciudad_Juarez'}).format(new Date())
+ const gb=(expired||l.estado!=='Activa'?0:l.gb)+' GB'
+ const date=l.vence?(expired?'Venció el ':'Vence el ')+l.vence.split('-').reverse().join('/'):'Sin vigencia'
+ const card=addNode(home,'div','','summary8')
+ const left=addNode(card,'div',''),right=addNode(card,'div','')
+ addNode(left,'small',l.sim+' · '+l.estado)
+ addNode(left,'h2',l.paquete||'Prepago Onex')
+ addNode(left,'strong',gb,'metric8')
+ addNode(left,'p','Datos disponibles')
+ action(left,'Mostrar detalles',()=>switch8(1))
+ addNode(right,'p','Saldo · '+mx(l.saldo))
+ addNode(right,'p',date)
+ const top=addNode(right,'a','Recargar','btn')
+ top.href=path('recargas')
+ top.onclick=()=>sessionStorage.setItem('onex.topup',l.numero)
+ action(right,'Quiero un paquete',()=>switch8(2))
+ addNode(home,'p','Saldo registrado el '+new Date(l.actualizado).toLocaleString('es-MX')+' · Sin medición en tiempo real.')
+ const box=addNode(usage,'article','')
+ addNode(box,'h3',l.numero+' · '+(l.paquete||'Prepago'))
+ addNode(box,'strong',gb+' disponibles · '+mx(l.saldo))
+ addNode(box,'p',date)
+ historyOnex(box,l)
+ const track=addNode(parcel,'article','')
+ addNode(track,'h3','Seguimiento de '+l.sim+' · '+(l.logistica||'Sin novedades'))
  if(l.guia&&l.sim==='SIM física'){
- addNode(parcel,'p',l.paqueteria+' · Guía '+l.guia)
- const copy=addNode(parcel,'button','Copiar guía')
- copy.onclick=async()=>{try{await navigator.clipboard.writeText(l.guia);copy.textContent='Guía copiada'}catch{copy.textContent='Selecciona el número para copiarlo'}}
+ addNode(track,'p',l.paqueteria+' · '+l.guia)
+ action(track,'Copiar guía',async()=>{await navigator.clipboard.writeText(l.guia);notify('Guía copiada')})
  }
- const steps=addNode(parcel,'ol','')
- for(const ev of l.seguimiento||[])addNode(steps,'li',ev.texto+' · '+new Date(ev.fecha).toLocaleString('es-MX'))
- addNode(parcel,'small','El equipo de Onex actualiza el seguimiento manualmente.')
- historyOnex(card,l)
+ for(const ev of l.seguimiento||[])addNode(track,'p',ev.texto+' · '+new Date(ev.fecha).toLocaleString('es-MX'))
+ if(!l.activada&&l.estado!=='Baja'){
+ addNode(settings,'p','Crea una contraseña exclusiva de Mi Onex, de 12 a 128 caracteres. Después podrás entrar con el número de esta línea.')
+ const form=addNode(settings,'form','')
+ form.method='post'
+ form.innerHTML='<label>Contraseña de Mi Onex<input type="password" required autocomplete="new-password" minlength="12" maxlength="128"></label><label>Repetir contraseña<input type="password" required minlength="12" maxlength="128" autocomplete="new-password"></label><label><input type="checkbox"> Vincular con mi Llave Digital para entrar también con ella</label><button class="primary8">Activar acceso Onex</button>'
+ form.onsubmit=async e=>{
+ e.preventDefault()
+ const [a,b,check,btn]=form.elements
+ if(a.value!==b.value){notify('Las contraseñas no coinciden.');return}
+ btn.disabled=true
+ try{
+ await account8('activate',{id:l.id,password:a.value,link:check.checked},avToken())
+ await phone8(l.numero,a.value)
+ notify('Acceso Onex activado.')
+ }catch(err){notify(err.message)}finally{form.reset();btn.disabled=false}
+ }
+ }else if(l.activada){
+ addNode(settings,'p',l.vinculada?'Llave Digital vinculada.':'Acceso independiente con tu número Onex.')
+ if(d.direct){
+ if(l.vinculada)action(settings,'Desvincular Llave Digital',async()=>{
+ if(!confirm('¿Quitar el acceso por Llave Digital a esta línea? Conservarás tu contraseña Onex.'))return
+ await account8('unlink',{},direct8())
+ render(await api('profile'))
+ })
+ else action(settings,avToken()?'Confirmar vinculación con Llave Digital':'Vincular Llave Digital',async()=>{
+ if(!avToken()){sessionStorage.setItem('onex.pair','1');sessionStorage.setItem('onex.return','mionex/');location.assign(loginUrl);return}
+ if(!confirm('¿Permitir el acceso a esta línea con la Llave Digital del titular?'))return
+ await account8('link',{id:l.id,onex:direct8()},avToken())
+ render(await api('profile'))
+ })
+ }else addNode(settings,'p','Para desvincular, inicia sesión con tu número Onex y contraseña.')
+ }
  }
 }
 const $=id=>document.getElementById(id)
 const keys=['avasa.portal.v1','avasa.candidato.v1']
-const token=()=>sessionStorage.getItem(keys[0])||sessionStorage.getItem(keys[1])
+const avToken=()=>sessionStorage.getItem(keys[0])||sessionStorage.getItem(keys[1])
 const base='https://qslrledujufeeltimwec.supabase.co/functions/v1/'
 let data,timer,plans=[],loading=false
 const page=document.querySelector('main').dataset.page
+const direct8=()=>sessionStorage.getItem('onex.line')
+const using8=()=>['mionex','recargas','paquetes'].includes(page)&&!!direct8()
+const token=()=>using8()?direct8():avToken()
 const path=id=>'/onexmobile/'+({nueva:'linea-nueva',ayuda:'atencion'}[id]||id)+'/'
 const loginUrl='/digital/?vista=login&servicio=onex'
 const selected=()=>plans.find(p=>p.id===$('amount')?.value)
@@ -56,6 +140,7 @@ function display(){
  const box=$('plans')
  if(!box)return
  box.replaceChildren()
+ if($('featured8'))$('featured8').replaceChildren()
  if(!plans.length)box.textContent='Por ahora no hay paquetes publicados.'
  for(const p of plans){
  const card=document.createElement('article')
@@ -67,6 +152,7 @@ function display(){
  const link=add('a','Elegir paquete →')
  link.className='btn';link.href=path('recargas')+'?plan='+p.id
  box.append(card)
+ if($('featured8')&&$('featured8').childElementCount<3)$('featured8').append(card.cloneNode(true))
  }
 }
 async function catalog(){
@@ -112,6 +198,7 @@ function quote(){
 if($('amount'))$('amount').onchange=quote
 quote()
 async function api(op,fields={}){
+ if(using8())return account8(op,fields,direct8())
  const r=await fetch(base+'avasa-onex',{method:'POST',headers:{Authorization:'Bearer '+token(),'Content-Type':'application/json'},body:JSON.stringify({op,detalle:page==='mionex',...fields})})
  if(r.status===409)throw Error("El paquete cambió. Actualiza la página.")
  if(r.status===400)throw Error((await r.json()).error)
@@ -132,7 +219,7 @@ function cards(id,items,staff=false){
     else render(await api('cancel',{folio:x.folio}))
    }catch(e){notify(e.message)}
   }
-  card.append(title,detail,btn)
+  card.append(title,detail);if(!data?.direct)card.append(btn)
   $(id).append(card)
  }
  if(!items.length)$(id).textContent='Sin solicitudes.'
@@ -145,7 +232,11 @@ function render(d){
  $('profile').textContent='Llave Digital · '+d.descuento+'% de descuento en recargas'
  $('admin').hidden=!d.admin
  if($('hello'))$('hello').textContent=d.nombre?'Hola, '+d.nombre:'Mi Onex'
- showLines(d.lineas||[])
+ if($('number8'))onexDashboard(d)
+ if(d.direct&&$('amount')){
+ const target=document.querySelector('input[name=linea]')
+ target.value=d.lineas[0].numero;target.readOnly=true
+ }
  cards('items',d.items)
  quote()
  for(const f of document.querySelectorAll('form[data-service]')){
@@ -176,8 +267,12 @@ for(const f of document.querySelectorAll('form[data-service]')){
 }
 $('admin').onclick=()=>location.assign('/admin/onex/lineas/')
 $('exit').onclick=async()=>{
+ if(direct8()){
+ try{await account8('logout',{},direct8())}catch{}
+ sessionStorage.removeItem('onex.line')
+ }
  const employee=sessionStorage.getItem(keys[0])
- try{await fetch(base+(employee?'portal-avasa':'avasa-talento'),{method:'POST',headers:{Authorization:'Bearer '+token(),'Content-Type':'application/json'},body:JSON.stringify({op:employee?'logout':'exit'})})}
+ try{if(avToken())await fetch(base+(employee?'portal-avasa':'avasa-talento'),{method:'POST',headers:{Authorization:'Bearer '+token(),'Content-Type':'application/json'},body:JSON.stringify({op:employee?'logout':'exit'})})}
  finally{[...keys,'avasa.admin','onex.section'].forEach(k=>sessionStorage.removeItem(k));location.replace('./')}
 }
 if(token())api('profile').then(d=>{
@@ -185,7 +280,7 @@ if(token())api('profile').then(d=>{
  const back=sessionStorage.getItem('onex.return')
  sessionStorage.removeItem('onex.return')
  if(!page&&back&&/^(mionex|recargas|portabilidad|linea-nueva)\/(\?(plan|monto)=[a-f0-9-]+)?$/.test(back))location.replace('/onexmobile/'+back)
-}).catch(e=>notify(e.message))
+}).catch(e=>{if(using8()){sessionStorage.removeItem('onex.line');notify('Vuelve a iniciar sesión en Mi Onex.')}else notify(e.message)})
 window.onpageshow=e=>{if(e.persisted)location.reload()}
 
 document.querySelector('.strip button').onclick=e=>e.currentTarget.parentElement.hidden=true
@@ -249,16 +344,9 @@ if($('phoneLogin')){
  if(busy||!form.reportValidity())return
  busy=true;valid();info.textContent='Verificando tu cuenta…'
  try{
- const r=await fetch(base+'avasa-central',{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'login',usuario:phone.value,password:pass.value,portal:''})})
- if(!r.ok){info.textContent='Revisa tu celular registrado y contraseña, o entra con Llave Digital.';return}
- const d=await r.json()
- if(!d.token||(!d.empleados&&!d.vacantes))throw Error()
- for(const key of [...keys,'avasa.admin','onex.return'])sessionStorage.removeItem(key)
- if(d.empleados)sessionStorage.setItem(keys[0],d.token)
- if(d.vacantes)sessionStorage.setItem(keys[1],d.token)
- if(d.admin)sessionStorage.setItem('avasa.admin','1')
- render(await api('profile'));info.textContent=''
- }catch{info.textContent='No se pudo abrir Mi Onex. Vuelve a intentarlo.'}
+ await phone8(phone.value,pass.value)
+ info.textContent=''
+ }catch(err){info.textContent=err.message}
  finally{pass.value='';busy=false;valid()}
  }
 }
