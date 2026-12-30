@@ -1,3 +1,33 @@
+const mx=n=>Number(n).toLocaleString('es-MX',{style:'currency',currency:'MXN'})
+function addNode(parent,tag,value,cls=''){
+ const el=document.createElement(tag);el.textContent=value;el.className=cls;parent.append(el);return el
+}
+function historyOnex(box,l){
+ const rows=[...l.onex_recargas].sort((a,b)=>b.creado.localeCompare(a.creado))
+ const list=addNode(box,'details','')
+ addNode(list,'summary','Historial de recargas ('+rows.length+')')
+ if(!rows.length)addNode(list,'p','Aún no hay recargas registradas.')
+ for(const x of rows)addNode(list,'p',new Date(x.creado).toLocaleString('es-MX')+' · '+x.concepto+' · '+mx(x.importe)+' de valor nominal')
+}
+function showLines(lines){
+ const root=document.getElementById('myLines')
+ if(!root)return
+ root.replaceChildren()
+ if(!lines.length){addNode(root,'p','Todavía no tienes líneas vinculadas.');addNode(root,'a','Solicitar una línea →','btn').href='/onexmobile/linea-nueva/';return}
+ const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Ciudad_Juarez'}).format(new Date())
+ for(const l of lines){
+ const card=addNode(root,'article','','accountLine')
+ addNode(card,'h3',l.numero+' · '+l.sim+' · '+l.estado)
+ const grid=addNode(card,'div','','grid')
+ const expired=l.vence&&l.vence<today
+ for(const [name,v] of [['Saldo registrado',mx(l.saldo)],['Datos disponibles',(expired||l.estado!=='Activa'?0:l.gb)+' GB'],[l.paquete||'Sin paquete',l.vence?(expired?'Venció ':'Hasta ')+l.vence.split('-').reverse().join('/'):'Sin vigencia']]){
+ const tile=addNode(grid,'div','')
+ addNode(tile,'small',name);addNode(tile,'strong',v)
+ }
+ addNode(card,'p','Actualizado el '+new Date(l.actualizado).toLocaleString('es-MX'))
+ historyOnex(card,l)
+ }
+}
 const $=id=>document.getElementById(id)
 const keys=['avasa.portal.v1','avasa.candidato.v1']
 const token=()=>sessionStorage.getItem(keys[0])||sessionStorage.getItem(keys[1])
@@ -68,8 +98,9 @@ function quote(){
 if($('amount'))$('amount').onchange=quote
 quote()
 async function api(op,fields={}){
- const r=await fetch(base+'avasa-onex',{method:'POST',headers:{Authorization:'Bearer '+token(),'Content-Type':'application/json'},body:JSON.stringify({op,...fields})})
+ const r=await fetch(base+'avasa-onex',{method:'POST',headers:{Authorization:'Bearer '+token(),'Content-Type':'application/json'},body:JSON.stringify({op,detalle:page==='mionex',...fields})})
  if(r.status===409)throw Error("El paquete cambió. Actualiza la página.")
+ if(r.status===400)throw Error((await r.json()).error)
  if(!r.ok)throw Error(r.status===401?'Vuelve a entrar con Llave Digital.':'No pudimos consultar Onex. Inténtalo de nuevo.')
  return r.json()
 }
@@ -78,7 +109,7 @@ function cards(id,items,staff=false){
  for(const x of items){
   const card=document.createElement('article'),title=document.createElement('h3'),detail=document.createElement('small'),btn=document.createElement('button')
   title.textContent=x.servicio
-  detail.textContent=[x.paquete,x.linea,x.monto?'$'+x.monto+' MXN · '+x.descuento+'% de descuento':'',x.estado,'Folio '+x.folio].filter(Boolean).join(' · ')
+  detail.textContent=[x.sim,x.sim?'Envío '+mx(x.envio):'',x.paquete,x.linea,x.monto?'$'+x.monto+' MXN · '+x.descuento+'% de descuento':'',x.estado,'Folio '+x.folio].filter(Boolean).join(' · ')
   btn.textContent=staff?'Marcar en revisión':'Eliminar solicitud'
   btn.onclick=async()=>{
    if(!staff&&!confirm('¿Eliminar esta solicitud?'))return
@@ -99,11 +130,13 @@ function render(d){
  $('cuenta').hidden=page!=='mionex'
  $('profile').textContent='Llave Digital · '+d.descuento+'% de descuento en recargas'
  $('admin').hidden=!d.admin
+ showLines(d.lineas||[])
  cards('items',d.items)
  quote()
  for(const f of document.forms){
   const exists=d.items.some(x=>x.servicio===f.dataset.service)
   f.querySelector('button').textContent=exists?'Ver solicitud registrada':f.dataset.service==='Recarga'?'Registrar interés':'Solicitar información'
+  if(f.elements.sim){$('identity').disabled=exists;f.querySelector('fieldset').disabled=exists;f.querySelector('fieldset').hidden=exists;$('authNote').hidden=true}
   f.noValidate=exists
  }
 }
@@ -119,7 +152,7 @@ for(const f of document.forms){
   if(data.items.some(x=>x.servicio===servicio)){location.assign(path('mionex'));return}
   btn.disabled=true
   try{
-   render(await api('request',{servicio,linea:f.elements.linea?.value||'',plan:selected()?.id,version:selected()?.version,monto:servicio==='Recarga'?selected()?.precio||Number($('amount').value):0}))
+   render(await api('request',{servicio,datos:f.elements.sim?Object.fromEntries(new FormData(f)):undefined,linea:f.elements.linea?.value||'',plan:selected()?.id,version:selected()?.version,monto:servicio==='Recarga'?selected()?.precio||Number($('amount').value):0}))
    if(f.elements.linea)f.elements.linea.value=''
    location.assign(path('mionex'))
    notify('Consulta tu folio en Mi Onex.')
@@ -140,39 +173,6 @@ if(token())api('profile').then(d=>{
 }).catch(e=>notify(e.message))
 window.onpageshow=e=>{if(e.persisted)location.reload()}
 
-if($('headline')){
-const banners=[
- [$('headline').textContent,$('copy').innerHTML,'Me interesa','portabilidad'],
- ['Calcula tu recarga','Elige un monto de referencia.<br>Consulta cuánto pagarías con tu descuento.','Calcular','recargas'],
- ['Beneficios de Grupo AVASA','40% para empleados activos.<br>100% para becarios vigentes.','Ver beneficios','beneficios'],
- ['¿Quieres una línea nueva?','Registra tu interés con Llave Digital.<br>Consulta tu folio en Mi Onex.','Conocer más','nueva']
-]
-const dots=[...document.querySelectorAll('.pages button')].slice(1)
-let slide=0,rotation
-function showSlide(n){
- slide=(n+4)%4
- const [title,copy,label,id]=banners[slide]
- $('headline').textContent=title
- $('copy').innerHTML=copy
- $('action').textContent=label
- $('action').href=path(id)
- dots.forEach((b,i)=>b.setAttribute('aria-current',String(i===slide)))
-}
-function rotate(on){
- clearInterval(rotation)
- rotation=on?setInterval(()=>showSlide(slide+1),7500):null
- $('play').textContent=on?'Ⅱ':'▶'
- $('play').setAttribute('aria-label',on?'Pausar carrusel':'Reproducir carrusel')
-}
-function choose(i){rotate(false);showSlide(i)}
-dots.forEach((b,i)=>b.onclick=()=>choose(i))
-$('prev').onclick=()=>choose(slide-1)
-$('next').onclick=()=>choose(slide+1)
-$('play').onclick=()=>rotate(!rotation)
-showSlide(0)
-rotate(!matchMedia('(prefers-reduced-motion: reduce)').matches)
-document.querySelector('.stage').onfocusin=()=>rotate(false)
-}
 document.querySelector('.strip button').onclick=e=>e.currentTarget.parentElement.hidden=true
 const finder=$('find'),results=$('results')
 const clean=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim()
@@ -196,3 +196,16 @@ function closeMenus(target){
 }
 document.addEventListener('click',e=>closeMenus(e.target))
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenus(null)})
+if($('shipping')){
+ const f=document.querySelector('form[data-service]')
+ const refresh=()=>{
+ const physical=f.elements.sim.value==='SIM física'
+ for(const id of ['shipping','device']){
+ $(id).disabled=$(id).hidden=id==='shipping'?!physical:physical
+ }
+ $('fee').textContent=physical?'Envío de SIM física · $130 MXN':'eSIM · Sin envío ($0 MXN)'
+ }
+ if(sessionStorage.getItem('onex.sim')==='eSIM')f.elements.sim.value='eSIM'
+ f.elements.sim.onchange=()=>{sessionStorage.setItem('onex.sim',f.elements.sim.value);refresh()}
+ refresh()
+}

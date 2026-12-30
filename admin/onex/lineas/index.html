@@ -1,0 +1,124 @@
+<!doctype html><html lang="es-MX"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Líneas Onex | Administración de Grupo AVASA</title>
+<style>*{box-sizing:border-box}body{margin:auto;padding:4vw;max-width:1150px;background:#f2f6fc;font:16px/1.5 Arial;color:#10365e}a{color:#0657ab}form,article{background:white;padding:20px;border-radius:14px;margin:12px 0;display:flex;align-items:center;gap:14px;flex-wrap:wrap}label:first-child,article b{flex:1;min-width:155px}input,button{font:inherit;border:1px solid #b4cbe4;border-radius:7px;padding:10px}input:not([type=checkbox]){display:block;width:110px}input[name=nombre]{width:100%}button{cursor:pointer;color:white;background:#04549b}#status{font-weight:bold}small{color:#39637d}</style>
+<a href="/admin/">← Administración de Grupo AVASA</a> · <a href="/onexmobile/paquetes/">Ver página pública</a> · <a href="/admin/onex/">Editar paquetes</a>
+<style>article{display:block;overflow-wrap:anywhere}form{background:#eef6ff;padding:14px}select,input:not([type=checkbox]){font:inherit;width:100%;max-width:270px;padding:9px}label{max-width:100%}button:disabled{opacity:.45}summary{cursor:pointer;font-weight:bold}details{margin:18px 0}#status{position:sticky;top:0;background:#fff;padding:12px;z-index:2}</style>
+<h1>Onex Mobile · Líneas y solicitudes</h1><p>Registros internos de prelanzamiento. Estos cambios no activan servicios en la red, generan envíos ni realizan cobros.</p>
+<p id="status" role="status">Validando acceso…</p><a id="access" hidden href="/digital/?portal=admin">Entrar como administrador</a>
+<div id="panel" hidden><button id="lines">Líneas</button> <button id="requests">Solicitudes</button>
+<form id="filter"><label>Buscar por número<input name="numero" inputmode="numeric" pattern="[0-9]{1,10}" maxlength="10"></label><button>Buscar</button></form>
+<h2 id="title"></h2><div id="results"></div><button id="prev">Anterior</button> <button id="next">Siguiente</button></div>
+<script>
+const mx=n=>Number(n).toLocaleString('es-MX',{style:'currency',currency:'MXN'})
+function addNode(parent,tag,value,cls=''){
+ const el=document.createElement(tag);el.textContent=value;el.className=cls;parent.append(el);return el
+}
+function historyOnex(box,l){
+ const rows=[...l.onex_recargas].sort((a,b)=>b.creado.localeCompare(a.creado))
+ const list=addNode(box,'details','')
+ addNode(list,'summary','Historial de recargas ('+rows.length+')')
+ if(!rows.length)addNode(list,'p','Aún no hay recargas registradas.')
+ for(const x of rows)addNode(list,'p',new Date(x.creado).toLocaleString('es-MX')+' · '+x.concepto+' · '+mx(x.importe)+' de valor nominal')
+}
+function showLines(lines){
+ const root=document.getElementById('myLines')
+ if(!root)return
+ root.replaceChildren()
+ if(!lines.length){addNode(root,'p','Todavía no tienes líneas vinculadas.');addNode(root,'a','Solicitar una línea →','btn').href='/onexmobile/linea-nueva/';return}
+ const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Ciudad_Juarez'}).format(new Date())
+ for(const l of lines){
+ const card=addNode(root,'article','','accountLine')
+ addNode(card,'h3',l.numero+' · '+l.sim+' · '+l.estado)
+ const grid=addNode(card,'div','','grid')
+ const expired=l.vence&&l.vence<today
+ for(const [name,v] of [['Saldo registrado',mx(l.saldo)],['Datos disponibles',(expired||l.estado!=='Activa'?0:l.gb)+' GB'],[l.paquete||'Sin paquete',l.vence?(expired?'Venció ':'Hasta ')+l.vence.split('-').reverse().join('/'):'Sin vigencia']]){
+ const tile=addNode(grid,'div','')
+ addNode(tile,'small',name);addNode(tile,'strong',v)
+ }
+ addNode(card,'p','Actualizado el '+new Date(l.actualizado).toLocaleString('es-MX'))
+ historyOnex(card,l)
+ }
+}
+
+const $=id=>document.getElementById(id)
+let view='lines',page=0,numero='',seq=0
+async function call(op,params){
+ const token=sessionStorage.getItem('avasa.portal.v1')
+ if(!token)throw Error('Se requiere una cuenta administradora.')
+ const r=await fetch('https://qslrledujufeeltimwec.supabase.co/functions/v1/avasa-onex',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({op,...params})})
+ if(!r.ok)throw Error(r.status===409?'No se guardó. Comprueba si el número ya existe o actualiza la lista y revisa los datos.':'No se pudo completar la operación. Verifica la sesión y los datos.')
+ return r.json()
+}
+function form(box,op,base,markup,label,transform){
+ const f=addNode(box,'form','')
+ f.innerHTML=markup
+ const btn=addNode(f,'button',label)
+ f.onsubmit=async e=>{
+ e.preventDefault()
+ const data=Object.fromEntries(new FormData(f))
+ if(transform)transform(data)
+ if(!confirm(label+' en el registro interno de Onex Mobile?'))return
+ btn.disabled=true
+ try{
+ await call(op,{...base,...data})
+ if(op==='assign'){view='lines';numero=data.numero;page=0;$('filter').elements.numero.value=numero}
+ await refresh('Cambios guardados. ')
+ }catch(err){$('status').textContent=err.message;btn.disabled=false}
+ }
+ return f
+}
+const sim='<label>SIM<select name="sim"><option>SIM física</option><option>eSIM</option></select></label>'
+function request(box,x){
+ addNode(box,'h3',x.servicio+' · '+x.estado)
+ addNode(box,'p',[x.folio,new Date(x.creado).toLocaleString('es-MX'),x.linea,x.paquete,x.monto?mx(x.monto):''].filter(Boolean).join(' · '))
+ const d=x.datos||{}
+ addNode(box,'p',[d.nombre,d.correo,d.contacto,d.operador,d.modalidad,d.sim,d.modelo,d.sim?'Envío '+mx(x.envio):''].filter(Boolean).join(' · '))
+ if(d.ciudad){const detail=addNode(box,'details','');addNode(detail,'summary','Ver ubicación');addNode(detail,'p',[d.calle,d.colonia,d.cp,d.ciudad,d.estado].filter(Boolean).join(', '))}
+ if(x.servicio!=='Recarga'&&x.estado!=='Línea registrada'){
+ const f=form(box,'assign',{folio:x.folio},'<label>Número de la línea<input name="numero" required pattern="[0-9]{10}" maxlength="10"></label>'+sim,'Vincular línea a la cuenta solicitante')
+ if(x.linea){f.elements.numero.value=x.linea;f.elements.numero.readOnly=true}
+ if(d.sim){f.elements.sim.value=d.sim;f.elements.sim.disabled=true}
+ }
+ if(x.estado==='Recibida')form(box,'review',{folio:x.folio},'','Marcar en revisión')
+}
+function line(box,x,plans){
+ const base={id:x.id,version:x.version}
+ addNode(box,'h3',[x.numero,x.onex_solicitudes?.nombre,x.sim,x.estado].filter(Boolean).join(' · '))
+ addNode(box,'p',[mx(x.saldo),x.gb+' GB',x.paquete,x.vence?'Vence '+x.vence:''].filter(Boolean).join(' · '))
+ const edit=addNode(box,'details','');addNode(edit,'summary','Editar línea y corregir saldos')
+ addNode(edit,'p','Las correcciones no se registran como recargas. Si hay GB, indica paquete y vigencia.')
+ const f=form(edit,'edit',base,sim+'<label>Estado<select name="estado"><option>Activa</option><option>Suspendida</option><option>Baja</option></select></label><label>Saldo MXN<input type="number" name="saldo" min="0" step=".01" required></label><label>GB disponibles<input name="gb" type="number" min="0" step=".01" required></label><label>Paquete<input name="paquete" maxlength="80"></label><label>Vigencia hasta<input type="date" name="vence"></label>','Guardar cambios',d=>{d.gb=+d.gb;d.saldo=+d.saldo})
+ for(const key of ['estado','saldo','gb','paquete','vence','sim'])f.elements[key].value=x[key]??''
+ if(x.estado==='Activa'){
+ const credit=addNode(box,'details','');addNode(credit,'summary','Registrar recarga')
+ addNode(credit,'p','Una recarga de saldo suma el importe nominal. Un paquete reemplaza los GB y la vigencia actuales desde hoy, sin modificar el saldo.')
+ const c=form(credit,'credit',base,'<label>Tipo de recarga<select name="plan"><option value="">Abono de saldo</option></select></label><label>Importe MXN<input name="importe" type="number" min=".01" required step=".01"></label>','Registrar recarga',d=>{d.importe=+d.importe||0;d.revision=plans.find(p=>p.id===d.plan)?.version})
+ for(const p of plans)c.elements.plan.add(new Option(p.nombre+' · '+p.gb+' GB · '+p.dias+' días · '+mx(p.precio),p.id))
+ c.elements.plan.onchange=()=>c.elements.importe.disabled=!!c.elements.plan.value
+ }
+ historyOnex(box,x)
+}
+async function refresh(msg=''){
+ const n=++seq
+ $('results').replaceChildren()
+ $('status').textContent='Consultando…'
+ try{
+ const r=await call('manage',{view,page,numero})
+ if(n!==seq)return
+ $('panel').hidden=false;$('access').hidden=true
+ $('filter').hidden=view!=='lines'
+ $('title').textContent=(view==='lines'?'Líneas':'Solicitudes')+' · Página '+(page+1)
+ $('prev').disabled=!page;$('next').disabled=r.items.length<25
+ for(const x of r.items){
+ const box=addNode($('results'),'article','')
+ if(view==='lines')line(box,x,r.plans);else request(box,x)
+ }
+ $('status').textContent=msg+(r.items.length?'Registros en esta página · '+r.items.length:'Sin registros.')
+ }catch(e){$('status').textContent=e.message;$('access').hidden=false;$('panel').hidden=true}
+}
+for(const v of ['lines','requests'])$(v).onclick=()=>{view=v;page=0;numero='';$('filter').reset();refresh()}
+$('filter').onsubmit=e=>{e.preventDefault();numero=e.target.elements.numero.value;page=0;refresh()}
+$('prev').onclick=()=>{page--;refresh()}
+$('next').onclick=()=>{page++;refresh()}
+window.onpageshow=e=>{if(e.persisted)location.reload()}
+refresh()
+</script></html>
