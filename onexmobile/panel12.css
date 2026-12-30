@@ -1,0 +1,28 @@
+
+#cuenta .wrap8{max-width:1160px}
+#cuenta .hero12{background:radial-gradient(circle at 96% 0,#099dc7,transparent 52%),linear-gradient(125deg,#063974,#005eac);color:white;padding:clamp(22px,4vw,42px);border-radius:28px;text-align:left;box-shadow:0 15px 35px #04508a20}
+#cuenta .hero12 h2{color:white;text-align:left;margin:6px 0 26px;font-size:clamp(24px,4vw,36px);letter-spacing:-.035em}
+.metrics12,.quick12,.panels12{display:grid;gap:14px}
+.metrics12{grid-template-columns:repeat(3,minmax(0,1fr))}
+.metrics12>div{background:#ffffff15;border:1px solid #ffffff38;border-radius:19px;padding:18px}
+#cuenta .metrics12 strong{display:block;font-size:clamp(24px,3vw,36px);color:white;margin:4px 0;overflow-wrap:anywhere}
+.hero12 small,.metrics12 span{font-size:14px;color:#ebfbff}
+.bar12{height:7px;border-radius:7px;background:#ffffff38;margin:12px 0;overflow:hidden}
+.bar12 i{display:block;height:100%;background:#6cffe3}
+.quick12{grid-template-columns:repeat(3,minmax(0,1fr));margin:20px 0}
+#cuenta .quick12 button,#cuenta .alerts12 button{background:white;border:1px solid #bbd9f5;border-radius:15px;padding:15px;font-weight:650}
+#cuenta .quick12 button:first-child,#cuenta .quick12 button:hover{background:#0564b7;color:white}
+.panels12{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);margin-bottom:16px}
+#cuenta .panels12 article,#cuenta .chart12{margin:0;text-align:left;padding:clamp(16px,2.3vw,28px)}
+#cuenta .chart12 select{color:#084684;background:#edf7ff;width:100%;font-weight:650;border:0}
+.alerts12 h3{margin:0 0 14px}
+.alerts12 p{padding:11px 14px;background:#eef8ff;border-left:4px solid #078bd0;border-radius:6px;font-size:14px;overflow-wrap:anywhere}
+.bars12{display:flex;gap:5px;align-items:end;height:158px;margin:10px 0 16px;border-bottom:1px solid #c4deef}
+.bars12>div{flex:1;text-align:center;font-size:12px;min-width:0}
+.bars12 b{font-size:clamp(10px,1.1vw,13px);overflow-wrap:anywhere}
+.bars12 i{display:block;background:linear-gradient(#30c7eb,#1264be);border-radius:8px 8px 0 0;margin:5px auto;width:70%;max-width:60px;border-bottom:2px solid #0060ac}
+.bars12>div:last-child i{background:#00978f}
+.ring12{width:152px;aspect-ratio:1;margin:18px auto;display:grid;place-items:center;border-radius:50%;background:conic-gradient(#0079ca var(--arc),#daefff 0)}
+.ring12 b{display:grid;place-items:center;background:white;border-radius:50%;width:76%;aspect-ratio:1;font-size:26px}
+@media(max-width:760px){.panels12,.metrics12{grid-template-columns:minmax(0,1fr)}.quick12{grid-template-columns:1fr 1fr;gap:8px}#cuenta .quick12 button{font-size:14px;padding:12px 6px}.metrics12>div{padding:13px}.metrics12{gap:8px}.metrics12 span{font-size:12px}}
+@media(prefers-reduced-motion:no-preference){.bars12 i,.bar12 i{animation:grow12 .45s ease-out;transform-origin:bottom}@keyframes grow12{from{transform:scaleY(.05)}}}
