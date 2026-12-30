@@ -17,6 +17,7 @@ function showLines(lines){
  const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Ciudad_Juarez'}).format(new Date())
  for(const l of lines){
  const card=addNode(root,'article','','accountLine')
+ if(l.nombre_cliente)addNode(card,'b',l.nombre_cliente)
  addNode(card,'h3',l.numero+' · '+l.sim+' · '+l.estado)
  const grid=addNode(card,'div','','grid')
  const expired=l.vence&&l.vence<today
@@ -25,6 +26,19 @@ function showLines(lines){
  addNode(tile,'small',name);addNode(tile,'strong',v)
  }
  addNode(card,'p','Actualizado el '+new Date(l.actualizado).toLocaleString('es-MX'))
+ const reload=addNode(card,'a','Recargar esta línea →','btn')
+ reload.href='/onexmobile/recargas/'
+ reload.onclick=()=>sessionStorage.setItem('onex.topup',l.numero)
+ const parcel=addNode(card,'div','','parcel')
+ addNode(parcel,'b','Seguimiento de '+l.sim+' · '+(l.logistica||'Sin actualización'))
+ if(l.guia&&l.sim==='SIM física'){
+ addNode(parcel,'p',l.paqueteria+' · Guía '+l.guia)
+ const copy=addNode(parcel,'button','Copiar guía')
+ copy.onclick=async()=>{try{await navigator.clipboard.writeText(l.guia);copy.textContent='Guía copiada'}catch{copy.textContent='Selecciona el número para copiarlo'}}
+ }
+ const steps=addNode(parcel,'ol','')
+ for(const ev of l.seguimiento||[])addNode(steps,'li',ev.texto+' · '+new Date(ev.fecha).toLocaleString('es-MX'))
+ addNode(parcel,'small','El equipo de Onex actualiza el seguimiento manualmente.')
  historyOnex(card,l)
  }
 }
@@ -130,6 +144,7 @@ function render(d){
  $('cuenta').hidden=page!=='mionex'
  $('profile').textContent='Llave Digital · '+d.descuento+'% de descuento en recargas'
  $('admin').hidden=!d.admin
+ if($('hello'))$('hello').textContent=d.nombre?'Hola, '+d.nombre:'Mi Onex'
  showLines(d.lineas||[])
  cards('items',d.items)
  quote()
@@ -159,7 +174,7 @@ for(const f of document.forms){
   }catch(e){notify(e.message)}finally{btn.disabled=false}
  }
 }
-$('admin').onclick=async()=>{try{cards('reviews',(await api('review')).items,true)}catch(e){notify(e.message)}}
+$('admin').onclick=()=>location.assign('/admin/onex/lineas/')
 $('exit').onclick=async()=>{
  const employee=sessionStorage.getItem(keys[0])
  try{await fetch(base+(employee?'portal-avasa':'avasa-talento'),{method:'POST',headers:{Authorization:'Bearer '+token(),'Content-Type':'application/json'},body:JSON.stringify({op:employee?'logout':'exit'})})}
@@ -208,4 +223,10 @@ if($('shipping')){
  if(sessionStorage.getItem('onex.sim')==='eSIM')f.elements.sim.value='eSIM'
  f.elements.sim.onchange=()=>{sessionStorage.setItem('onex.sim',f.elements.sim.value);refresh()}
  refresh()
+}
+
+if(page==='recargas'){
+ const n=sessionStorage.getItem('onex.topup')
+ sessionStorage.removeItem('onex.topup')
+ if(n&&/^\d{10}$/.test(n))document.querySelector('input[name=linea]').value=n
 }

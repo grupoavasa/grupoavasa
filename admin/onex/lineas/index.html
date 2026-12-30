@@ -60,30 +60,50 @@ function form(box,op,base,markup,label,transform){
  btn.disabled=true
  try{
  await call(op,{...base,...data})
- if(op==='assign'){view='lines';numero=data.numero;page=0;$('filter').elements.numero.value=numero}
+ if(op==='approve'){view='lines';numero=data.numero;page=0;$('filter').elements.numero.value=numero}
  await refresh('Cambios guardados. ')
  }catch(err){$('status').textContent=err.message;btn.disabled=false}
  }
  return f
 }
 const sim='<label>SIM<select name="sim"><option>SIM física</option><option>eSIM</option></select></label>'
-function request(box,x){
+const shipping='<fieldset><legend>Envío de SIM física</legend><label>Paquetería<input name="paqueteria" maxlength="70"></label><label>Número de guía<input name="guia" maxlength="90"></label></fieldset>'
+function pair(f){
+ const a=f.elements.paqueteria,b=f.elements.guia
+ function validate(){
+ const required=!!(a.value.trim()||b.value.trim()||['Guía registrada','En tránsito','En reparto','Entregada'].includes(f.elements.etapa?.value))
+ a.required=b.required=required
+ }
+ f.addEventListener('input',validate);validate()
+}
+function request(box,x,plans){
  addNode(box,'h3',x.servicio+' · '+x.estado)
  addNode(box,'p',[x.folio,new Date(x.creado).toLocaleString('es-MX'),x.linea,x.paquete,x.monto?mx(x.monto):''].filter(Boolean).join(' · '))
  const d=x.datos||{}
  addNode(box,'p',[d.nombre,d.correo,d.contacto,d.operador,d.modalidad,d.sim,d.modelo,d.sim?'Envío '+mx(x.envio):''].filter(Boolean).join(' · '))
  if(d.ciudad){const detail=addNode(box,'details','');addNode(detail,'summary','Ver ubicación');addNode(detail,'p',[d.calle,d.colonia,d.cp,d.ciudad,d.estado].filter(Boolean).join(', '))}
- if(x.servicio!=='Recarga'&&x.estado!=='Línea registrada'){
- const f=form(box,'assign',{folio:x.folio},'<label>Número de la línea<input name="numero" required pattern="[0-9]{10}" maxlength="10"></label>'+sim,'Vincular línea a la cuenta solicitante')
+ if(x.servicio!=='Recarga'&&['Recibida','En revisión'].includes(x.estado)){
+ addNode(box,'p','La vigencia comienza al aprobar. Puedes agregar la guía ahora o después en Líneas.')
+ const f=form(box,'approve',{folio:x.folio},'<label>Número de la línea<input name="numero" required pattern="[0-9]{10}" maxlength="10"></label>'+sim+'<label>Paquete inicial<select required name="plan"><option value="">Elegir paquete</option></select></label>'+shipping,'Aprobar y asignar línea',data=>data.revision=plans.find(p=>p.id===data.plan)?.version)
+ for(const p of plans)f.elements.plan.add(new Option(p.nombre+' · '+p.gb+' GB · '+p.dias+' días',p.id))
+ pair(f)
  if(x.linea){f.elements.numero.value=x.linea;f.elements.numero.readOnly=true}
  if(d.sim){f.elements.sim.value=d.sim;f.elements.sim.disabled=true}
+ const toggle=()=>{const field=f.querySelector('fieldset');field.disabled=field.hidden=f.elements.sim.value==='eSIM'};f.elements.sim.onchange=toggle;toggle()
  }
  if(x.estado==='Recibida')form(box,'review',{folio:x.folio},'','Marcar en revisión')
 }
 function line(box,x,plans){
  const base={id:x.id,version:x.version}
- addNode(box,'h3',[x.numero,x.onex_solicitudes?.nombre,x.sim,x.estado].filter(Boolean).join(' · '))
+ addNode(box,'h3',[x.numero,x.nombre_cliente||x.onex_solicitudes?.nombre,x.sim,x.estado].filter(Boolean).join(' · '))
  addNode(box,'p',[mx(x.saldo),x.gb+' GB',x.paquete,x.vence?'Vence '+x.vence:''].filter(Boolean).join(' · '))
+ const track=addNode(box,'details','')
+ addNode(track,'summary','Seguimiento de SIM · '+(x.logistica||'Registrar entrega'))
+ const physical=x.sim==='SIM física'
+ const tf=form(track,'track',base,'<label>Estado de entrega<select name="etapa"></select></label>'+(physical?shipping:''),'Guardar seguimiento')
+ for(const item of physical?['En preparación','Guía registrada','En tránsito','En reparto','Entregada','Incidencia']:['Preparación digital','eSIM enviada','Incidencia'])tf.elements.etapa.add(new Option(item,item,false,item===x.logistica))
+ if(physical){tf.elements.paqueteria.value=x.paqueteria||'';tf.elements.guia.value=x.guia||'';pair(tf)}
+ for(const ev of x.seguimiento||[])addNode(track,'p',new Date(ev.fecha).toLocaleString('es-MX')+' · '+ev.texto)
  const edit=addNode(box,'details','');addNode(edit,'summary','Editar línea y corregir saldos')
  addNode(edit,'p','Las correcciones no se registran como recargas. Si hay GB, indica paquete y vigencia.')
  const f=form(edit,'edit',base,sim+'<label>Estado<select name="estado"><option>Activa</option><option>Suspendida</option><option>Baja</option></select></label><label>Saldo MXN<input type="number" name="saldo" min="0" step=".01" required></label><label>GB disponibles<input name="gb" type="number" min="0" step=".01" required></label><label>Paquete<input name="paquete" maxlength="80"></label><label>Vigencia hasta<input type="date" name="vence"></label>','Guardar cambios',d=>{d.gb=+d.gb;d.saldo=+d.saldo})
@@ -110,7 +130,7 @@ async function refresh(msg=''){
  $('prev').disabled=!page;$('next').disabled=r.items.length<25
  for(const x of r.items){
  const box=addNode($('results'),'article','')
- if(view==='lines')line(box,x,r.plans);else request(box,x)
+ if(view==='lines')line(box,x,r.plans);else request(box,x,r.plans)
  }
  $('status').textContent=msg+(r.items.length?'Registros en esta página · '+r.items.length:'Sin registros.')
  }catch(e){$('status').textContent=e.message;$('access').hidden=false;$('panel').hidden=true}
