@@ -41,6 +41,45 @@ async function badge(x,c){
  line(x.vigente?'Escanea el QR para consultar la vigencia':'CREDENCIAL SUSPENDIDA',42,647,30,'white')
  line('grupoavasa.mx',806,647,28,'white')
 }
+function clabeValida(c){
+return /^\d{18}$/.test(c)&&!/^0+$/.test(c)&&[...c].reduce((s,n,i)=>s+Number(n)*[3,7,1][i%3]%10,0)%10===0
+}
+function bancaria(target,box,x,bank){
+ const wrap=document.createElement('div'),folio=x.folio,op=(accion,extra={},files)=>call('banco',{accion,folio,version:bank.version,...extra},files)
+ wrap.className='mont'
+ wrap.innerHTML='<h3>Tesorería · Transferencia bancaria</h3><p>Titular requerido: <b>'+h(x.nombre)+'</b></p><p>'+(bank.estado?'CLABE •••• '+h(bank.ultimos)+' · '+h(bank.estado):'Sin cuenta registrada')+'</p>'
+ if(bank.propia&&bank.activo){
+ wrap.innerHTML+='<details><summary>'+ (bank.estado?'Cambiar cuenta':'Registrar cuenta')+'</summary><p>Solo una cuenta activa a nombre del estudiante. Si cambias los datos, Tesorería deberá validarlos otra vez.</p><form autocomplete="off"><label>CLABE de 18 dígitos<input name="clave" inputmode="numeric" maxlength="18" pattern="[0-9]{18}" required></label><label>Confirmar CLABE<input name="repetir" inputmode="numeric" maxlength="18" required></label><label>Constancia bancaria en PDF · hasta 5 MB<input type="file" name="archivo" accept="application/pdf" required></label><p>Presenta únicamente banco, nombre del estudiante y CLABE. Oculta saldos y movimientos. Nunca compartas NIP, contraseñas o códigos.</p><label><input type="checkbox" required> Con mi madre, padre o tutor confirmo la titularidad y autorizamos el uso de estos datos para verificar la cuenta y recibir la beca conforme al <a href="/fundacion/becas/privacidad/" target="_blank" rel="noopener">aviso de privacidad</a>.</label><button>Enviar a revisión</button></form></details>'
+ }
+ if(!bank.activo)wrap.innerHTML+='<p>La captura de cuentas aún no está habilitada. No envíes datos por correo ni mensajería.</p>'
+ if(admin&&bank.responsable){
+ if(!bank.activo)wrap.innerHTML+='<button type="button" data-op="activar">Habilitar captura del programa</button>'
+ if(bank.version&&!bank.propia)wrap.innerHTML+='<p>Coteja la constancia y confirma con el banco la titularidad y el estado de la cuenta antes de validar.</p><button type="button" data-op="consultar">Mostrar CLABE 30 s</button> <button type="button" data-op="constancia">Descargar constancia</button> <button type="button" data-op="validar">Confirmar validación bancaria</button> <button type="button" data-op="rechazar">Rechazar cuenta</button>'
+ }
+ const msg=document.createElement('output');wrap.append(msg);target.querySelectorAll('h3')[1].after(wrap)
+ const form=wrap.querySelector('form')
+ if(form)form.onsubmit=async e=>{
+ e.preventDefault();e.stopPropagation()
+ const c=form.elements.clave.value,b=form.querySelector('button')
+ if(c!==form.elements.repetir.value||!clabeValida(c)){msg.textContent='Comprueba los 18 dígitos, el dígito de control y que ambas CLABE coincidan.';return}
+ b.disabled=true
+ try{await op('registrar',{clabe:c,acepto:true},{constancia:form.elements.archivo.files[0]});form.reset();await details(box)}
+ catch(err){msg.textContent=err.message;b.disabled=false}
+ }
+ for(const b of wrap.querySelectorAll('[data-op]'))b.onclick=async()=>{
+ const act=b.dataset.op
+ const prompts={activar:'¿Confirmas que la institución aprobó el aviso de privacidad y la captura de datos bancarios para todo el programa?',validar:'¿Cotejaste la constancia y confirmaste con el banco que la CLABE corresponde a una cuenta activa exclusivamente a nombre de '+x.nombre+'?',rechazar:'¿Rechazar esta cuenta y solicitar una corrección?'}
+ if(prompts[act]&&!confirm(prompts[act]))return
+ b.disabled=true
+ try{
+ const r=await op(act,{confirmo:true})
+ if(act==='consultar'){msg.textContent=r.clabe;setTimeout(()=>msg.textContent='',30000)}
+ else if(act==='constancia'){const a=document.createElement('a');a.href=URL.createObjectURL(r);a.download='Constancia-'+folio+'.pdf';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
+ else await details(box)
+ }catch(err){msg.textContent=err.message}finally{b.disabled=false}
+ }
+}
+
 async function details(box){
  const folio=box.dataset.ref,target=box.querySelector('.panelbody')
  target.textContent='Consultando…'
@@ -48,12 +87,13 @@ async function details(box){
  const {x,pagos}=await call('perfil',{folio})
  if(!target.isConnected)return
  if(!x.codigo){target.innerHTML='<img width="144" alt="Fotografía de la solicitud" src="data:image/jpeg;base64,'+h(x.foto_jpg)+'">';return}
+ const bank=await call('banco',{accion:'estado',folio}).catch(()=>({estado:'Consulta no disponible'}))
  const months=p=>new Date(p.mes+'T12:00:00').toLocaleDateString('es-MX',{month:'long',year:'numeric'})
  const total=pagos.filter(p=>p.estado==='Pagado').reduce((t,p)=>t+p.monto,0)
- target.innerHTML='<h3>Credencial · '+(x.vigente?'Vigente':'Suspendida')+'</h3><canvas aria-label="Credencial de becario"></canvas><div class="tools">'+(x.vigente?'<button data-download disabled>Descargar PDF</button>':'')+(admin?'<button data-action="'+(x.vigente?'suspender':'reactivar')+'">'+(x.vigente?'Suspender':'Reactivar')+'</button><button data-action="renovar">Renovar QR</button>':'')+'</div><output></output><h3>Pagos mensuales</h3><p>Total registrado como pagado · <b>$'+total.toLocaleString('es-MX')+' MXN</b></p>'+(pagos.map((p,i)=>'<div class="mont"><strong>'+h(months(p))+' · $3,500 MXN</strong><br>'+h(p.estado)+' · '+h(p.fecha)+'<br>'+h(p.nota)+(p.estado==='Pagado'?' <button type="button" data-recibo="'+i+'">Descargar comprobante</button>':'')+(admin?' <button data-edit="'+i+'">Editar</button>':'')+'</div>').join('')||'<p>Aún no hay pagos registrados.</p>')+(admin?'<form data-payment><h3>Registrar mensualidad</h3><label>Mes del apoyo<input name="mes" type="month" required></label><label>Estatus<select name="estado"><option>Programado</option><option>Pagado</option><option>Cancelado</option></select></label><label>Fecha prevista o efectiva<input type="date" name="fecha" required></label><label>Nota visible para el becario<input name="nota" maxlength="180" placeholder="Sin datos bancarios"></label><p>Este registro no transfiere dinero.</p><button>Guardar mensualidad</button><output></output></form>':'')
+ target.innerHTML='<h3>Credencial · '+(x.vigente?'Vigente':'Suspendida')+'</h3><canvas aria-label="Credencial de becario"></canvas><div class="tools">'+(x.vigente?'<button data-download disabled>Descargar PDF</button>':'')+(admin?'<button data-action="'+(x.vigente?'suspender':'reactivar')+'">'+(x.vigente?'Suspender':'Reactivar')+'</button><button data-action="renovar">Renovar QR</button>':'')+'</div><output></output><h3>Pagos bimestrales</h3><p>Total registrado como pagado · <b>$'+total.toLocaleString('es-MX')+' MXN</b></p>'+(pagos.map((p,i)=>'<div class="mont"><strong>'+h(months(p))+' · $'+Number(p.monto).toLocaleString('es-MX')+' MXN'+(p.monto===3500?' · condiciones anteriores':' · bimestre')+'</strong><br>'+h(p.estado)+' · '+h(p.fecha)+'<br>'+h(p.nota)+(p.estado==='Pagado'?' <button type="button" data-recibo="'+i+'">Descargar comprobante</button>':'')+(admin&&bank.responsable&&p.estado!=='Pagado'?' <button type="button" data-edit="'+i+'">Editar</button>':'')+'</div>').join('')||'<p>Aún no hay pagos registrados.</p>')+(admin&&bank.responsable?'<form data-payment><h3>Registrar bimestre</h3><label>Primer mes del bimestre<input name="mes" type="month" required></label><label>Estatus<select name="estado"><option>Programado</option><option>Pagado</option><option>Cancelado</option></select></label><label>Fecha prevista o efectiva<input type="date" name="fecha" required></label><label>Nota visible para el becario<input name="nota" maxlength="180" placeholder="Sin datos bancarios"></label><p>Seis apoyos de $1,000 MXN, cada dos meses. Solo se permiten pagos con cuenta verificada. Este registro no transfiere dinero.</p><button>Guardar bimestre</button><output></output></form>':'')
  if(!admin){
  const heading=target.querySelectorAll('h3')[1]
- if(box.dataset.tab==='pagos'){while(target.firstChild!==heading)target.firstChild.remove();return}
+ if(box.dataset.tab==='pagos'){while(target.firstChild!==heading)target.firstChild.remove()}
  if(box.dataset.tab==='tarjeta'){while(heading.nextSibling)heading.nextSibling.remove();heading.remove()}
  }
  for(const btn of target.querySelectorAll('[data-recibo]'))btn.onclick=()=>{
@@ -63,7 +103,9 @@ async function details(box){
  const body=['FUNDACIÓN AVASA','Beca Leona Vicario · Comprobante de registro interno','Folio '+folio,'Periodo '+p.mes,'Fecha '+p.fecha,'Monto '+Number(p.monto).toLocaleString('es-MX',{style:'currency',currency:'MXN'}),'Estado '+p.estado,'Este registro no acredita una transferencia bancaria.'].join('\r\n')
  a.href=URL.createObjectURL(new Blob([body],{type:'text/plain;charset=utf-8'}));a.download='Comprobante-'+folio+'-'+p.mes+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)
  }
- const out=target.querySelector('output'),form=target.querySelector('form')
+ const out=target.querySelector('output'),form=target.querySelector('form[data-payment]')
+ if(admin||box.dataset.tab==='pagos')bancaria(target,box,x,bank)
+ if(!admin&&box.dataset.tab==='pagos')return
  for(const b of target.querySelectorAll('[data-action]'))b.onclick=async()=>{
  if(!confirm('¿Confirmar '+b.textContent+' para '+folio+'?'+(b.dataset.action==='renovar'?' El QR anterior dejará de funcionar.':'')))return
  b.disabled=true;try{await call('gestion',{folio,accion:b.dataset.action});await details(box)}catch(e){out.textContent=e.message;b.disabled=false}}
@@ -71,9 +113,11 @@ async function details(box){
  if(form)form.onsubmit=async e=>{
  e.preventDefault();e.stopPropagation()
  const v=Object.fromEntries(new FormData(form)),p=pagos.find(p=>p.mes===v.mes+'-01')
- if(!confirm((p?'Actualizar '+p.estado+' a ':'Registrar ')+v.estado+' · '+v.mes+' · $3,500 MXN para '+folio+'?'))return
+ if(p?.monto===3500&&v.estado!=='Cancelado'){form.querySelector('output').textContent='Registro anterior protegido. Revisa la carta original antes de cualquier cambio.';return}
+ if(v.estado!=='Cancelado'&&bank.estado!=='Verificada'){form.querySelector('output').textContent='Primero verifica la cuenta bancaria.';return}
+ if(!confirm((p?'Actualizar '+p.estado+' a ':'Registrar ')+v.estado+' · '+v.mes+' · $'+Number(p?.monto||1000).toLocaleString('es-MX')+' MXN para '+folio+'?'))return
  const b=form.querySelector('button');b.disabled=true
- try{await call('gestion',{folio,accion:'pago',...v,version:p?.actualizado});await details(box)}catch(err){form.querySelector('output').textContent=err.message;b.disabled=false}
+ try{await call('gestion',{folio,accion:'pago',cuenta:bank.version,...v,version:p?.actualizado});await details(box)}catch(err){form.querySelector('output').textContent=err.message;b.disabled=false}
  }
  const c=target.querySelector('canvas');await badge(x,c)
  const dl=target.querySelector('[data-download]')
@@ -99,7 +143,7 @@ async function call(op,fields={},files=null){
  }
  }
  const r=await fetch('https://qslrledujufeeltimwec.supabase.co/functions/v1/avasa-leona',{method:'POST',headers:{Authorization:'Bearer '+token,...(files?{}:{'Content-Type':'application/json'})},body:files?form:payload,cache:'no-store'})
- const data=r.ok&&op==='archivo'?await r.blob():await r.json()
+ const data=r.ok&&(op==='archivo'||(op==='banco'&&fields.accion==='constancia'))?await r.blob():await r.json()
  if(token!==session())throw Error('Cambió la sesión. Actualiza la página.')
  if(!r.ok)throw Error(data.error||'No se pudo completar la operación.')
  return data
@@ -152,7 +196,7 @@ function student(d){
  if(active!=='inicio'){root.innerHTML='<h2>Aún no tienes una solicitud</h2><p>Inicia el registro en Mi solicitud.</p><a href="/fundacion/becas/anterior/">Ver mi solicitud anterior</a>';return}
  root.textContent='Comprobando disponibilidad…'
  const n=++generation
- publicData('cupo=1').then(r=>{if(n!==generation||active!=='inicio')return;if(r.aprobadas>=780)root.textContent='Registro cerrado. Las 780 plazas han sido asignadas.';else wizard()}).catch(()=>root.textContent='No se pudo consultar el cupo. Recarga la página.');return
+ publicData('cupo=1').then(r=>{if(n!==generation||active!=='inicio')return;wizard()}).catch(()=>root.textContent='No se pudo consultar el cupo. Recarga la página.');return
  }
  if(active==='perfil'){root.innerHTML='<h2>Mis datos</h2>'+profile(x);return}
  if(active==='archivos'){root.innerHTML='<h2>Mis documentos</h2>'+documents(x);return}
@@ -171,7 +215,7 @@ async function load(note=''){
  if(n!==generation)return
  if(!admin)return student(d)
  rows=d.rows
- root.innerHTML='<h2>Beca Leona Vicario</h2><p><b>$3,500 MXN mensuales</b> · Secundaria y preparatoria públicas · 12 mensualidades. La inscripción fue declarada por el solicitante. El orden prioriza menor ingreso familiar, más dependientes y registro más antiguo. Verifica escuela, documentos y representación antes de aprobar.</p><p role="status">'+h(note)+'</p><form id="lvBuscar"><label>Estado<select name="estado">'+['Pendiente','Aprobada','Rechazada','Todas'].map(t=>'<option '+(t===estado?'selected':'')+'>'+t+'</option>').join('')+'</select></label><label>Folio<input name="folio" maxlength="25" value="'+h(folio)+'"></label><label>Entidad<select name="entidad">'+opts(estados)+'</select></label><label>Escuela<input name="escuela" value="'+h(escuela)+'"></label><button>Consultar</button></form><p>Solicitudes encontradas · '+d.count+'</p>'+d.rows.map(card).join('')+(start?'<button data-page="-20">Anterior</button>':'')+(start+20<d.count?'<button data-page="20">Siguiente</button>':'')
+ root.innerHTML='<h2>Beca Leona Vicario</h2><p><b>$1,000 MXN cada dos meses</b> · Secundaria y preparatoria públicas · 6 bimestres · 500 becas. La inscripción fue declarada por el solicitante. El orden prioriza menor ingreso familiar, más dependientes y registro más antiguo. Verifica escuela, documentos y representación antes de aprobar.</p><p role="status">'+h(note)+'</p><form id="lvBuscar"><label>Estado<select name="estado">'+['Pendiente','Aprobada','Rechazada','Todas'].map(t=>'<option '+(t===estado?'selected':'')+'>'+t+'</option>').join('')+'</select></label><label>Folio<input name="folio" maxlength="25" value="'+h(folio)+'"></label><label>Entidad<select name="entidad">'+opts(estados)+'</select></label><label>Escuela<input name="escuela" value="'+h(escuela)+'"></label><button>Consultar</button></form><p>Solicitudes encontradas · '+d.count+'</p>'+d.rows.map(card).join('')+(start?'<button data-page="-20">Anterior</button>':'')+(start+20<d.count?'<button data-page="20">Siguiente</button>':'')
  root.querySelector('[name=entidad]').value=entidad
  }catch(e){if(n===generation)root.innerHTML='<p>'+h(e.message)+'</p><button data-refresh>Reintentar</button> '+(!admin?'<a href="'+login+'">Iniciar sesión</a>':'')}
 }
@@ -234,7 +278,7 @@ root.onsubmit=async e=>{
  if(decision==='Aprobada'){
  const x=rows.find(r=>r.folio===id)
  out.textContent='Generando carta de aceptación y registrando sello…'
- await window.issueAVDocument({asunto:'Carta de aceptación · Beca Leona Vicario',destinatario:x.nombre,cuerpo:'Fundación AVASA confirma la aprobación de tu solicitud '+id+' para la Beca Leona Vicario en escuela pública.\nInstitución educativa: '+x.escuela+'\nEl apoyo aprobado es de $3,500.00 MXN mensuales durante 12 meses ($42,000 MXN en total). Esta carta acredita la aceptación de tu solicitud y no constituye un comprobante de pago.\nConserva este documento y consulta tu cuenta de AVASA Digital para dar seguimiento a tu beca.',emitirBeca:(carta,sello,revision)=>call('resolver',{folio:id,estado:decision,respuesta:v.respuesta.trim()||'Tu beca fue aprobada. Descarga tu carta de aceptación.',sello,revision},{carta})})
+ await window.issueAVDocument({asunto:'Carta de aceptación · Beca Leona Vicario',destinatario:x.nombre,cuerpo:'Fundación AVASA confirma la aprobación de tu solicitud '+id+' para la Beca Leona Vicario en escuela pública.\nInstitución educativa: '+x.escuela+'\nEl apoyo aprobado es de $1,000.00 MXN cada dos meses durante 12 meses ($6,000 MXN en total). Tesorería realizará las transferencias solo a una cuenta verificada a tu nombre. Esta carta acredita la aceptación de tu solicitud y no constituye un comprobante de pago.\nConserva este documento y consulta tu cuenta de AVASA Digital para dar seguimiento a tu beca.',emitirBeca:(carta,sello,revision)=>call('resolver',{folio:id,estado:decision,respuesta:v.respuesta.trim()||'Tu beca fue aprobada. Descarga tu carta de aceptación.',sello,revision},{carta})})
  }else if(id)d=await call('resolver',{folio:id,estado:decision,respuesta:v.respuesta})
  else{
  const files={}
@@ -248,9 +292,9 @@ root.onsubmit=async e=>{
 if(admin){new MutationObserver(()=>{if(document.getElementById('work').hidden){generation++;root.replaceChildren()}}).observe(document.getElementById('work'),{attributes:true,attributeFilter:['hidden']});new MutationObserver(()=>{if(root.hidden||document.getElementById('work').hidden){generation++;root.replaceChildren()}else load()}).observe(root,{attributes:true,attributeFilter:['hidden']});window.addEventListener('hashchange',()=>{if(location.hash!=='#leona'){generation++;root.replaceChildren()}});if(!root.hidden)load()}
 else if(by('plazas')){
  const tick=()=>publicData('cupo=1').then(r=>{
- const libre=780-r.aprobadas;by('plazas').textContent=libre+' de 780 plazas disponibles'
+ const libre=500-r.aprobadas;by('plazas').textContent=libre+' de 500 plazas disponibles'
  document.querySelector('progress').value=libre
- if(!libre){by('start').removeAttribute('href');by('start').textContent='Registro cerrado'}
+ if(!libre)by('plazas').textContent='500 becas asignadas. Puedes enviar tu solicitud, sin garantía de apoyo.'
  }).catch(()=>by('plazas').textContent='Cupo no disponible. Vuelve a consultar.')
  tick();setInterval(tick,60000)
 }else{
