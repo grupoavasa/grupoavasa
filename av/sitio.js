@@ -21,10 +21,11 @@ function groupLinks(links){
 function link(l){return '<a href="'+esc(l.url)+'" '+(l.url===path?'aria-current="page"':'')+'>'+esc(l.label)+' <span>↗</span></a>'}
 function feature(p){return !p||!(p.title||p.text||p.cta)?'':'<div class="notice"><div><strong>'+esc(p.title)+'</strong><div>'+esc(p.text)+'</div></div>'+(p.cta?link({url:p.url,label:p.cta}):'')+'</div>'}
 function refresh(){
+ const selected=root.querySelector('[data-open][aria-expanded="true"]')?.dataset.open||'all'
  const groups=groupLinks(config.links)
  $('#groups').innerHTML=groups.slice(0,5).map(([n],i)=>'<button data-open="'+i+'" aria-expanded="false">'+esc(n)+'　⌄</button>').join('')
  $('#notice').innerHTML=feature(config.pages[path])
- if(!$('#tray').hidden&&!$('#q').value)show('all')
+ if(!$('#tray').hidden&&!$('#q').value)show(groups[Number(selected)]?selected:'all')
 }
 function close(){ $('#tray').hidden=true;root.querySelectorAll('[data-open]').forEach(b=>b.setAttribute('aria-expanded','false')) }
 function show(key){
@@ -60,7 +61,7 @@ async function mount(){
  try{
  const r=await api('read');revision=r.revision
  config={pages:r.contenido.pages||{},links:r.contenido.links?.length?r.contenido.links:defaults}
- refresh()
+ if(r.contenido.links?.length||r.contenido.pages?.[path])refresh()
  if(editor){
 const target=document.getElementById('app')
 if(document.querySelector('#publish'))initEdit()
