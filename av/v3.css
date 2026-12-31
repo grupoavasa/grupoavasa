@@ -1,0 +1,22 @@
+@media screen{
+body[data-page]{background:linear-gradient(160deg,#e6efee,#f9f7f1 620px);min-height:100vh}
+body[data-page] .layout main .hero,.lvapp .lvintro,.av-shell .av-hero{background:radial-gradient(circle at 92% 125%,transparent 21%,#ffffff25 21.2%,transparent 21.5%,transparent 29%,#ffffff22 29.4%,transparent 29.7%),linear-gradient(118deg,#052c40,#076c60);color:white;border-radius:22px;padding:clamp(23px,4vw,52px);border-bottom:4px solid #eac282}
+body[data-page] .hero h1,.lvapp .lvintro h1,.av-shell .av-hero h1{font:normal clamp(33px,4vw,56px)/1.06 Georgia,serif;letter-spacing:-.035em;color:white;margin:14px 0}
+body[data-page] .box,.lvapp .lvbox,.lvapp .lvcard,.av-shell .av-shortcuts a,#work .panel,.av-unificado .columns article{border:1px solid #d9e6e3;border-radius:18px;box-shadow:0 8px 28px #082f4008}
+body[data-page] a.box,.av-shell .av-shortcuts a,.lvapp .lvtiles>a{border-top:3px solid #0c756b;transition:border-color .18s,box-shadow .18s}
+body[data-page] a.box:hover,.av-shell .av-shortcuts a:hover,.lvapp .lvtiles>a:hover{border-color:#bd9050;box-shadow:0 8px 24px #082f4015}
+body[data-page] main h2,.lvapp .lvbox h2,#work h2{font:500 clamp(24px,3vw,32px)/1.2 Georgia,serif;letter-spacing:-.02em}
+body[data-page] #menu{background:#fff;border-radius:18px;padding:12px;align-self:start;border:1px solid #dbe7e4}
+body[data-page] #menu a.active{background:#063d48;color:white}body[data-page] input[type=checkbox]{width:auto}
+.pass3{color:#fff;padding:24px;min-width:0;overflow-wrap:anywhere;border-radius:20px;background:radial-gradient(ellipse at 110% 0,#08877d,transparent 66%),#062f42;border-bottom:5px solid #edc685}
+.pass3 small,.pass3 a{color:#ffda9f}.pass3 img{display:block;background:white;max-width:100%;height:auto;padding:9px;border-radius:10px;margin:16px 0}
+.bar3{padding:10px 0}.bar3 progress{height:14px;display:block}
+.av-shell .av-utilities,#work .quickrow{display:flex;gap:10px;flex-wrap:wrap;margin:17px 0}.av-shell .av-utilities a,#work .quickrow>a{padding:12px 16px;border-radius:12px;background:#e0f1ed;color:#045750;text-decoration:none;font-weight:650}
+.av-unificado:not(.dark) .inicioDigital{background:linear-gradient(115deg,#082f40,#075858);color:white}.av-unificado:not(.dark) .inicioDigital h2{color:white}.av-unificado .inicioDigital .accesos a{border-radius:12px}
+.av-unificado .panorama h1{letter-spacing:-.05em}.av-unificado .panorama a,.av-unificado .projects article,.av-unificado .news article{border-radius:17px}
+.av-unificado .fund .intro{border-bottom:4px solid #eac282}.av-unificado .fund .intro h1{letter-spacing:-.04em}
+.v3promo{display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin:20px auto;padding:22px;border-radius:16px;background:#083749;color:white;max-width:1140px}.v3promo a{color:#f7d49b;font-weight:bold}
+@media(min-width:950px){body[data-page] #menu{position:sticky;top:12px;max-height:94vh;overflow:auto}}
+@media(max-width:620px){body[data-page] #menu{padding:5px}.lvapp .lvtiles{grid-template-columns:repeat(2,minmax(0,1fr))}.lvapp .lvtiles>a,.lvapp .lvcard{padding:13px;overflow-wrap:anywhere}.lvapp .lvcard strong{font-size:17px}.av-shell .av-utilities a{flex:1 1 42%}}
+}
+@media print{#fields3,#find3,#report3,.record3{display:none!important}}

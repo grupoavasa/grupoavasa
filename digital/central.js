@@ -198,7 +198,7 @@ function open(d){
  if(param.get('servicio')==='atencion'&&(d.empleados||d.vacantes)){location.replace('/atencion/#solicitud');return}
  const available=['admin','empleados','vacantes'].filter(k=>d[k]===true)
  if(ui?.file&&!target&&available.length){ui.records(d);return}
- if(!target&&available.length&&(ui?.home||param.get('vista')==='login'||!param.has('servicio')&&!param.has('vista'))){const back=param.get('volver');location.replace(back==='transparencia'?'/transparencia/?solicitar=1#cuenta':["tesoreria/nomina","admin/tesoreria","becas/familias","digital/inicio","digital/identidad","digital/aplicaciones","digital/seguridad","digital/certificados","digital/avisos","beneficios","talento","tutores","comunidad","convenios","admin/plataformas","digital/estado"].includes(back)?'/'+back+'/':'/digital/inicio/');return}
+ if(!target&&available.length&&(ui?.home||param.get('vista')==='login'||!param.has('servicio')&&!param.has('vista'))){const back=param.get('volver');location.replace(back==='transparencia'?'/transparencia/?solicitar=1#cuenta':["digital/wallet","digital/personal","admin/control","fundacion/programas","tesoreria/nomina","admin/tesoreria","becas/familias","digital/inicio","digital/identidad","digital/aplicaciones","digital/seguridad","digital/certificados","digital/avisos","beneficios","talento","tutores","comunidad","convenios","admin/plataformas","digital/estado"].includes(back)?'/'+back+'/':'/digital/inicio/');return}
  const next=target||available[0]
  if(next&&available.includes(next)){
  const suffix=target&&/^#[a-z]{1,28}$/.test(location.hash)&&location.hash!=='#ingresar'?location.hash:''

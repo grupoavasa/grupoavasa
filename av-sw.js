@@ -1,4 +1,4 @@
-const cacheName='avasa-static-v2'
+const cacheName='avasa-static-v3'
 self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(cacheName);await c.add('/digital/app/');await self.skipWaiting()})()))
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()))
 self.addEventListener('fetch',e=>{
@@ -8,3 +8,6 @@ self.addEventListener('fetch',e=>{
  if(e.request.mode==='navigate'){e.respondWith(fetch(e.request).catch(()=>new Response('<html lang="es"><meta charset="utf-8"><title>AVASA Digital</title><h1>Sin conexión</h1><p>Vuelve a conectarte para consultar tu información.</p><a href="/digital/app/">Volver a los portales</a></html>',{headers:{'Content-Type':'text/html;charset=utf-8','Cache-Control':'no-store'}})));return}
  if(['/av/icon192.png','/av/icon512.png','/logo.webp'].includes(u.pathname)&&!u.search)e.respondWith(caches.open(cacheName).then(async c=>(await c.match(e.request))||fetch(e.request).then(r=>{if(r.ok)c.put(e.request,r.clone());return r})))
 })
+
+self.addEventListener('push',ev=>ev.waitUntil(self.registration.showNotification('AVASA Digital',{body:'Nuevo aviso público. Consulta el buzón.',tag:'avasa-general',icon:'/av/icon192.png'})))
+self.addEventListener('notificationclick',ev=>{ev.notification.close();ev.waitUntil(self.clients.openWindow('/digital/avisos/'))})

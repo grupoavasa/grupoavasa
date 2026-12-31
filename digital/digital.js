@@ -689,7 +689,7 @@ async function refresh(){
  const icons={contratos:'M6 3h8l4 4v14H6z M14 3v5h4 M9 12h6 M9 16h4',credencial:'M2 5h20v14H2z M6 10a2 2 0 1 0 4 0a2 2 0 1 0-4 0 M5 16q3-5 6 0 M14 10h5 M14 14h4',tramites:'M4 5h16v16H4z M8 3v4 M16 3v4 M4 10h16 M9 15l2 2 4-4',asistencia:'M21 12a9 9 0 1 0-18 0a9 9 0 1 0 18 0 M12 7v5l4 2'}
  const tabs={contratos:'Contratos',credencial:'Credencial',tramites:'Solicitudes',asistencia:'Asistencia'}
  view.querySelector('.av-id span').textContent='Empleados  /  '+(s.today?date(s.today):'Mi jornada')
- const tools=[['/tesoreria/nomina/','Mi nómina y recibos'],['/tesoreria/','Tesorería AVASA'],['/digital/app/','App AVASA Digital'],['/fundacion/becas/privacidad/#nomina','Privacidad de nómina'],['#expediente','Avisos y expediente'],['/empleados/gestion/#solicitudes','Seguimiento de solicitudes'],['/empleados/gestion/#cuenta','Mi cuenta'],['/credencial/','Validar credencial']]
+ const tools=[['/digital/personal/','Calendario y vacaciones'],['/digital/wallet/','AVASA Wallet'],['/tesoreria/nomina/','Mi nómina y recibos'],['/tesoreria/','Tesorería AVASA'],['/digital/app/','App AVASA Digital'],['/fundacion/becas/privacidad/#nomina','Privacidad de nómina'],['#expediente','Avisos y expediente'],['/empleados/gestion/#solicitudes','Seguimiento de solicitudes'],['/empleados/gestion/#cuenta','Mi cuenta'],['/credencial/','Validar credencial']]
  if(s.rh)tools.push(['/admin/rh/','Recursos Humanos'])
  if(s.dir)tools.push(['/admin/direccion/','Dirección'])
  if(s.it)tools.push(['/admin/tecnologia/','Tecnología'])

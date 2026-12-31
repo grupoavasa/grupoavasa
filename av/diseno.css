@@ -1,3 +1,4 @@
+@import url("/av/v3.css?v=300");
 /* Grupo AVASA · Ciudad Juárez */
 @media screen {
 html[data-vista]{--petroleo:#082f40;--pino:#00665c;--bronce:#e9bc7a;--lino:#f6f5ee;--borde:#dce4e0;--sombra:0 14px 38px #052e3d0c;--serif:Georgia,'Times New Roman',serif;--sans:system-ui,-apple-system,sans-serif}
@@ -183,4 +184,4 @@ html[data-pagina="biblioteca"]{--foto:url("/torre-ambar-14/restaurante.webp")}
 html[data-pagina="verificar"]{--foto:url("/aurora-residencial/club.webp")}
 html[data-pagina="universidad"]{--foto:url("/torre-ambar-14/alberca.webp")}
 html[data-pagina="fundacion/becas/anterior"]{--foto:url("/torre-ambar-14/torre.webp")}
-@media print{.ruta-av{display:none!important}}
+@media print{.ruta-av{display:none!important}}@media screen{#work .quickrow a:hover{background:#bce4d9}#work .quickrow a[href="/admin/plataformas/"]{background:#063d48;color:white}}
