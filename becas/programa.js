@@ -90,15 +90,30 @@ async function payroll(){
  let offset=0,empleado=''
  const fmt=n=>Number(n).toLocaleString('es-MX',{style:'currency',currency:'MXN'})
  async function render(msg=''){
- const {rows,personas,director,count}=await api('lista',{offset,empleado},'nomina')
+ const {rows,personas,director,count,cuentas=[]}=await api('lista',{offset,empleado},'nomina')
  const name=p=>p?'#'+p.numero+' · '+p.nombre:'Personal'
  const opts=all=>personas.filter(p=>all||p.activo).map(p=>'<option value="'+e(p.id)+'">'+e(name(p))+'</option>').join('')
  app.innerHTML=intro(director?'Nómina de personal':'Mis pagos de nómina','Tesorería AVASA · MXN')+'<output role="status">'+e(msg)+'</output>'+
+ block(director?'Revisión de cuentas':'Mi cuenta bancaria',
+ (cuentas.filter(x=>!empleado||empleado===x.empleado).map(x=>'<article><b>'+e(name(personas.find(p=>p.id===x.empleado)))+'</b><p>•••• '+e(x.ultimos)+' · '+e(x.estado)+' · '+date(x.revision||x.aceptado)+'</p>'+(director?'<div data-owner="'+e(x.empleado)+'" data-version="'+e(x.version)+'"><button data-bank="archivo">Constancia PDF</button><button data-bank="mostrar">Ver CLABE 30 s</button><output></output>'+(x.estado==='En revisión'?'<button data-bank="verificarCuenta">Confirmar titularidad</button><button data-bank="rechazarCuenta">Rechazar</button>':'')+'</div>':x.estado==='Rechazada'?'Revisa la titularidad y envía una constancia actualizada.':'')+'</article>').join('')||'Sin cuenta registrada.')+
+ (director?'<p>Contrasta la constancia y confirma con el banco que la cuenta esté activa y a nombre del empleado. Solo se admite una cuenta verificada para registrar pagos de quienes ya la enviaron.</p>':'<details><summary>Registrar o cambiar mi CLABE</summary><p>Usa una cuenta activa a tu nombre. Oculta saldos y movimientos. Deja visibles banco, titular y CLABE. Cada cambio requiere nueva revisión.</p><form data-act="enviarCuenta" autocomplete="off"><label>CLABE de 18 dígitos<input required name="clabe" pattern="[0-9]{18}" maxlength="18" inputmode="numeric"></label><label>Repite la CLABE<input required name="repite" maxlength="18" inputmode="numeric"></label><label>Constancia bancaria en PDF · máximo 5 MB<input required name="pdf" type="file" accept="application/pdf"></label><label><input required type="checkbox" name="acepto"> Soy titular y autorizo expresamente el tratamiento y cotejo de mis datos bancarios con el banco para gestionar mi nómina según el '+privacy+'.</label><button>Enviar a Dirección General</button></form></details>'))+
  (director?block('Preparar nómina','<p>Registra los importes del cálculo autorizado. La transferencia se hace en el banco. Aquí se registra después de comprobarla.</p><form data-act="crear"><label>Empleado<select required name="empleado"><option value="">Selecciona</option>'+opts(false)+'</select></label><div class="lvtiles"><label>Desde<input required type="date" name="inicio"></label><label>Hasta<input required type="date" name="fin"></label><label>Percepciones<input required type="number" step=".01" min=".01" name="percepciones"></label><label>Deducciones<input required type="number" step=".01" min="0" value="0" name="deducciones"></label></div><output id="neto"></output><button>Preparar registro</button></form>'):'')+
  block('Historial · '+count,(director?'<label>Filtrar por empleado<select id="filtro"><option value="">Todos</option>'+opts(true)+'</select></label>':'')+
  (rows.map(r=>'<article><div><small>GRUPO AVASA · NÓMINA · '+e(r.estado)+'</small><h3>'+e(name(personas.find(p=>p.id===r.empleado)))+'</h3><p>'+date(r.inicio)+' — '+date(r.fin)+'</p>'+grid(card('Percepciones',fmt(r.percepciones))+card('Deducciones',fmt(r.deducciones))+card('Neto',fmt(r.neto)))+(r.fecha?'<p>Transferencia registrada el '+date(r.fecha)+' · Referencia '+e(r.referencia)+'</p><p>Comprobante interno · No sustituye el CFDI de nómina.</p>':'')+'</div>'+
  (r.fecha?'<button data-print>Imprimir recibo</button>':director&&r.estado==='Preparada'?'<details><summary>Registrar transferencia o cancelar</summary><form data-act="pagar" data-id="'+e(r.id)+'"><label>Fecha de transferencia<input type="date" name="fecha" required></label><label>Referencia bancaria única, sin CLABE<input name="referencia" required pattern="[A-Za-z0-9\\-]{5,60}"></label><label><input type="checkbox" required name="confirmado"> Comprobé en el banco el destinatario y el importe neto.</label><button>Registrar como pagada</button></form><form data-act="cancelar" data-id="'+e(r.id)+'"><button>Cancelar registro</button></form></details>':'')+'</article>').join('')||'Sin registros.')+
  (offset?'<button data-next="-40">Anterior</button>':'')+(offset+40<count?'<button data-next="40">Siguiente</button>':''))+privacy
+ for(const b of app.querySelectorAll('[data-bank]'))b.onclick=async()=>{
+ const op=b.dataset.bank,wrap=b.parentElement,out=wrap.querySelector('output')
+ if(op==='verificarCuenta'&&!confirm('¿Cotejaste la constancia y confirmaste con el banco la titularidad del empleado y que la cuenta esté activa?'))return
+ if(op==='rechazarCuenta'&&!confirm('¿Rechazar esta cuenta?'))return
+ b.disabled=true
+ try{
+ const r=await api(op,{empleado:wrap.dataset.owner,version:wrap.dataset.version,confirmado:op==='verificarCuenta'},'nomina')
+ if(op==='archivo')download(r,'Constancia-nomina.pdf')
+ else if(op==='mostrar'){out.textContent=r.clave;const clear=()=>out.textContent='';setTimeout(clear,30000);window.addEventListener('pagehide',clear,{once:true});document.addEventListener('visibilitychange',clear,{once:true})}
+ else await refresh('Revisión registrada.')
+ }catch(err){alert(err.message)}finally{b.disabled=false}
+ }
  const filtro=app.querySelector('#filtro')
  if(filtro){filtro.value=empleado;filtro.onchange=()=>{empleado=filtro.value;offset=0;refresh()}}
  for(const b of app.querySelectorAll('[data-next]'))b.onclick=()=>{offset+=Number(b.dataset.next);refresh()}
@@ -107,6 +122,13 @@ async function payroll(){
  app.onsubmit=async ev=>{
  ev.preventDefault()
  const t=ev.target,v=Object.fromEntries(new FormData(t)),op=t.dataset.act,b=t.querySelector('button')
+ if(op==='enviarCuenta'){
+ if(v.clabe!==v.repite||!/^\d{18}$/.test(v.clabe)||/^0+$/.test(v.clabe)||[...v.clabe].reduce((s,n,i)=>s+Number(n)*[3,7,1][i%3]%10,0)%10)return alert('Verifica la CLABE y su confirmación.')
+ if(v.pdf.size>5242880||v.pdf.type!=='application/pdf')return alert('Adjunta un PDF de hasta 5 MB.')
+ b.disabled=true
+ try{await api(op,{clabe:v.clabe,acepto:v.acepto==='on'},'nomina',v.pdf);t.reset();await refresh('Cuenta enviada a revisión.');app.scrollIntoView()}catch(err){alert(err.message);b.disabled=false}
+ return
+ }
  if(!confirm(op==='cancelar'?'¿Cancelar el registro pendiente?':op==='pagar'?'¿Registrar la transferencia ya realizada? El registro quedará cerrado.':'¿Preparar la nómina de este periodo?'))return
  b.disabled=true
  try{await api(op,{...v,id:t.dataset.id,confirmado:v.confirmado==='on',referencia:v.referencia?.trim().toUpperCase()},'nomina');offset=0;empleado='';await refresh('Registro actualizado.');app.scrollIntoView()}
