@@ -1,0 +1,10 @@
+(()=>{async function rpc(fn,b,token){const headers={'Content-Type':'application/json',apikey:'sb_publishable_uUTnClUbPVYk63IUDdhSdw_CntAtszW'};if(token)headers.Authorization='Bearer '+token
+const r=await fetch('https://qslrledujufeeltimwec.supabase.co/rest/v1/rpc/'+fn,{method:'POST',headers,body:JSON.stringify({b}),cache:'no-store'});const j=await r.json();if(!r.ok)throw Error(j.code);return j}
+const host=document.createElement('details');host.className='box';host.innerHTML='<summary>Proveedores · propuestas públicas</summary><div></div>'
+const area=host.querySelector('div'),e=v=>String(v).replace(/[&<>"']/g,x=>'&#'+x.charCodeAt(0)+';')
+let offset=0
+async function read(b={}){area.textContent='Consultando…';try{let rows=await rpc('av_proveedor_panel',{...b,offset},sessionStorage.getItem('avasa.portal.v1'));area.innerHTML=rows.slice(0,50).map(x=>'<article><h3>'+e(x.empresa)+'</h3>'+e(x.giro+' · '+x.ciudad+' · '+x.correo)+'<p>'+e(x.oferta)+'</p><small>'+e(x.id+' · '+new Date(x.creado).toLocaleString('es-MX'))+'</small><label>Estado<select data-id="'+e(x.id)+'">'+['Recibida','En revisión','Contactada','Archivada'].map(v=>'<option '+(x.estado===v?'selected':'')+'>'+v+'</option>').join('')+'</select></label></article>').join('')+(rows.length?'':'Sin solicitudes.')+(offset?'<button data-m="-50">Anterior</button>':'')+(rows.length>50?'<button data-m="50">Siguiente</button>':'')}catch{area.textContent='No se pudo consultar la bandeja. Revisa tu sesión de Dirección General.'}}
+host.ontoggle=()=>{if(host.open)read()};area.onchange=ev=>read({id:ev.target.dataset.id,estado:ev.target.value});area.onclick=ev=>{if(ev.target.dataset.m){offset+=Number(ev.target.dataset.m);read()}}
+const main=document.querySelector('main'),mount=()=>{if(main.querySelector('form')&&!host.isConnected)main.querySelector('h2').after(host)}
+new MutationObserver(mount).observe(main,{childList:true});mount()
+})()
