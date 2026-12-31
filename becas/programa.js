@@ -84,8 +84,41 @@ window.LVStudent=student
 
 if(!app)return
 const params=new URLSearchParams(location.search)
+async function payroll(){
+ const privacy=a('/fundacion/becas/privacidad/#nomina','Privacidad de nómina')
+ if(!token()){app.innerHTML=intro('Mi nómina','Tesorería AVASA')+block('Acceso de personal',login()+' · '+privacy);return}
+ let offset=0,empleado=''
+ const fmt=n=>Number(n).toLocaleString('es-MX',{style:'currency',currency:'MXN'})
+ async function render(msg=''){
+ const {rows,personas,director,count}=await api('lista',{offset,empleado},'nomina')
+ const name=p=>p?'#'+p.numero+' · '+p.nombre:'Personal'
+ const opts=all=>personas.filter(p=>all||p.activo).map(p=>'<option value="'+e(p.id)+'">'+e(name(p))+'</option>').join('')
+ app.innerHTML=intro(director?'Nómina de personal':'Mis pagos de nómina','Tesorería AVASA · MXN')+'<output role="status">'+e(msg)+'</output>'+
+ (director?block('Preparar nómina','<p>Registra los importes del cálculo autorizado. La transferencia se hace en el banco. Aquí se registra después de comprobarla.</p><form data-act="crear"><label>Empleado<select required name="empleado"><option value="">Selecciona</option>'+opts(false)+'</select></label><div class="lvtiles"><label>Desde<input required type="date" name="inicio"></label><label>Hasta<input required type="date" name="fin"></label><label>Percepciones<input required type="number" step=".01" min=".01" name="percepciones"></label><label>Deducciones<input required type="number" step=".01" min="0" value="0" name="deducciones"></label></div><output id="neto"></output><button>Preparar registro</button></form>'):'')+
+ block('Historial · '+count,(director?'<label>Filtrar por empleado<select id="filtro"><option value="">Todos</option>'+opts(true)+'</select></label>':'')+
+ (rows.map(r=>'<article><div><small>GRUPO AVASA · NÓMINA · '+e(r.estado)+'</small><h3>'+e(name(personas.find(p=>p.id===r.empleado)))+'</h3><p>'+date(r.inicio)+' — '+date(r.fin)+'</p>'+grid(card('Percepciones',fmt(r.percepciones))+card('Deducciones',fmt(r.deducciones))+card('Neto',fmt(r.neto)))+(r.fecha?'<p>Transferencia registrada el '+date(r.fecha)+' · Referencia '+e(r.referencia)+'</p><p>Comprobante interno · No sustituye el CFDI de nómina.</p>':'')+'</div>'+
+ (r.fecha?'<button data-print>Imprimir recibo</button>':director&&r.estado==='Preparada'?'<details><summary>Registrar transferencia o cancelar</summary><form data-act="pagar" data-id="'+e(r.id)+'"><label>Fecha de transferencia<input type="date" name="fecha" required></label><label>Referencia bancaria única, sin CLABE<input name="referencia" required pattern="[A-Za-z0-9\\-]{5,60}"></label><label><input type="checkbox" required name="confirmado"> Comprobé en el banco el destinatario y el importe neto.</label><button>Registrar como pagada</button></form><form data-act="cancelar" data-id="'+e(r.id)+'"><button>Cancelar registro</button></form></details>':'')+'</article>').join('')||'Sin registros.')+
+ (offset?'<button data-next="-40">Anterior</button>':'')+(offset+40<count?'<button data-next="40">Siguiente</button>':''))+privacy
+ const filtro=app.querySelector('#filtro')
+ if(filtro){filtro.value=empleado;filtro.onchange=()=>{empleado=filtro.value;offset=0;refresh()}}
+ for(const b of app.querySelectorAll('[data-next]'))b.onclick=()=>{offset+=Number(b.dataset.next);refresh()}
+ for(const b of app.querySelectorAll('[data-print]'))b.onclick=()=>{const d=b.previousElementSibling;d.classList.add('imprimir');window.print();d.classList.remove('imprimir')}
+ app.oninput=ev=>{const f=ev.target.form?.elements;if(f?.percepciones)app.querySelector('#neto').textContent='Neto · '+fmt(f.percepciones.value-f.deducciones.value)}
+ app.onsubmit=async ev=>{
+ ev.preventDefault()
+ const t=ev.target,v=Object.fromEntries(new FormData(t)),op=t.dataset.act,b=t.querySelector('button')
+ if(!confirm(op==='cancelar'?'¿Cancelar el registro pendiente?':op==='pagar'?'¿Registrar la transferencia ya realizada? El registro quedará cerrado.':'¿Preparar la nómina de este periodo?'))return
+ b.disabled=true
+ try{await api(op,{...v,id:t.dataset.id,confirmado:v.confirmado==='on',referencia:v.referencia?.trim().toUpperCase()},'nomina');offset=0;empleado='';await refresh('Registro actualizado.');app.scrollIntoView()}
+ catch(err){alert(err.message);b.disabled=false}
+ }
+ }
+ async function refresh(m){try{await render(m)}catch(err){app.innerHTML=block('Nómina',e(err.message)+' '+login())}}
+ await refresh()
+}
 async function portal(msg=''){
  try{
+ if(page==='tesoreria/nomina')return await payroll()
  const {events:ev,cupo}=await api('publico')
  const pages={
  'becas/resultados':['Consulta privada','Los resultados están disponibles únicamente en la cuenta de la persona solicitante.','consulta'],
@@ -108,7 +141,7 @@ async function portal(msg=''){
  content=grid(card('Aprobadas',cupo.aprobadas)+card('Plazas restantes',500-cupo.aprobadas))+block('Solicitudes aprobadas por entidad','<p>Solo se publican grupos de cinco o más estudiantes. No se muestran nombres ni datos bancarios.</p>'+(data.filter(x=>+x.total>=5).map(x=>'<p>'+e(x.entidad)+' · '+e(x.total)+'</p><progress max="500" value="'+Number(x.total)+'"></progress>').join('')||'Todavía no hay grupos publicables.')+'<p>'+a('/transparencia/#becas','Ver mapa')+'</p>')
  }
  if(page==='tesoreria'){
- content=block('Transferencias bancarias','<p>El apoyo se entrega en seis pagos bimestrales de $1,000 MXN. Tesorería revisa la CLABE y confirma con el banco que la cuenta esté activa y a nombre del estudiante. No compartas tu NIP ni contraseñas.</p>'+a(home+'?vista=pagos','Cuenta y pagos'))+block('Calendario',events(ev,'Pago'))
+ content=grid(a('/tesoreria/nomina/','Nómina de empleados'))+block('Transferencias bancarias','<p>El apoyo se entrega en seis pagos bimestrales de $1,000 MXN. Tesorería revisa la CLABE y confirma con el banco que la cuenta esté activa y a nombre del estudiante. No compartas tu NIP ni contraseñas.</p>'+a(home+'?vista=pagos','Cuenta y pagos'))+block('Calendario',events(ev,'Pago'))
  const id=params.get('orden')
  if(id&&/^[0-9a-f-]{36}$/.test(id)){
  const {p}=await api('verificar',{id})
@@ -136,7 +169,7 @@ async function admin(ev,msg){
  '<form data-op="aviso"><input type="hidden" name="folio" value="'+e(x.folio)+'"><select name="tipo">'+opts(['Aviso','Lista de espera','Corrección solicitada','Reconocimiento'])+'</select><textarea placeholder="Mensaje privado para el estudiante" name="detalle" maxlength="800" required></textarea><button>Notificar al estudiante</button></form>'+
  d.items.filter(i=>i.folio===x.folio&&i.tipo!=='Invitación').map(i=>'<article><b>'+e(i.tipo)+' · '+e(i.estado)+'</b><p>'+e(i.detalle)+'</p>'+e(i.respuesta)+(i.archivo?'<button data-doc="'+e(i.id)+'">Consultar PDF</button>':'')+(i.estado==='Pendiente'?'<form data-op="resolver"><input type="hidden" name="id" value="'+e(i.id)+'"><input type="hidden" name="revision" value="'+e(i.revision)+'"><textarea name="detalle" placeholder="Respuesta al folio" maxlength="800" required></textarea>'+(i.tipo==='Representación'?'<label><input type="checkbox" name="autorizar"> Verifiqué identidad, autorización y parentesco. Conceder acceso al tutor.</label>':'')+'<button>Responder</button></form>':'')+'</article>').join('')+'</details>'
  }).join('')
- app.innerHTML=intro('Tesorería AVASA','Dirección General · Control de becas y seguimiento')+'<p role="status" id="mensaje">'+e(msg)+'</p>'+grid(['Órdenes preparadas','Pagos conciliados','Rechazos'].map((k,i)=>card(k,d.totales[i]+' · '+money(d.totales[i]*1000))).join(''))+
+ app.innerHTML=intro('Tesorería AVASA','Dirección General · Control de becas y seguimiento')+grid(a('/tesoreria/nomina/','Administrar nómina'))+'<p role="status" id="mensaje">'+e(msg)+'</p>'+grid(['Órdenes preparadas','Pagos conciliados','Rechazos'].map((k,i)=>card(k,d.totales[i]+' · '+money(d.totales[i]*1000))).join(''))+
  block('Mesa de atención',d.pendientes.map(i=>'<button data-folio="'+e(i.folio)+'">'+e(i.tipo)+' · '+e(i.folio)+'</button>').join(' ')||'Sin casos pendientes.')+
  block('Expedientes · '+d.count,'<form data-op="buscar"><label>Folio<input name="folio" value="'+e(folio)+'"></label><label>Estado<select name="estado"><option value="">Todos</option>'+opts(['Pendiente','Aprobada','Rechazada'])+'</select></label><button>Buscar</button></form>'+rows+(offset?'<button data-step="-40">Anterior</button>':'')+(offset+40<d.count?'<button data-step="40">Siguiente</button>':''))+
  block('Preparar órdenes','<p>Selecciona cuentas verificadas en los expedientes de esta página. Cada orden registra un pago programado. La transferencia se realiza en el banco.</p><form data-op="lote"><label>Primer mes del bimestre<input type="month" name="mes" required></label><label>Fecha prevista<input type="date" name="fecha" required></label><button>Preparar selección</button></form>')+
