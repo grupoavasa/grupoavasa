@@ -84,6 +84,48 @@ window.LVStudent=student
 
 if(!app)return
 const params=new URLSearchParams(location.search)
+const loteUI=block('Conciliación por lote','<p>Descarga la plantilla de órdenes preparadas en esta página. Compara cada pago con el comprobante bancario y completa el importe real en MXN, la fecha efectiva (AAAA-MM-DD) y la referencia. Conserva el identificador. No incluyas cuentas ni CLABE.</p><button type="button" id="plantilla3">Descargar plantilla CSV</button><label>Resultados del banco · hasta 100 registros<input type="file" id="lote3" accept=".csv,text/csv"></label><div id="prev3" aria-live="polite"></div>')
+function comparar3(text,pendientes,today){
+ const lines=text.trim().split(/\r?\n/),header=lines.shift()
+ if(header!=='orden,importe,fecha,referencia'||!lines.length||lines.length>100)throw Error('Usa las cuatro columnas de la plantilla, separadas por comas, y de 1 a 100 resultados.')
+ const refs=new Set(),ids=new Set()
+ return lines.map((line,i)=>{
+ const fields=line.split(',').map(x=>x.trim()),[id,importe,fecha,ref]=fields,o=pendientes.find(x=>x.id===id),referencia=ref?.toUpperCase()
+ const err=fields.length!==4?'Columnas incorrectas':!o?'Orden no preparada en esta página':ids.has(id)?'Orden repetida':!/^\d+(\.\d{1,2})?$/.test(importe)||Math.round(+importe*100)!==Math.round(o.total*100)?'Importe diferente':!/^\d{4}-\d\d-\d\d$/.test(fecha)||isNaN(Date.parse(fecha))||new Date(fecha).toISOString().slice(0,10)!==fecha||fecha>today?'Fecha inválida':!(/^[A-Z0-9][A-Z0-9-]{4,59}$/.test(referencia))?'Referencia inválida':refs.has(referencia)?'Referencia repetida':''
+ ids.add(id);refs.add(referencia)
+ return {o,id,fecha,referencia,err,line:i+2}
+ })
+}
+function lote3(pendientes,nomina,reload){
+ const file=app.querySelector('#lote3'),panel=app.querySelector('#prev3')
+ if(!file||!panel)return
+ app.querySelector('#plantilla3').onclick=()=>{
+ if(!pendientes.length)return alert('Sin órdenes preparadas en la página actual.')
+ download(new Blob(['orden,importe,fecha,referencia\r\n'+pendientes.map(o=>o.id+','+Number(o.total).toFixed(2)+',,').join('\r\n')],{type:'text/csv'}),'AVASA-ordenes.csv')
+ }
+ file.onchange=async()=>{
+ const attachment=file.files[0];panel.replaceChildren();if(!attachment)return
+ try{
+ if(attachment.size>65536)throw Error('El CSV debe pesar menos de 64 KB.')
+ const parsed=comparar3(await attachment.text(),pendientes,new Date().toLocaleDateString('sv-SE',{timeZone:'America/Ciudad_Juarez'}))
+ if(file.files[0]!==attachment)return
+ const failed=parsed.some(x=>x.err),total=parsed.reduce((a,x)=>a+Math.round(Number(x.o?.total||0)*100),0)/100
+ panel.innerHTML=parsed.map(x=>'<p>Fila '+x.line+' · '+e(x.o?.label)+' · '+e(x.err||Number(x.o.total).toFixed(2)+' MXN · '+x.fecha+' · '+x.referencia)+'</p>').join('')+(failed?'<strong>Corrige el archivo y vuelve a seleccionarlo. Sin cambios.</strong>':'<strong>Total · '+total.toFixed(2)+' MXN</strong><p>La comparación no verifica al titular ni envía dinero. Confirma cada transferencia en el banco.</p><button type="button">Registrar resultados cotejados</button>')
+ if(failed)return
+ panel.querySelector('button').onclick=async ev=>{
+ if(!confirm('¿Confirmas que verificaste los destinatarios y las '+parsed.length+' transferencias por '+total.toFixed(2)+' MXN en el banco? Los registros quedarán cerrados.'))return
+ ev.target.disabled=file.disabled=true
+ const rejected=[]
+ for(const x of parsed){
+ try{await api(nomina?'pagar':'conciliar',{id:x.id,fecha:x.fecha,referencia:x.referencia,folio:x.o.folio,confirmado:true},nomina?'nomina':'programa')}
+ catch{rejected.push(x.line)}
+ }
+ await reload('Resultados registrados · '+(parsed.length-rejected.length)+(rejected.length?'. Verifica el estado antes de reintentar las filas '+rejected.join(', '):''));window.scrollTo(0,0)
+ }
+ }catch(err){panel.textContent=err.message}
+ }
+}
+
 async function payroll(){
  const privacy=a('/fundacion/becas/privacidad/#nomina','Privacidad de nómina')
  if(!token()){app.innerHTML=intro('Mi nómina','Tesorería AVASA')+block('Acceso de personal',login()+' · '+privacy);return}
@@ -98,7 +140,7 @@ async function payroll(){
  (cuentas.filter(x=>!empleado||empleado===x.empleado).map(x=>'<article><b>'+e(name(personas.find(p=>p.id===x.empleado)))+'</b><p>•••• '+e(x.ultimos)+' · '+e(x.estado)+' · '+date(x.revision||x.aceptado)+'</p>'+(director?'<div data-owner="'+e(x.empleado)+'" data-version="'+e(x.version)+'"><button data-bank="archivo">Constancia PDF</button><button data-bank="mostrar">Ver CLABE 30 s</button><output></output>'+(x.estado==='En revisión'?'<button data-bank="verificarCuenta">Confirmar titularidad</button><button data-bank="rechazarCuenta">Rechazar</button>':'')+'</div>':x.estado==='Rechazada'?'Revisa la titularidad y envía una constancia actualizada.':'')+'</article>').join('')||'Sin cuenta registrada.')+
  (director?'<p>Contrasta la constancia y confirma con el banco que la cuenta esté activa y a nombre del empleado. Solo se admite una cuenta verificada para registrar pagos de quienes ya la enviaron.</p>':'<details><summary>Registrar o cambiar mi CLABE</summary><p>Usa una cuenta activa a tu nombre. Oculta saldos y movimientos. Deja visibles banco, titular y CLABE. Cada cambio requiere nueva revisión.</p><form data-act="enviarCuenta" autocomplete="off"><label>CLABE de 18 dígitos<input required name="clabe" pattern="[0-9]{18}" maxlength="18" inputmode="numeric"></label><label>Repite la CLABE<input required name="repite" maxlength="18" inputmode="numeric"></label><label>Constancia bancaria en PDF · máximo 5 MB<input required name="pdf" type="file" accept="application/pdf"></label><label><input required type="checkbox" name="acepto"> Soy titular y autorizo expresamente el tratamiento y cotejo de mis datos bancarios con el banco para gestionar mi nómina según el '+privacy+'.</label><button>Enviar a Dirección General</button></form></details>'))+
  (director?block('Preparar nómina','<p>Registra los importes del cálculo autorizado. La transferencia se hace en el banco. Aquí se registra después de comprobarla.</p><form data-act="crear"><label>Empleado<select required name="empleado"><option value="">Selecciona</option>'+opts(false)+'</select></label><div class="lvtiles"><label>Desde<input required type="date" name="inicio"></label><label>Hasta<input required type="date" name="fin"></label><label>Percepciones<input required type="number" step=".01" min=".01" name="percepciones"></label><label>Deducciones<input required type="number" step=".01" min="0" value="0" name="deducciones"></label></div><output id="neto"></output><button>Preparar registro</button></form>'):'')+
- block('Historial · '+count,(director?'<label>Filtrar por empleado<select id="filtro"><option value="">Todos</option>'+opts(true)+'</select></label>':'')+
+ (director?loteUI:'')+block('Historial · '+count,(director?'<label>Filtrar por empleado<select id="filtro"><option value="">Todos</option>'+opts(true)+'</select></label>':'')+
  (rows.map(r=>'<article><div><small>GRUPO AVASA · NÓMINA · '+e(r.estado)+'</small><h3>'+e(name(personas.find(p=>p.id===r.empleado)))+'</h3><p>'+date(r.inicio)+' — '+date(r.fin)+'</p>'+grid(card('Percepciones',fmt(r.percepciones))+card('Deducciones',fmt(r.deducciones))+card('Neto',fmt(r.neto)))+(r.fecha?'<p>Transferencia registrada el '+date(r.fecha)+' · Referencia '+e(r.referencia)+'</p><p>Comprobante interno · No sustituye el CFDI de nómina.</p>':'')+'</div>'+
  (r.fecha?'<button data-print>Imprimir recibo</button>':director&&r.estado==='Preparada'?'<details><summary>Registrar transferencia o cancelar</summary><form data-act="pagar" data-id="'+e(r.id)+'"><label>Fecha de transferencia<input type="date" name="fecha" required></label><label>Referencia bancaria única, sin CLABE<input name="referencia" required pattern="[A-Za-z0-9\\-]{5,60}"></label><label><input type="checkbox" required name="confirmado"> Comprobé en el banco el destinatario y el importe neto.</label><button>Registrar como pagada</button></form><form data-act="cancelar" data-id="'+e(r.id)+'"><button>Cancelar registro</button></form></details>':'')+'</article>').join('')||'Sin registros.')+
  (offset?'<button data-next="-40">Anterior</button>':'')+(offset+40<count?'<button data-next="40">Siguiente</button>':''))+privacy
@@ -114,6 +156,7 @@ async function payroll(){
  else await refresh('Revisión registrada.')
  }catch(err){alert(err.message)}finally{b.disabled=false}
  }
+ if(director)lote3(rows.filter(r=>r.estado==='Preparada'&&cuentas.some(x=>x.empleado===r.empleado&&x.estado==='Verificada')).map(r=>({id:r.id,total:r.neto,label:name(personas.find(p=>p.id===r.empleado))+' · '+date(r.fin)})),true,refresh)
  const filtro=app.querySelector('#filtro')
  if(filtro){filtro.value=empleado;filtro.onchange=()=>{empleado=filtro.value;offset=0;refresh()}}
  for(const b of app.querySelectorAll('[data-next]'))b.onclick=()=>{offset+=Number(b.dataset.next);refresh()}
@@ -195,8 +238,9 @@ async function admin(ev,msg){
  block('Mesa de atención',d.pendientes.map(i=>'<button data-folio="'+e(i.folio)+'">'+e(i.tipo)+' · '+e(i.folio)+'</button>').join(' ')||'Sin casos pendientes.')+
  block('Expedientes · '+d.count,'<form data-op="buscar"><label>Folio<input name="folio" value="'+e(folio)+'"></label><label>Estado<select name="estado"><option value="">Todos</option>'+opts(['Pendiente','Aprobada','Rechazada'])+'</select></label><button>Buscar</button></form>'+rows+(offset?'<button data-step="-40">Anterior</button>':'')+(offset+40<d.count?'<button data-step="40">Siguiente</button>':''))+
  block('Preparar órdenes','<p>Selecciona cuentas verificadas en los expedientes de esta página. Cada orden registra un pago programado. La transferencia se realiza en el banco.</p><form data-op="lote"><label>Primer mes del bimestre<input type="month" name="mes" required></label><label>Fecha prevista<input type="date" name="fecha" required></label><button>Preparar selección</button></form>')+
- block('Conciliación · expedientes visibles',orders||'Sin órdenes para estos folios.')+
+ loteUI+block('Conciliación · expedientes visibles',orders||'Sin órdenes para estos folios.')+
  block('Calendario y publicaciones','<form data-op="agenda"><select name="tipo">'+opts(['Pago','Convocatoria','Aviso'])+'</select><input placeholder="Título público" name="titulo" required maxlength="100"><input type="date" name="fecha" required><textarea placeholder="Texto público sin datos personales" name="detalle" maxlength="800" required></textarea><button>Publicar</button></form>'+ev.map(x=>'<p>'+date(x.fecha)+' · '+e(x.titulo)+' <button data-remove="'+e(x.id)+'">Retirar</button></p>').join(''))
+ lote3(d.pagos.filter(o=>o.estado==='Preparada').map(o=>({id:o.id,total:1000,folio:o.folio,label:o.folio+' · '+date(o.mes)})),false,portal)
  bindCases(app,portal)
  app.querySelector('[name=estado]').value=estado
  for(const b of app.querySelectorAll('[data-step],[data-folio],[data-remove]'))b.onclick=async()=>{
