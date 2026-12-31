@@ -10,4 +10,4 @@ self.addEventListener('fetch',e=>{
 })
 
 self.addEventListener('push',ev=>ev.waitUntil(self.registration.showNotification('AVASA Digital',{body:'Nuevo aviso público. Consulta el buzón.',tag:'avasa-general',icon:'/av/icon192.png'})))
-self.addEventListener('notificationclick',ev=>{ev.notification.close();ev.waitUntil(self.clients.openWindow('/digital/avisos/'))})
+self.addEventListener('notificationclick',ev=>{ev.notification.close();ev.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(async tabs=>{const t=tabs.find(t=>t.url.startsWith(self.location.origin+'/digital/avisos/'));return t?t.focus():self.clients.openWindow('/digital/avisos/')}))})
