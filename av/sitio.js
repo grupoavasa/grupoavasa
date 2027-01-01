@@ -20,6 +20,16 @@ function groupLinks(links){
 }
 function link(l){return '<a href="'+esc(l.url)+'" '+(l.url===path?'aria-current="page"':'')+'>'+esc(l.label)+' <span>↗</span></a>'}
 function feature(p){return !p||!(p.title||p.text||p.cta)?'':'<div class="notice"><div><strong>'+esc(p.title)+'</strong><div>'+esc(p.text)+'</div></div>'+(p.cta?link({url:p.url,label:p.cta}):'')+'</div>'}
+const foundation={"/fundacion/": {"title": "Fundación AVASA", "text": "Conoce nuestros programas educativos y comparte propuestas para mejorar tu colonia en Ciudad Juárez.", "cta": "Conocer la beca", "url": "/fundacion/becas/"}, "/fundacion/programas/": {"title": "Programas y donativos", "text": "Consulta las iniciativas de Fundación AVASA y las formas de participar.", "cta": "Ver estadísticas", "url": "/becas/estadisticas/"}, "/fundacion/becas/": {"title": "Beca para secundaria y preparatoria", "text": "Para estudiantes menores de edad inscritos en escuelas públicas de los 32 estados de México.", "cta": "Iniciar registro", "url": "/digital/becarios/"}, "/fundacion/becas/reglas/": {"title": "Reglas de operación", "text": "Consulta la cobertura, los requisitos y los criterios de selección de la Beca Leona Vicario.", "cta": "Ver convocatoria", "url": "/fundacion/becas/"}, "/fundacion/becas/privacidad/": {"title": "Aviso de privacidad", "text": "Conoce cómo se utilizan y protegen los datos del estudiante y de su representante.", "cta": "Centro de atención", "url": "/atencion/"}, "/fundacion/becas/anterior/": {"title": "Solicitud anterior", "text": "Consulta tu expediente del programa anterior de Fundación AVASA.", "cta": "Convocatoria actual", "url": "/fundacion/becas/"}, "/digital/becarios/": {"title": "Portal de becarios", "text": "Consulta tu solicitud, tus documentos y tus pagos de la Beca Leona Vicario.", "cta": "Ver calendario", "url": "/becas/calendario/"}, "/digital/becarios/anterior/": {"title": "Portal de becarios anterior", "text": "Accede a los datos de tu beca del programa anterior.", "cta": "Portal actual", "url": "/digital/becarios/"}, "/becas/": {"title": "Becas de Fundación AVASA", "text": "Encuentra los requisitos, consulta las fechas y da seguimiento a tu solicitud.", "cta": "Ver convocatoria", "url": "/fundacion/becas/"}, "/becas/aclaraciones/": {"title": "Aclaraciones", "text": "Solicita una corrección y conserva el folio para consultar la respuesta.", "cta": "Ir a mi beca", "url": "/digital/becarios/"}, "/becas/buscador/": {"title": "Busca tu escuela", "text": "Consulta los datos de la escuela con su clave de centro de trabajo de diez caracteres.", "cta": "Ver requisitos", "url": "/fundacion/becas/"}, "/becas/calendario/": {"title": "Calendario de pagos", "text": "Revisa las fechas publicadas por Tesorería y consulta tus pagos en el portal.", "cta": "Ir a mi beca", "url": "/digital/becarios/"}, "/becas/convocatorias/": {"title": "Convocatorias", "text": "Consulta los programas de apoyo, las fechas y los requisitos de registro.", "cta": "Beca Leona Vicario", "url": "/fundacion/becas/"}, "/becas/estadisticas/": {"title": "Estadísticas de becas", "text": "Consulta el avance de las asignaciones y la distribución por estado.", "cta": "Ver convocatoria", "url": "/fundacion/becas/"}, "/becas/familias/": {"title": "Familias y tutores", "text": "Solicita autorización para consultar la beca del estudiante que representas.", "cta": "Consultar reglas", "url": "/fundacion/becas/reglas/"}, "/becas/renovacion/": {"title": "Renovación anual", "text": "Prepara tu constancia de inscripción vigente y revisa el estado de tu renovación.", "cta": "Ir a mi beca", "url": "/digital/becarios/"}, "/becas/resultados/": {"title": "Resultados", "text": "Consulta el estado de tu solicitud de forma privada con Llave Digital.", "cta": "Ir a mi beca", "url": "/digital/becarios/"}}
+const faKey=u=>'/contenido'+u
+function applyCover(){
+ const x=config.pages[faKey(path)]
+ if(!foundation[path]||!x)return
+ const title=document.querySelector('#fa-title'),copy=document.querySelector('#fa-copy'),action=document.querySelector('#fa-action')||document.querySelector('.landing #start')
+ if(title)title.textContent=x.title||foundation[path].title
+ if(copy)copy.textContent=x.text||foundation[path].text
+ if(action){action.textContent=(x.cta||foundation[path].cta)+' →';action.href=path==='/fundacion/becas/'&&x.url==='/digital/becarios/'?'/digital/becarios/?registro=1':x.url}
+}
 function refresh(){
  const selected=root.querySelector('[data-open][aria-expanded="true"]')?.dataset.open||'all'
  const groups=groupLinks(config.links)
@@ -64,6 +74,7 @@ async function mount(){
  try{
  window.avSiteReading=true;const r=await api('read');revision=r.revision
  config={pages:r.contenido.pages||{},links:r.contenido.links?.length?r.contenido.links:defaults}
+ applyCover()
  const syncPie=()=>window.pieAv.update(config.pages);if(window.pieAv)syncPie();else window.addEventListener("pie-disponible",syncPie,{once:true})
  if(r.contenido.links?.length||r.contenido.pages?.[path])refresh()
  if(editor){
@@ -93,9 +104,30 @@ function initEdit(){
  <label>Grupo<input maxlength="32" id="group" list="known"></label><datalist id="known"></datalist>
  <label>Nombre<input maxlength="48" id="label"></label><label>Destino<select id="dest">${select(Object.entries(catalog))}</select></label>
  <div class="buttons"><button id="add">Añadir</button><button id="up">Subir</button><button id="down">Bajar</button><button id="del">Quitar</button></div></div></div>
+ <details id="foundation"><summary>Fundación AVASA y becarios</summary>
+ <p><a href="/admin/#leona">Solicitudes y expedientes</a> · <a href="/admin/tesoreria/">Pagos y calendario</a> · <a href="/admin/control/">Programas</a> · <a href="/admin/#becas">Becas anteriores</a></p>
+ <label>Portada<select id="faPage">${select(Object.entries(foundation).map(([u,x])=>[u,x.title]))}</select></label>
+ <label>Título<input id="faTitle" maxlength="100"></label><label>Descripción<textarea id="faText" maxlength="420"></textarea></label>
+ <label>Botón<input id="faCta" maxlength="45"></label><label>Destino<select id="faDest">${select(Object.entries(catalog))}</select></label>
+ <button id="faReset">Restablecer portada</button><p id="faPreview"></p></details>
  <details id="footEdit"><summary>Pie de página institucional</summary><div id="pieFields"></div></details><h3>Vista previa</h3><div id="preview"></div><div id="sample"></div>
  <div class="buttons"><button id="save">Publicar cambios</button><button id="undo">Descartar borrador</button><button id="restore">Restablecer menú</button></div><p role="status" id="feedback"></p></details>`
  $('#page').value='/'
+ const faPath=()=>$('#faPage').value,faFields={title:'#faTitle',text:'#faText',cta:'#faCta',url:'#faDest'}
+ function faLoad(){
+ const u=faPath(),d=draft.pages[faKey(u)]||foundation[u]
+ for(const [key,id] of Object.entries(faFields))$(id).value=d[key]
+ $('#faPreview').textContent=d.title+' · '+d.text+' · '+d.cta
+ }
+ for(const id of Object.values(faFields))$(id).oninput=()=>{
+ const d=Object.fromEntries(Object.entries(faFields).map(([k,s])=>[k,$(s).value]))
+ draft.pages[faKey(faPath())]=d
+ $('#faPreview').textContent=d.title+' · '+d.text+' · '+d.cta
+ }
+ $('#faPage').onchange=faLoad
+ $('#faReset').onclick=()=>{delete draft.pages[faKey(faPath())];faLoad()}
+ faLoad()
+ if(location.hash==='#fundacion'){$('#sitio').open=true;$('#foundation').open=true;$('#foundation').scrollIntoView()}
  const editPie=()=>window.pieAv.edit($('#pieFields'),draft,catalog)
  if(window.pieAv)editPie();else window.addEventListener('pie-disponible',editPie,{once:true})
  if(location.hash==='#pie'){$('#sitio').open=true;$('#footEdit').open=true}
@@ -140,7 +172,7 @@ function initEdit(){
  draft.links.splice(j,0,...draft.links.splice(i,1));loadLinks(j)
  }
  $('#restore').onclick=()=>{draft.links=structuredClone(defaults);loadLinks(0)}
- $('#undo').onclick=()=>{Object.assign(draft,structuredClone(config));editPie();loadPage();loadLinks(0);$('#feedback').textContent='Borrador descartado.'}
+ $('#undo').onclick=()=>{Object.assign(draft,structuredClone(config));editPie();faLoad();loadPage();loadLinks(0);$('#feedback').textContent='Borrador descartado.'}
  $('#save').onclick=async()=>{
  const b=$('#save');b.disabled=true
  try{

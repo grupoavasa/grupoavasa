@@ -1,0 +1,39 @@
+body:has(#fa-top){margin:0;background:#fff;color:#122f3c;font:17px/1.55 system-ui,sans-serif}
+#fa-top,#fa-top *,#fa-links,#fa-help{box-sizing:border-box}
+body:has(#fa-top)>:is(.bar,.ruta-av),body.av-unificado:has(#fa-top)>header:not(:has(#session)),#programa>.lvintro,body[data-page="fundacion/programas"] #app>.hero{display:none!important}
+#fa-top{background:linear-gradient(110deg,#062738,#075753);color:white;padding:0;margin:0;width:100%;border-radius:0;overflow:hidden}
+#fa-top>div{width:min(90%,1220px);margin:auto;display:flex;align-items:center;justify-content:space-between}
+#fa-top>div>div{padding:44px 0;max-width:700px;min-width:0;overflow-wrap:anywhere}
+#fa-top img{width:41%;max-width:435px;align-self:flex-end;object-fit:cover;object-position:center 25%;height:clamp(370px,36vw,500px);mask-image:linear-gradient(90deg,transparent,#000 17%,#000 86%,transparent),linear-gradient(transparent,#000 12%);mask-composite:intersect}
+#fa-top a:first-child{font:700 14px system-ui;color:#f2cf91;text-decoration:none;letter-spacing:.13em}
+#fa-top h1{font:750 clamp(38px,4.6vw,67px)/1.08 system-ui;color:white;letter-spacing:-.035em;margin:18px 0}
+#fa-top p{font:400 clamp(19px,1.85vw,28px)/1.4 system-ui;color:white;max-width:42ch;margin:0 0 26px;text-wrap:balance}
+#fa-action{display:inline-block;padding:14px 22px;font:650 17px system-ui;background:#f4cd8d;color:#092f40;border-radius:6px;text-decoration:none}
+#fa-top.brief>div>div{padding:30px 0;max-width:none;width:100%}
+#fa-top.brief h1{font-size:clamp(32px,3vw,48px)}
+#fa-top.brief p{font-size:19px;max-width:none;display:inline;margin-right:24px}
+#fa-top.brief a#fa-action{color:#ffda94;background:none;padding:6px 0;text-decoration:underline}
+#fa-links{display:flex;gap:12px 30px;flex-wrap:wrap;width:min(90%,1220px);margin:auto;padding:17px 0;border-bottom:1px solid #c6d8d7;background:white}
+#fa-links a{color:#00665e;font:650 16px system-ui;text-decoration:none;padding:4px 0;white-space:nowrap}
+#fa-links a:is(:hover,[aria-current]){color:#082f40;box-shadow:0 3px #d5a653}
+body #programa,body.lv main.req,body.becaBody main,body.lv main.dash,body[data-page="fundacion/programas"] .layout{box-sizing:border-box;margin:36px auto;padding:0;width:min(90%,1220px);background:white;max-width:1220px}
+body.lv main.req{max-width:960px;font-size:18px}body.lv main.req>small:first-child,body.becaBody.portal main>small:first-child{display:none}
+body.lv main.req h2,.fund h2,#programa h2,body #leona h2,#app h2{font:700 clamp(24px,2.5vw,38px)/1.22 system-ui!important;color:#073748;letter-spacing:-.025em}
+body main .lvapp :is(.lvbox,.lvintro,.lvcard,.lvtiles>a),body #programa :is(.lvbox,.lvcard,.lvtiles>a),body #app .box,body #leona,body.becaBody main>section{background:transparent!important;border:0!important;border-bottom:1px solid #cbd9d7!important;box-shadow:none!important;border-radius:0!important;padding:18px 0!important;color:#103848!important}
+body #programa .lvtiles>a,body #leona .lvtiles>a{color:#00665e!important;font-weight:650}
+body #leona .lvintro :is(h1,small,p){color:#083749!important}body #leona .lvintro h1{font:700 32px system-ui}
+body.lv main.dash{min-height:auto;gap:36px;align-items:start}
+body.lv .dash aside{background:white;color:#0b3746;padding:0;border-right:1px solid #cbd9d7}
+body.lv .dash aside :is(h2,small){display:none}
+body.lv .dash aside button{color:#174454;background:white;border:none;border-radius:0;text-align:left;font:600 16px system-ui;padding:14px 10px}
+body.lv .dash aside button:is(:hover,[aria-current=true]){color:#00665e;background:#eaf5f2;box-shadow:inset 3px 0 #c69e5d}
+body.lv .dash .inner{min-width:0;padding:0}body.lv .crumb{margin:0 0 12px}
+body.lv #leona{overflow-wrap:anywhere;min-width:0}body.lv #leona iframe{max-width:100%}
+#fa-help{width:min(90%,1220px);margin:42px auto 0;padding:30px 4%;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:22px;background:linear-gradient(110deg,#062738,#075753);color:white;border-radius:10px}
+#fa-help b{font:700 clamp(21px,2.3vw,32px) system-ui}#fa-help a{color:white;font:600 18px system-ui;text-underline-offset:4px}
+#fa-help a[href^=tel]{color:#f4cd8d;font-size:25px}
+@media(max-width:860px){#fa-top>div{display:block}#fa-top>div>div{padding:32px 0 0}#fa-top img{display:block;width:100%;max-width:340px;height:325px;margin:auto}#fa-top.brief p{display:block}#fa-links{gap:10px 20px}body.lv .dash aside{border:none;margin-bottom:24px}body.lv .dash aside button{font-size:14px;padding:11px 4px}body.lv #tabs{grid-template-columns:repeat(2,minmax(0,1fr))}#fa-help{display:grid}body #programa{overflow-wrap:anywhere}}
+@media print{#fa-top,#fa-links,#fa-help{display:none!important}}
+body.lv .dash>aside{background:white!important}
+body.lv .dash #tabs button[aria-current=true]{border-radius:0!important;box-shadow:inset 3px 0 #bd9051!important}
+@media(max-width:860px){body.lv .dash #tabs{gap:1px}body.lv .dash #tabs button{min-height:44px}}
