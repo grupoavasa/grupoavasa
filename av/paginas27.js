@@ -38,7 +38,7 @@ function listCases(host,k,team=false,start=0){
  }).catch(err=>host.textContent=err.message)
 }
 function caseForm(k,h){
- if(!token()){h.innerHTML='<h2>Acceso privado</h2><p>Inicia sesión y vuelve a esta página en la misma pestaña para enviar y consultar tus folios.</p><a class="action" href="/digital/">Entrar con AVASA Digital ↗</a>';return}
+ if(!token()){h.innerHTML='<a class="action" href="/digital/?vista=login&amp;volver='+encodeURIComponent(k)+'">'+({denuncias:'Presentar denuncia',clientes:'Iniciar consulta',alianzas:'Proponer alianza'})[k]+' →</a>';return}
  h.innerHTML='<h2>'+({denuncias:'Presenta una denuncia',clientes:'Consulta una propiedad o contrato',alianzas:'Propón una alianza'})[k]+'</h2><form><label>Asunto<input name="tema" required maxlength="110"></label><label>Descripción<textarea name="detalle" required minlength="10" maxlength="3000" rows="5"></textarea></label><button>Enviar y obtener folio</button><output role="status"></output></form><div></div>'
  const f=h.querySelector('form'),box=h.lastElementChild
  listCases(box,k)

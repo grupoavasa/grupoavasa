@@ -34,7 +34,7 @@ function refresh(){
  const selected=root.querySelector('[data-open][aria-expanded="true"]')?.dataset.open||'all'
  const groups=groupLinks(config.links)
  $('#groups').innerHTML=groups.slice(0,6).map(([n],i)=>'<button data-open="'+i+'" aria-expanded="false">'+esc(n)+'　⌄</button>').join('')
- $('#notice').innerHTML=feature(config.pages[path])
+ $('#notice').innerHTML=['/empleados/','/mi-avasa/','/digital/app/'].includes(path)?'':feature(config.pages[path])
  if(!$('#tray').hidden&&!$('#q').value)show(groups[Number(selected)]?selected:'all')
 }
 function close(){ $('#tray').hidden=true;root.querySelectorAll('[data-open]').forEach(b=>b.setAttribute('aria-expanded','false')) }
@@ -91,11 +91,12 @@ if(gate)new MutationObserver(sync).observe(gate,{attributes:true,attributeFilter
 sync()
 
 function initEdit(){
- const draft=structuredClone(config),options=Object.entries(catalog).filter(([u])=>!u.includes('/mionex/')&&!['/digital/','/admin/','/empleados/gestion/'].includes(u))
+ Object.assign(catalog,{'/empleados/':'Portal de empleados','/empleados/gestion/':'Gestión de personal','/proveedores/':'Proveedores','/mi-avasa/':'Mi AVASA','/digital/app/':'Aplicación Android'})
+ const draft=structuredClone(config),options=Object.entries(catalog).filter(([u])=>!u.includes('/mionex/')&&!['/digital/','/admin/'].includes(u))
  const select=items=>items.map(([u,n])=>'<option value="'+esc(u)+'">'+esc(n)+' · '+esc(u)+'</option>').join('')
  $('#edit').innerHTML=`<details id="sitio"><summary>Editar sitio y menú</summary>
  <p>Los cambios se publican en las páginas con el menú de Grupo AVASA. Los avisos son públicos. Evita datos personales.</p>
- <div class="cols"><div><h3>Aviso por página</h3>
+ <div class="cols"><div><h3>Contenido por página</h3><p>Gestiona los avisos, botones y destinos públicos. Para editar secciones y solicitudes usa <a href="/admin/#paginas27">Páginas y solicitudes</a>.</p><p><a href="/admin/#leona">Becas</a> · <a href="/admin/servicios/">Servicios y proveedores</a> · <a href="/admin/rh/">Personal</a> · <a href="/admin/control/">Programas y presupuesto</a></p>
  <label>Página<select id="page">${select(options)}</select></label>
  <label>Título<input maxlength="100" id="title"></label><label>Texto<textarea rows="4" maxlength="420" id="text"></textarea></label>
  <label>Texto del botón<input id="cta" maxlength="45"></label><label>Destino<select id="url">${select(Object.entries(catalog))}</select></label>
@@ -131,6 +132,7 @@ function initEdit(){
  const editPie=()=>window.pieAv.edit($('#pieFields'),draft,catalog)
  if(window.pieAv)editPie();else window.addEventListener('pie-disponible',editPie,{once:true})
  if(location.hash==='#pie'){$('#sitio').open=true;$('#footEdit').open=true}
+ if(location.hash==='#personal'){$('#sitio').open=true;$('#page').value='/empleados/'}
  if(location.hash==='#sitio')$('#sitio').open=true
  const keys=['title','text','cta','url'],current=()=>$('#page').value
  function preview(){

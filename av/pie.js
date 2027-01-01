@@ -53,7 +53,16 @@ function render(){
  node('button',t('Volver arriba ↑','Back to top ↑'),base).onclick=()=>window.scrollTo(0,0)
  root.querySelector('footer')?.remove();root.append(foot)
 }
-function update(pages){config=pages||{};render()}
+function showMessage(){
+ const msg=q('#institucional-av'),entry=config[path]
+ if(!msg)return
+ msg.replaceChildren();msg.hidden=!entry
+ if(!entry)return
+ if(entry.title)node('strong',entry.title,msg)
+ if(entry.text)node('p',entry.text,msg)
+ if(entry.cta&&/^\/(?:[a-z0-9-]+\/)*$/.test(entry.url))node('a',entry.cta,msg,entry.url)
+}
+function update(pages){config=pages||{};render();showMessage()}
 function edit(box,draft,catalog){
  box.replaceChildren()
  node('p','Edita cada enlace en español e inglés. Deja el nombre en español vacío para ocultarlo.',box)
@@ -75,13 +84,28 @@ function edit(box,draft,catalog){
 }
 window.pieAv={edit,update};window.dispatchEvent(new Event('pie-disponible'))
 function init(){
+ const excluded=/^\/(fundacion|becas)(\/|$)|^\/digital\/becarios\/|^\/vacantes\/perfil\//.test(path)
+ const theme=()=>{
+ if(excluded)return
+ if(!q('#av-global-style')){const sheet=node('link','',document.head);sheet.id='av-global-style';sheet.rel='stylesheet';sheet.href='/av/institucional.css'}
+ document.body.classList.add('institucional')
+ const page=path.split('/')[1]
+ document.body.dataset.linea=['universidad','talento','tutores','cursos','comunidad','beneficios','convenios'].includes(page)?'estudios':['empleados','servicios','atencion','seguridad','alianzas','clientes','directorio','organigrama','contacto','vacantes','tramites','asistencia','digital','mi-avasa','firma','citas','expedientes','comunicacion','encuestas'].includes(page)?'equipo':'grupo'
+ if(path==='/empleados/')document.body.classList.add('personal-av')
+ if(!q('#institucional-av')&&['/empleados/','/empleados/gestion/','/proveedores/','/mi-avasa/','/digital/app/'].includes(path)){
+ const msg=node('section','',document.body);msg.id='institucional-av';msg.hidden=true
+ const top=q('main');if(top)top.before(msg);showMessage()
+ }
+ }
+
  const gate=q(path==='/admin/'?'#work':path==='/empleados/gestion/'?'#inside':path.startsWith('/onexmobile/mionex/')?'#cuenta':path.startsWith('/admin/onex/')?'#panel':path==='/digital/'?'#access':'#no-pie-gate')
  const css=node('link','',root);css.rel='stylesheet';css.href='/av/pie.css?v=cuatro'
  const originals=[...document.querySelectorAll('body > footer, #av-footer, main > footer')].map(el=>[el,el.style.display])
  function sync(){
  const show=!gate||(path==='/digital/'?gate.hidden:!gate.hidden)
  for(const [el,display] of originals){if(show)el.style.setProperty('display','none','important');else el.style.display=display}
- if(!show){host.remove();return}
+ if(!show){host.remove();document.body.classList.remove('institucional');q('#institucional-av')?.remove();return}
+ theme()
  if(!host.isConnected)document.body.append(host)
  if(ready)return
  ready=true;render()

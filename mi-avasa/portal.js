@@ -26,7 +26,13 @@ if(active&&x.firmable&&t==='firma'&&!x.mia)a=btn('Firmado','Leer y firmar')
 if(d.director&&active)a+='<hr>'+(t==='compras'?btn('aprobado','Aprobar','estado')+btn('rechazado','Rechazar','estado'):'')+btn('retirado','Retirar','estado')
 return '<article><small>'+e([x.area,x.grupo,x.estado,date(x.creado)].filter(Boolean).join(' · '))+'</small><h3>'+e(x.titulo)+'</h3><p>'+e(x.detalle)+'</p>'+(x.fecha?'<p>'+date(x.fecha)+'</p>':'')+(x.importe?'<h3>'+Number(x.importe).toLocaleString('es-MX',{style:'currency',currency:'MXN'})+'</h3>':'')+(x.resultados?'<p>'+e(JSON.stringify(x.resultados))+'</p>':'')+a+'</article>'}
 async function render(){
-if(!session&&!pub.includes(page)&&page!==home)return location.replace(login)
+if(!session&&!pub.includes(page)&&page!==home){
+ const publicInfo={firma:['Consulta los documentos que tienes pendientes de firma.','Consultar mis documentos'],citas:['Reserva un horario disponible o consulta tus próximas citas.','Gestionar mis citas'],encuestas:['Participa en las encuestas disponibles para tu perfil.','Responder encuestas'],expedientes:['Consulta, sube y descarga tus documentos personales.','Abrir mi expediente'],comunicacion:['Consulta las circulares dirigidas a tu perfil.','Abrir mi buzón']}
+ if(!Object.hasOwn(publicInfo,page))return location.replace(login)
+ const [text,button]=publicInfo[page]
+ app.innerHTML=hero(names[page],text)+links([[login,button],['/atencion/','Centro de atención'],['/servicios/','Ver otros servicios']])
+ return
+}
 let t=page===admin?home:page,d=await api(t,session?'lista':'publico'),a=d.director,role=a?'Dirección General':[d.staff?'Empleado':'',d.beca?'Becario':''].filter(Boolean).join(' · ')||'Cuenta personal'
 let html=hero(page===home&&session?'Hola, '+d.name:names[page],session?role:'Servicios de Grupo AVASA')
 if(page===admin&&!a)throw Error('Solo Dirección General puede administrar estos servicios.')

@@ -19,7 +19,7 @@ async function api(data){
 const card=([name,url,info])=>'<a class="card" href="'+e(url)+'"><b>'+e(name)+' ↗</b>'+e(info||'')+'</a>'
 const grid=a=>'<div class="grid">'+a.map(card).join('')+'</div>'
 const add=s=>m.insertAdjacentHTML('beforeend',s)
-const login=grid([['AVASA Digital','/digital/',t('Inicia sesión y vuelve a esta página.','Sign in and return to this page.')]])
+const login='<a class="iniciar-tramite" href="/digital/?vista=login&amp;volver='+encodeURIComponent(route)+'">'+t(({tramites:'Consultar mis trámites',asistencia:'Registrar asistencia',operaciones:'Abrir panel privado'})[route]||'Iniciar solicitud','Continue to request')+' →</a>'
 const services=Object.entries(pages).slice(1,11).map(([k,v])=>[v[en?2:0],'/'+k+'/',v[en?3:1]])
 const report=[t('Informe AVASA 2026','2026 report'),'/av/Informe-AVASA-2026.pdf','PDF'],projects=[['Aurora Residencial','/aurora-residencial/'],['Torre Ámbar 14','/torre-ambar-14/']],news=[t('Sala de prensa','Newsroom'),'/prensa/'],scholar=[t('Becas','Scholarships'),'/fundacion/becas/'],staff=[t('Empleados','Employees'),'/empleados/'],jobs=[t('Vacantes','Careers'),'/vacantes/'],directory=[['Grupo AVASA','/nosotros/'],['AVASA Desarrollos','/avasadesarrollos/'],['AVASA Constructora','/avasaconstructora/'],['Alexis Soto','/alexisoto/']]
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
@@ -70,7 +70,7 @@ if(route==='seguridad')add(grid([['AVASA Digital','/digital/'],[t('Privacidad bi
 const categories={proveedores:['Proveedor'],licitaciones:['Licitación'],inversionistas:['Inversionistas'],universidad:['Capacitación'],atencion:['Atención','Aclaración de beca','Renovación de beca','Proveedor','Licitación','Capacitación','Inversionistas']}
 const cats=categories[route]
 if(cats){
- if(!token)add(login)
+ if(!token)add('<details class="av-iniciar"><summary>'+t('Enviar una solicitud','Send a request')+'</summary><p>'+t('Usa Llave Digital para obtener tu folio y consultar la respuesta.','Use Llave Digital to track your request.')+'</p>'+login+'</details>')
  else{
  add('<section><form id="request"><label>'+t('Tipo de solicitud','Request type')+'<select name="tipo">'+cats.map(c=>'<option>'+c+'</option>').join('')+'</select></label><label>'+t('Describe tu solicitud sin incluir datos sensibles.','Describe your request without sensitive information.')+'<textarea name="detalle" rows="5" required minlength="8" maxlength="500"></textarea></label><button>'+t('Generar folio','Submit request')+'</button><output></output></form><a href="/tramites/">'+t('Mis trámites','My requests')+' →</a></section>')
  const form=$('#request')
