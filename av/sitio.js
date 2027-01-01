@@ -62,8 +62,9 @@ async function mount(){
  $('#sets').innerHTML=list.filter(l=>norm(l.group+' '+l.label+' '+l.url).includes(q)&&!seen.has(l.url)&&seen.add(l.url)).map(link).join('')||t('Sin coincidencias','No matches')
  }
  try{
- const r=await api('read');revision=r.revision
+ window.avSiteReading=true;const r=await api('read');revision=r.revision
  config={pages:r.contenido.pages||{},links:r.contenido.links?.length?r.contenido.links:defaults}
+ const syncPie=()=>window.pieAv.update(config.pages);if(window.pieAv)syncPie();else window.addEventListener("pie-disponible",syncPie,{once:true})
  if(r.contenido.links?.length||r.contenido.pages?.[path])refresh()
  if(editor){
 const target=document.getElementById('app')
@@ -92,9 +93,12 @@ function initEdit(){
  <label>Grupo<input maxlength="32" id="group" list="known"></label><datalist id="known"></datalist>
  <label>Nombre<input maxlength="48" id="label"></label><label>Destino<select id="dest">${select(Object.entries(catalog))}</select></label>
  <div class="buttons"><button id="add">Añadir</button><button id="up">Subir</button><button id="down">Bajar</button><button id="del">Quitar</button></div></div></div>
- <h3>Vista previa</h3><div id="preview"></div><div id="sample"></div>
+ <details id="footEdit"><summary>Pie de página institucional</summary><div id="pieFields"></div></details><h3>Vista previa</h3><div id="preview"></div><div id="sample"></div>
  <div class="buttons"><button id="save">Publicar cambios</button><button id="undo">Descartar borrador</button><button id="restore">Restablecer menú</button></div><p role="status" id="feedback"></p></details>`
  $('#page').value='/'
+ const editPie=()=>window.pieAv.edit($('#pieFields'),draft,catalog)
+ if(window.pieAv)editPie();else window.addEventListener('pie-disponible',editPie,{once:true})
+ if(location.hash==='#pie'){$('#sitio').open=true;$('#footEdit').open=true}
  if(location.hash==='#sitio')$('#sitio').open=true
  const keys=['title','text','cta','url'],current=()=>$('#page').value
  function preview(){
@@ -136,15 +140,16 @@ function initEdit(){
  draft.links.splice(j,0,...draft.links.splice(i,1));loadLinks(j)
  }
  $('#restore').onclick=()=>{draft.links=structuredClone(defaults);loadLinks(0)}
- $('#undo').onclick=()=>{Object.assign(draft,structuredClone(config));loadPage();loadLinks(0);$('#feedback').textContent='Borrador descartado.'}
+ $('#undo').onclick=()=>{Object.assign(draft,structuredClone(config));editPie();loadPage();loadLinks(0);$('#feedback').textContent='Borrador descartado.'}
  $('#save').onclick=async()=>{
  const b=$('#save');b.disabled=true
  try{
  const r=await api('save',{revision,contenido:draft})
- revision=r.revision;config=r.contenido;refresh()
+ revision=r.revision;config=r.contenido;refresh();window.pieAv?.update(config.pages)
  $('#feedback').textContent='Publicado. Las páginas mostrarán la nueva configuración al abrirse.'
  }catch(e){$('#feedback').textContent=e.message}finally{b.disabled=false}
  }
  loadPage();loadLinks(0)
 }
 })()
+;(()=>{if(top!==self||document.querySelector('script[src="/av/pie.js"]'))return;const s=document.createElement('script');s.src='/av/pie.js';document.head.append(s)})();

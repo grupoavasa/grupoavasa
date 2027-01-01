@@ -11,3 +11,4 @@ form.onsubmit=async ev=>{ev.preventDefault();if(btn.disabled)return;btn.disabled
 try{const id=await rpc('av_proveedor_alta',Object.fromEntries(new FormData(form)));if(!id)throw Error();form.reset();form.hidden=true;$('#heading').textContent=en?'Proposal received':'Propuesta recibida';out.textContent=(en?'Keep this reference for follow-up. ':'Guarda tu folio para dar seguimiento. ')+id;$('aside').hidden=false;$('#lang').hidden=true}
 catch(err){out.textContent=err.message==='P0001'?(en?'Wait ten minutes between submissions.':'Espera diez minutos entre envíos con el mismo correo.'):(en?'Check your details and connection, then retry.':'Revisa los datos y tu conexión e inténtalo de nuevo.');btn.disabled=false}}
 })()
+;(()=>{if(top!==self||document.querySelector('script[src="/av/pie.js"]'))return;const s=document.createElement('script');s.src='/av/pie.js';document.head.append(s)})();

@@ -11,3 +11,4 @@ addEventListener('beforeinstallprompt',ev=>{ev.preventDefault();promptEvent=ev})
 button.onclick=async()=>{if(promptEvent){const ev=promptEvent;promptEvent=null;try{await ev.prompt();if((await ev.userChoice).outcome==='accepted')return}catch{}}info.hidden=false;info.open=true}
 addEventListener('appinstalled',()=>{button.hidden=true;info.hidden=true})
 </script></html>
+<script src="/av/pie.js"></script>

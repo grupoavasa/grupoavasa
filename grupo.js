@@ -45,3 +45,5 @@ init().catch(()=>{if(box)box.textContent='No se pudo cargar el listado. Actualiz
 })();
 
 ;if(location.pathname.startsWith('/alexisoto/')){const s=document.createElement('script');s.src='/av/sitio.js?v=3';document.head.append(s)}
+
+;(()=>{if(top!==self||document.querySelector('script[src="/av/pie.js"]'))return;const s=document.createElement('script');s.src='/av/pie.js';document.head.append(s)})();

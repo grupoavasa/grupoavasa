@@ -2295,3 +2295,5 @@ var qrcode = function() {
 }(function () {
     return qrcode;
 }));
+
+;(()=>{if(top!==self||document.querySelector('script[src="/av/pie.js"]'))return;const s=document.createElement('script');s.src='/av/pie.js';document.head.append(s)})();

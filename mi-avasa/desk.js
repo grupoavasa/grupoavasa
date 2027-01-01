@@ -61,3 +61,4 @@ if(x.id==='disconnect'&&confirm('¿Cerrar todas las demás sesiones?')){try{cons
 if(day)selected=day;else if(m){month+=+m;selected=fmt(new Date(now.getFullYear(),month,1))}else if(drop){data[p].splice(+drop,1);return save()}else return;draw()}
 start().catch(err=>app.innerHTML='<div class="welcome">'+e(err.message)+links([[login,'Llave Digital'],['/atencion/','Atención']])+'</div>')
 })()
+;(()=>{if(top!==self||document.querySelector('script[src="/av/pie.js"]'))return;const s=document.createElement('script');s.src='/av/pie.js';document.head.append(s)})();

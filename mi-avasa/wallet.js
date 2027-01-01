@@ -34,3 +34,4 @@ setTimeout(()=>{if(n===serial)view.textContent='Pase vencido. Genera otro para c
 }
 if(page==='pase')mi('ver',{pase:location.hash.slice(1)}).then(x=>{app.textContent=x.valido?'Pase vigente · '+x.tipo+' · '+new Date(x.vence).toLocaleTimeString():'Pase vencido o no válido';if(x.valido)setTimeout(()=>app.textContent='Vuelve a verificar el pase.',Math.min(60000,Math.max(0,Date.parse(x.vence)-Date.now()))) }).catch(()=>app.textContent='No se pudo verificar el pase.')
 })()
+;(()=>{if(top!==self||document.querySelector('script[src="/av/pie.js"]'))return;const s=document.createElement('script');s.src='/av/pie.js';document.head.append(s)})();
