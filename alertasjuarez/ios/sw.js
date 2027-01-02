@@ -1,4 +1,4 @@
-const cacheName='aj-iphone-shell-20-c'
+const cacheName='aj-iphone-shell-20-d'
 const shell=['./','./app.webmanifest','../leaflet.css','../leaflet.js','../marca.png'].map(p=>new URL(p,self.location.href).href)
 self.addEventListener('install',event=>event.waitUntil(caches.open(cacheName).then(cache=>cache.addAll(shell)).then(()=>self.skipWaiting())))
 self.addEventListener('activate',event=>event.waitUntil((async()=>{for(let name of await caches.keys())if(name.startsWith('aj-iphone-shell-')&&name!==cacheName)await caches.delete(name);await clients.claim()})()))
