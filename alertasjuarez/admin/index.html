@@ -5,7 +5,7 @@
 <header><img src="../marca.png" alt=""><div><strong>Alertas Juárez</strong><br>Operación · Grupo AVASA</div><button id="exit" hidden>Salir</button></header>
 <main><a href="../">← Página pública</a><p id="feedback" role="status"></p>
 <form id="auth"><h2>Administración</h2><p>Acceso exclusivo con Llave Digital de administrador.</p><label>Usuario<input name="usuario" autocomplete="username" required></label><label>Contraseña<input type="password" name="password" autocomplete="current-password" required></label><button>Iniciar sesión</button></form>
-<div id="desk" hidden><article style="grid-column:1/-1;margin-bottom:16px;border-top:4px solid #087973"><h2>Prueba privada de alarma</h2><strong id="phoneModel">Consultando equipo…</strong><p>En la app 1.2 activa el monitoreo e inicia sesión con tu cuenta administradora. En Perfil pulsa «Vincular este celular». Después cierra la app desde recientes y bloquea la pantalla. Deja el teléfono encendido y con internet.</p><button id="testPhone" disabled>Enviar prueba solo a mi celular</button><button id="refreshPhone">Actualizar estado</button><button id="unlinkPhone" hidden>Desvincular</button><div id="phoneReport" role="status"></div><small>El acuse indica el estado al recibir. Android no distingue aquí entre una ventana cerrada y una app en segundo plano. El inicio del audio no garantiza que se haya escuchado.</small></article><article id="control10"><h2>Centro de monitoreo · 1.2</h2><strong id="state">Consultando servicios…</strong><br><button id="pause">Suspender emisiones</button><button onclick="control()">Actualizar</button>
+<div id="desk" hidden><article style="grid-column:1/-1;margin-bottom:16px;border-top:4px solid #087973"><h2>Prueba privada de alarma</h2><strong id="phoneModel">Consultando equipo…</strong><p>En la app 1.2 activa el monitoreo e inicia sesión con tu cuenta administradora. En Perfil pulsa «Vincular este celular». Después cierra la app desde recientes y bloquea la pantalla. Deja el teléfono encendido y con internet.</p><button id="testPhone" disabled>Enviar prueba solo a mi celular</button><button id="refreshPhone">Actualizar estado</button><button id="unlinkPhone" hidden>Desvincular</button><div id="phoneReport" role="status"></div><small>El acuse indica el estado al recibir. Android no distingue aquí entre una ventana cerrada y una app en segundo plano. El inicio del audio no garantiza que se haya escuchado.</small></article><article id="smsBox"><h2>AVASA SMS · Twilio</h2><p>Prueba privada con la plantilla de encuesta de Twilio. Solo se envía al celular configurado en el servidor. No genera alertas públicas.</p><button data-op="check">Verificar conexión</button> <button data-op="send">Enviar un SMS de prueba</button> <button data-op="refresh">Consultar entrega</button> <button data-op="status">Ver historial</button><p><small>Máximo 3 solicitudes de envío en 24 horas. Espera 5 minutos tras un envío aceptado. Consulta el saldo y los registros en <a target="_blank" rel="noopener" href="https://console.twilio.com/">Twilio</a>.</small></p><div id="smsState" role="status"></div></article><article id="control10"><h2>Centro de monitoreo · 1.2</h2><strong id="state">Consultando servicios…</strong><br><button id="pause">Suspender emisiones</button><button onclick="control()">Actualizar</button>
 <div class="columns"><div><h3 id="count"></h3><p id="delivery"></p><div id="health"></div><h3>Acuses por aviso</h3><div id="bars"></div></div><div><div id="coverage"></div><p>Cobertura voluntaria aproximada. Solo se muestran zonas con tres o más instalaciones en las últimas 24 horas.</p></div></div>
 <details><summary>Automatización y simulacros</summary><form id="rules"><p>Horario de Ciudad Juárez en formato de 24 horas. Con lluvia en 0 se envía un aviso desde la primera detección de lluvia o llovizna. Los avisos automáticos son verdes o amarillos. Los simulacros semanales activan el sonido de prueba.</p><div id="flags"></div><div id="limits"></div><button>Guardar reglas</button></form></details>
 <details><summary>Registro de operación</summary><div id="logs"></div></details></article>
@@ -51,7 +51,7 @@ try{let r=await fetch(base+'/rest/v1/rpc/aj_comunidad',{method:'POST',headers:{a
 $('inbox').textContent=rows.length?'':'Sin reportes recibidos.'
 for(let a of rows){let div=document.createElement('div'),title=document.createElement('strong'),detail=document.createElement('p');title.textContent=a.estado+' · '+a.categoria+' · '+a.zona;detail.textContent=a.id.slice(0,8)+' · '+new Date(a.fecha).toLocaleString()+' · '+a.detalle;div.append(title,detail);for(let estado of ['En revisión','Atendido','Descartado']){let b=document.createElement('button');b.textContent=estado;b.onclick=()=>review({op:'revisar',id:a.id,estado});div.append(b)}pinTools(a,div);$('inbox').append(div)}
 $('feedback').textContent='Sesión administrativa · Hora local de este dispositivo'
-$('auth').hidden=true;$('exit').hidden=$('desk').hidden=false;loadAJ();control();phone()
+$('auth').hidden=true;$('exit').hidden=$('desk').hidden=false;loadAJ();control();phone();smsPrivate()
 }catch{quit();$('feedback').textContent='No se pudo validar el acceso de administrador.'}}
 $('auth').onsubmit=async e=>{e.preventDefault();let data=Object.fromEntries(new FormData(e.target));e.target.reset();try{let r=await fetch(base+'/functions/v1/avasa-central',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,op:'login',portal:'admin'})}),a=await r.json();if(!r.ok||!a.admin||!a.token)throw Error();sessionStorage.ajControl=a.token;review()}catch{$('feedback').textContent='Acceso denegado o servicio no disponible.'}}
 $('reload').onclick=()=>review();$('exit').onclick=()=>{quit();$('feedback').textContent='Sesión local cerrada.'}
@@ -136,6 +136,31 @@ $('refreshPhone').onclick=()=>phone()
 setInterval(()=>{if(!document.hidden&&!$('desk').hidden&&linkedAt&&$('testPhone').disabled)phone()},4000)
 
 if(sessionStorage.ajControl||sessionStorage.getItem('avasa.portal.v1')){sessionStorage.ajControl=sessionStorage.ajControl||sessionStorage.getItem('avasa.portal.v1');review()}
+
+async function smsPrivate(op='status'){
+ const buttons=$('smsBox').querySelectorAll('button'),box=$('smsState')
+ if(op==='send'&&!confirm('¿Usar un SMS de prueba para enviar la encuesta predeterminada de Twilio únicamente al celular configurado en el servidor?'))return
+ buttons.forEach(b=>b.disabled=true)
+ box.textContent='Consultando…'
+ try{
+ for(let i=0;i<6;i++){
+ const r=await fetch(base+'/rest/v1/rpc/aj_sms_admin',{method:'POST',headers:{apikey:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFzbHJsZWR1anVmZWVsdGltd2VjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgxNjg3NzAsImV4cCI6MjExMzc0NDc3MH0.5b44wqfKeTmJa1srBTsppEpjWjfmdtOyj-Xyezbfi1Q',Authorization:'Bearer '+sessionStorage.ajControl,'Content-Type':'application/json'},body:JSON.stringify({p:{op:i?'status':op}})})
+ if(!r.ok)throw Error()
+ const data=await r.json()
+ box.replaceChildren()
+ if(!data.length)box.textContent='Sin pruebas registradas.'
+ for(const x of data){
+ const row=document.createElement('p'),v=x.result||{}
+ const state={ready:'Cuenta de prueba activa',blocked:'Envío bloqueado por tipo o estado de cuenta',auth:'Revisa credenciales',token:'Revisa el token',sid:'Revisa SID',phone:'Revisa el celular +52',from:'Revisa el remitente',queued:'En cola · entrega pendiente',accepted:'Aceptado por Twilio',sent:'Enviado · entrega sin confirmar',delivered:'Entregado según Twilio',failed:'Fallido',undelivered:'No entregado',empty:'Sin envío consultable',error:'Solicitud rechazada',logs:'Consulta restringida. Abre Registros en Twilio',unknown:'Estado incierto. Revisa Twilio antes de repetir'}[v.state]||v.state||'Sin respuesta'
+ row.textContent=new Date(x.created).toLocaleString('es-MX')+' · '+({send:'Prueba',check:'Conexión',refresh:'Consulta de entrega'}[x.op])+' · '+state+(v.code?' ('+v.code+')':'')
+ box.append(row)
+ }
+ if(!data.length||data[0].result||op==='status')break
+ await new Promise(resolve=>setTimeout(resolve,1800))
+ }
+ }catch{box.textContent='Revisa la sesión, el historial y los límites antes de volver a intentar.'}finally{buttons.forEach(b=>b.disabled=false)}
+}
+$('smsBox').querySelectorAll('button').forEach(b=>b.onclick=()=>smsPrivate(b.dataset.op))
 </script></html>
 
 
