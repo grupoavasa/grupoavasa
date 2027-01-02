@@ -5,7 +5,7 @@
 <header><img src="../marca.png" alt=""><div><strong>Alertas Juárez</strong><br>Operación · Grupo AVASA</div><button id="exit" hidden>Salir</button></header>
 <main><a href="../">← Página pública</a><p id="feedback" role="status"></p>
 <form id="auth"><h2>Administración</h2><p>Acceso exclusivo con Llave Digital de administrador.</p><label>Usuario<input name="usuario" autocomplete="username" required></label><label>Contraseña<input type="password" name="password" autocomplete="current-password" required></label><button>Iniciar sesión</button></form>
-<div id="desk" hidden><article style="grid-column:1/-1;margin-bottom:16px;border-top:4px solid #087973"><h2>Prueba privada de alarma</h2><strong id="phoneModel">Consultando equipo…</strong><p>En la app 1.2 activa el monitoreo e inicia sesión con tu cuenta administradora. En Perfil pulsa «Vincular este celular». Después cierra la app desde recientes y bloquea la pantalla. Deja el teléfono encendido y con internet.</p><button id="testPhone" disabled>Enviar prueba solo a mi celular</button><button id="refreshPhone">Actualizar estado</button><button id="unlinkPhone" hidden>Desvincular</button><div id="phoneReport" role="status"></div><small>El acuse indica el estado al recibir. Android no distingue aquí entre una ventana cerrada y una app en segundo plano. El inicio del audio no garantiza que se haya escuchado.</small></article><article id="smsBox"><h2>AVASA SMS · Twilio</h2><p>Prueba privada con la plantilla de encuesta de Twilio. Solo se envía al celular configurado en el servidor. No genera alertas públicas.</p><button data-op="check">Verificar conexión</button> <button data-op="send">Enviar un SMS de prueba</button> <button data-op="refresh">Consultar entrega</button> <button data-op="status">Ver historial</button><p><small>Máximo 3 solicitudes de envío en 24 horas. Espera 5 minutos tras un envío aceptado. Consulta el saldo y los registros en <a target="_blank" rel="noopener" href="https://console.twilio.com/">Twilio</a>.</small></p><div id="smsState" role="status"></div></article><article id="control10"><h2>Centro de monitoreo · 1.2</h2><strong id="state">Consultando servicios…</strong><br><button id="pause">Suspender emisiones</button><button onclick="control()">Actualizar</button>
+<div id="desk" hidden><article style="grid-column:1/-1;margin-bottom:16px;border-top:4px solid #087973"><h2>Prueba privada de alarma</h2><strong id="phoneModel">Consultando equipo…</strong><p>En la app 1.2 activa el monitoreo e inicia sesión con tu cuenta administradora. En Perfil pulsa «Vincular este celular». Después cierra la app desde recientes y bloquea la pantalla. Deja el teléfono encendido y con internet.</p><button id="testPhone" disabled>Enviar prueba solo a mi celular</button><button id="refreshPhone">Actualizar estado</button><button id="unlinkPhone" hidden>Desvincular</button><div id="phoneReport" role="status"></div><small>El acuse indica el estado al recibir. Android no distingue aquí entre una ventana cerrada y una app en segundo plano. El inicio del audio no garantiza que se haya escuchado.</small></article><article id="waBox"><h2>WhatsApp personal · AVASA Clima</h2><strong id="waMode">Consultando…</strong><p>Solo al número de CallMeBot configurado. Un aviso al inicio de cada episodio de lluvia estimada en Ciudad Juárez. Tras 30 minutos sin detecciones, la siguiente cuenta como un episodio nuevo.</p><button id="waToggle" data-op="status">Consultar estado</button> <button data-op="send">Enviar prueba privada</button> <button data-op="status">Actualizar historial</button><div id="waStatus" role="status"></div></article><article id="smsBox"><h2>AVASA SMS · Twilio</h2><p>Prueba privada con la plantilla de encuesta de Twilio. Solo se envía al celular configurado en el servidor. No genera alertas públicas.</p><button data-op="check">Verificar conexión</button> <button data-op="send">Enviar un SMS de prueba</button> <button data-op="refresh">Consultar entrega</button> <button data-op="status">Ver historial</button><p><small>Máximo 3 solicitudes de envío en 24 horas. Espera 5 minutos tras un envío aceptado. Consulta el saldo y los registros en <a target="_blank" rel="noopener" href="https://console.twilio.com/">Twilio</a>.</small></p><div id="smsState" role="status"></div></article><article id="control10"><h2>Centro de monitoreo · 1.2</h2><strong id="state">Consultando servicios…</strong><br><button id="pause">Suspender emisiones</button><button onclick="control()">Actualizar</button>
 <div class="columns"><div><h3 id="count"></h3><p id="delivery"></p><div id="health"></div><h3>Acuses por aviso</h3><div id="bars"></div></div><div><div id="coverage"></div><p>Cobertura voluntaria aproximada. Solo se muestran zonas con tres o más instalaciones en las últimas 24 horas.</p></div></div>
 <details><summary>Automatización y simulacros</summary><form id="rules"><p>Horario de Ciudad Juárez en formato de 24 horas. Con lluvia en 0 se envía un aviso desde la primera detección de lluvia o llovizna. Los avisos automáticos son verdes o amarillos. Los simulacros semanales activan el sonido de prueba.</p><div id="flags"></div><div id="limits"></div><button>Guardar reglas</button></form></details>
 <details><summary>Registro de operación</summary><div id="logs"></div></details></article>
@@ -51,7 +51,7 @@ try{let r=await fetch(base+'/rest/v1/rpc/aj_comunidad',{method:'POST',headers:{a
 $('inbox').textContent=rows.length?'':'Sin reportes recibidos.'
 for(let a of rows){let div=document.createElement('div'),title=document.createElement('strong'),detail=document.createElement('p');title.textContent=a.estado+' · '+a.categoria+' · '+a.zona;detail.textContent=a.id.slice(0,8)+' · '+new Date(a.fecha).toLocaleString()+' · '+a.detalle;div.append(title,detail);for(let estado of ['En revisión','Atendido','Descartado']){let b=document.createElement('button');b.textContent=estado;b.onclick=()=>review({op:'revisar',id:a.id,estado});div.append(b)}pinTools(a,div);$('inbox').append(div)}
 $('feedback').textContent='Sesión administrativa · Hora local de este dispositivo'
-$('auth').hidden=true;$('exit').hidden=$('desk').hidden=false;loadAJ();control();phone();smsPrivate()
+$('auth').hidden=true;$('exit').hidden=$('desk').hidden=false;loadAJ();control();phone();smsPrivate();waPrivate()
 }catch{quit();$('feedback').textContent='No se pudo validar el acceso de administrador.'}}
 $('auth').onsubmit=async e=>{e.preventDefault();let data=Object.fromEntries(new FormData(e.target));e.target.reset();try{let r=await fetch(base+'/functions/v1/avasa-central',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,op:'login',portal:'admin'})}),a=await r.json();if(!r.ok||!a.admin||!a.token)throw Error();sessionStorage.ajControl=a.token;review()}catch{$('feedback').textContent='Acceso denegado o servicio no disponible.'}}
 $('reload').onclick=()=>review();$('exit').onclick=()=>{quit();$('feedback').textContent='Sesión local cerrada.'}
@@ -161,6 +161,31 @@ async function smsPrivate(op='status'){
  }catch{box.textContent='Revisa la sesión, el historial y los límites antes de volver a intentar.'}finally{buttons.forEach(b=>b.disabled=false)}
 }
 $('smsBox').querySelectorAll('button').forEach(b=>b.onclick=()=>smsPrivate(b.dataset.op))
+
+async function waPrivate(op='status'){
+ const box=$('waStatus'),buttons=$('waBox').querySelectorAll('button')
+ if(op==='send'&&!confirm('¿Enviar una prueba privada al único WhatsApp configurado en el servidor?'))return
+ buttons.forEach(b=>b.disabled=true)
+ try{
+ for(let i=0;i<8;i++){
+ const r=await fetch(base+'/rest/v1/rpc/aj_wa_admin',{method:'POST',headers:{apikey:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFzbHJsZWR1anVmZWVsdGltd2VjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgxNjg3NzAsImV4cCI6MjExMzc0NDc3MH0.5b44wqfKeTmJa1srBTsppEpjWjfmdtOyj-Xyezbfi1Q',Authorization:'Bearer '+sessionStorage.ajControl,'Content-Type':'application/json'},body:JSON.stringify({p:{op:i?'status':op}})})
+ if(!r.ok)throw Error()
+ const a=await r.json()
+ $('waToggle').dataset.op=a.enabled?'off':'on'
+ $('waToggle').textContent=a.enabled?'Pausar avisos por WhatsApp':'Activar avisos por WhatsApp'
+ $('waMode').textContent=!a.enabled?'Avisos pausados':!a.weather?'AVASA Clima está en pausa':Number(a.rain)===0?'Activo · cualquier lluvia o llovizna estimada':'Activo · umbral de lluvia de '+a.rain+' mm'
+ box.replaceChildren()
+ for(const x of a.items){
+ const row=document.createElement('p'),v=x.result||{}
+ row.textContent=new Date(x.created).toLocaleString('es-MX',{timeZone:'America/Ciudad_Juarez'})+' · '+(x.op==='send'?'Prueba':'Lluvia')+' · '+({accepted:'Aceptado por el bot · entrega sin confirmar',key:'Revisa la clave',phone:'Revisa el teléfono',rejected:'Rechazado por el bot',limit:'Límite del bot',http:'Error HTTP '+v.code,unknown:'Sin confirmación'}[v.state]||'Sin respuesta')
+ box.append(row)
+ }
+ if(op!=='send'||a.items[0]?.result)break
+ await new Promise(resolve=>setTimeout(resolve,2200))
+ }
+ }catch{box.textContent='Revisa la sesión y el historial. Para las pruebas espera 5 minutos entre intentos. Máximo 3 al día.'}finally{buttons.forEach(b=>b.disabled=false)}
+}
+$('waBox').querySelectorAll('button').forEach(b=>b.onclick=()=>waPrivate(b.dataset.op))
 </script></html>
 
 
