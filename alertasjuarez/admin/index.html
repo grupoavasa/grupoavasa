@@ -1,0 +1,49 @@
+<!doctype html><html lang="es"><meta charset=utf-8><title>Centro de avisos · Alertas Juárez</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>*{box-sizing:border-box}body{margin:0;background:#eef3f5;color:#0a2a42;font:16px/1.5 system-ui}header{padding:24px;background:#092745;color:white;display:flex;align-items:center;gap:14px}img{width:58px}main{margin:auto;padding:24px;max-width:1100px}article,form#auth{background:white;border-radius:18px;padding:22px;min-width:0}#auth{max-width:430px;margin:8vh auto}input,textarea,select,button{font:inherit;border:1px solid #c8d4df;border-radius:9px;padding:12px;width:100%;margin:6px 0 14px}textarea{min-height:116px}button{font-weight:bold;background:#096c67;color:white;cursor:pointer;width:auto;border:0;margin-right:6px}h2{margin-top:0}p{font-size:14px;color:#455d6b;overflow-wrap:anywhere}#ajList p,#inbox div{border-top:1px solid #ddd;padding:15px 0}#ajList button{display:block;background:#a32c34}#desk{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}#exit{margin-left:auto}[hidden]{display:none!important}a{color:#086360}@media(max-width:760px){#desk{display:block}article{margin-bottom:18px}}</style>
+<header><img src="../marca.png" alt=""><div><strong>Alertas Juárez</strong><br>Operación · Grupo AVASA</div><button id="exit" hidden>Salir</button></header>
+<main><a href="../">← Página pública</a><p id="feedback" role="status"></p>
+<form id="auth"><h2>Administración</h2><p>Acceso exclusivo con Llave Digital de administrador.</p><label>Usuario<input name="usuario" autocomplete="username" required></label><label>Contraseña<input type="password" name="password" autocomplete="current-password" required></label><button>Iniciar sesión</button></form>
+<div id="desk" hidden><article><h2>Emitir un aviso</h2><p>Difusión pública · Hora de este dispositivo. Los simulacros duran 5 minutos y los demás avisos 30 minutos.</p>
+<form id="ajForm">
+<select name="tipo" aria-label="Evento"><option>Simulacro</option><option>Sismo reportado</option><option>Viento</option><option>Lluvia</option><option>Calor</option><option>Frío</option><option>Incendio</option><option>Aire</option><option>Emergencia</option></select>
+<select name="nivel" aria-label="Nivel"><option value="1">Verde · Información</option><option value="2">Amarillo · Precaución</option><option value="3">Naranja · Riesgo elevado</option><option value="4">Rojo · Emergencia</option></select>
+<label>Colonia o zona <input required name="zona" maxlength="70" value="Toda la ciudad"></label>
+<label>Programar simulacro (vacío para emitir ahora) <input type="datetime-local" name="fecha"></label>
+<textarea required name="mensaje" minlength="5" maxlength="450" placeholder="Aviso y fuente verificada. Sin datos personales"></textarea>
+<button>Revisar emisión</button></form><p id="ajStatus" role="status"></p><button id="ajRefresh">Actualizar historial</button><div id="ajList"></div></article><article><h2>Reportes ciudadanos</h2><p>Información privada y sin verificar. La revisión no emite avisos. Confirma cada incidente con la autoridad correspondiente.</p><button id="reload">Consultar bandeja</button><div id="inbox"></div></article></div></main>
+<script>
+
+(()=>{const el=id=>document.getElementById('aj'+id),form=el('Form');
+async function run(p){
+el('Status').textContent='Consultando…'
+try{
+const token=sessionStorage.ajControl
+if(!token)throw Error('Inicia sesión como administrador.')
+const r=await fetch('https://qslrledujufeeltimwec.supabase.co/rest/v1/rpc/aj_panel',{method:'POST',headers:{apikey:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFzbHJsZWR1anVmZWVsdGltd2VjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgxNjg3NzAsImV4cCI6MjExMzc0NDc3MH0.5b44wqfKeTmJa1srBTsppEpjWjfmdtOyj-Xyezbfi1Q',Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({p})})
+if(!r.ok)throw Error('No se confirmó la operación. Verifica sesión, fecha e historial.')
+const rows=await r.json();el('List').replaceChildren()
+for(const a of rows){let div=document.createElement('p');div.textContent=[a.cancelado?'Cancelado':a.activa?'Activo':Date.parse(a.inicio)>Date.now()?'Programado':'Finalizado',new Date(a.inicio).toLocaleString(),a.tipo,a.zona,a.mensaje].join(' · ')
+if(!a.cancelado&&(a.activa||Date.parse(a.inicio)>Date.now())){let b=document.createElement('button');b.textContent='Cancelar';b.onclick=()=>confirm('¿Cancelar este aviso?')&&run({op:'cancelar',id:a.id});div.append(b)}
+el('List').append(div)}
+if(p.op==='crear')form.reset()
+el('Status').textContent='Historial actualizado · '+rows.length+' avisos'
+}catch(e){el('Status').textContent=e.message}}
+window.loadAJ=()=>run({op:'lista'});el('Refresh').onclick=()=>run({op:'lista'})
+form.tipo.onchange=()=>{form.fecha.value='';form.fecha.disabled=form.tipo.value!=='Simulacro'}
+form.onsubmit=async e=>{e.preventDefault();let p=Object.fromEntries(new FormData(form));if(p.fecha&&Date.parse(p.fecha)<=Date.now())return alert('Elige una hora futura.');p.fecha=p.fecha?new Date(p.fecha).toISOString():null
+if(confirm([p.tipo,'Nivel '+p.nivel,p.zona,p.mensaje,p.fecha?new Date(p.fecha).toLocaleString():'Ahora'].join('\n'))&&prompt('Escribe EMITIR para confirmar la difusión pública')==='EMITIR'){let b=form.querySelector('button');b.disabled=true;await run({...p,op:'crear',confirmar:'EMITIR'});b.disabled=false}}
+})()
+const $=id=>document.getElementById(id),base='https://qslrledujufeeltimwec.supabase.co'
+function quit(){sessionStorage.removeItem('ajControl');$('auth').hidden=false;$('exit').hidden=$('desk').hidden=true;$('inbox').replaceChildren();$('ajList').replaceChildren();$('ajForm').reset()}
+async function review(p={op:'bandeja'}){
+let t=sessionStorage.ajControl
+try{let r=await fetch(base+'/rest/v1/rpc/aj_comunidad',{method:'POST',headers:{apikey:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFzbHJsZWR1anVmZWVsdGltd2VjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgxNjg3NzAsImV4cCI6MjExMzc0NDc3MH0.5b44wqfKeTmJa1srBTsppEpjWjfmdtOyj-Xyezbfi1Q',Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify({p})});if(!r.ok)throw Error();let rows=await r.json();if(sessionStorage.ajControl!==t)return
+$('inbox').textContent=rows.length?'':'Sin reportes recibidos.'
+for(let a of rows){let div=document.createElement('div'),title=document.createElement('strong'),detail=document.createElement('p');title.textContent=a.estado+' · '+a.categoria+' · '+a.zona;detail.textContent=a.id.slice(0,8)+' · '+new Date(a.fecha).toLocaleString()+' · '+a.detalle;div.append(title,detail);for(let estado of ['En revisión','Atendido','Descartado']){let b=document.createElement('button');b.textContent=estado;b.onclick=()=>review({op:'revisar',id:a.id,estado});div.append(b)}$('inbox').append(div)}
+$('feedback').textContent='Sesión administrativa · Hora local de este dispositivo'
+$('auth').hidden=true;$('exit').hidden=$('desk').hidden=false;loadAJ()
+}catch{quit();$('feedback').textContent='No se pudo validar el acceso de administrador.'}}
+$('auth').onsubmit=async e=>{e.preventDefault();let data=Object.fromEntries(new FormData(e.target));e.target.reset();try{let r=await fetch(base+'/functions/v1/avasa-central',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,op:'login',portal:'admin'})}),a=await r.json();if(!r.ok||!a.admin||!a.token)throw Error();sessionStorage.ajControl=a.token;review()}catch{$('feedback').textContent='Acceso denegado o servicio no disponible.'}}
+$('reload').onclick=()=>review();$('exit').onclick=()=>{quit();$('feedback').textContent='Sesión local cerrada.'}
+if(sessionStorage.ajControl||sessionStorage.getItem('avasa.portal.v1')){sessionStorage.ajControl=sessionStorage.ajControl||sessionStorage.getItem('avasa.portal.v1');review()}
+</script></html>
