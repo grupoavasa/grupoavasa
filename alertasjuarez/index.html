@@ -1,4 +1,4 @@
-<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#092745"><meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self' 'unsafe-inline';style-src 'self' 'unsafe-inline';img-src 'self' https://mesonet.agron.iastate.edu data: https://tile.openstreetmap.org;connect-src https://qslrledujufeeltimwec.supabase.co https://earthquake.usgs.gov https://api.open-meteo.com;object-src 'none';base-uri 'none';form-action 'none'">
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#111d3a"><meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self' 'unsafe-inline';style-src 'self' 'unsafe-inline';img-src 'self' https://mesonet.agron.iastate.edu data: https://tile.openstreetmap.org;connect-src https://qslrledujufeeltimwec.supabase.co https://earthquake.usgs.gov https://api.open-meteo.com;object-src 'none';base-uri 'none';form-action 'none'">
 <title>Alertas Juárez · Grupo AVASA</title><link rel="stylesheet" href="leaflet.css">
 <style>
 *{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--bg);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--ink:#102b43;--bg:#f1f5f6;--paper:white;--muted:#536c7c;--line:#dce6e9;--accent:#006b69}
@@ -15,30 +15,165 @@ main{padding-top:16px}article{border:0;border-radius:21px;padding:18px;box-shado
 #stations .line{align-items:center;gap:9px}#stations .line strong{font-size:23px;letter-spacing:-.9px;white-space:nowrap}#stations .line span{font-size:14px;font-weight:650}#stations .line small{display:block;font-weight:400;font-size:12px}#stations .line:last-child{border:none}#stationNote{font-size:12px}#assistant{border-top:none}#assistant .cap{color:var(--accent)}#assistant .item{border:0;padding:12px 0 6px}#summary{padding-top:10px;font-size:15px}#aqi meter{height:11px}#active{font-size:14px}#checked{font-size:12px;margin:10px 0 0}
 .loc{display:flex;align-items:center;justify-content:space-between;margin:0 0 14px}.loc h1{margin:0;font-size:25px}.loc button{background:var(--paper);border-radius:22px;font-size:13px;padding:9px 12px}.loc small{font-size:12px}.home #current{border:1px solid var(--line)}#current.has{border-left:5px solid #db722e;order:-1}nav{box-shadow:0 -3px 20px #162d4310}nav button.active{background:var(--accent);color:var(--paper);border-radius:18px}nav button{font-weight:600}nav>div{gap:2px}
 @media(min-width:760px){.home{grid-template-columns:1.15fr 1fr;align-items:start}.home .sky{grid-row:span 2}.home .sky .top{min-height:242px}.home #assistant{grid-row:span 2}.home #current{order:0}.home .sky .landscape{height:220px}}
+body{--bg:#f6f3ec;--ink:#142342;--paper:#fffdf8;--muted:#515d71;--line:#dcdad5;--accent:#a6321c;font-family:system-ui,sans-serif}
+body.dark{--bg:#10172b;--paper:#1b2640;--accent:#ffab85;--line:#35415b}
+header,header>div{background:#111d3a;color:white}
+header>div{height:66px;padding:0 18px;gap:10px}
+header img{width:37px;height:37px;border-radius:11px}
+header strong{font-size:18px;letter-spacing:-.6px}
+header strong small{color:#ffb28c;font-size:10px;letter-spacing:1.7px;text-transform:uppercase}
+header #account{background:none;border:1px solid #ffffff50;color:#fff;font-size:12px;padding:9px;border-radius:6px}
+main{padding:0 16px}
+section>h1{background:#111d3a;color:white;margin:0 -16px 20px;padding:20px 20px 24px;font-size:32px;letter-spacing:-1.3px;border-bottom:5px solid #f56f4e}
+section>h1:before{content:attr(data-head);display:block;color:#ffb697;font:600 11px monospace;letter-spacing:2px;margin-bottom:8px}
+article,.home>article:not(.sky){border:0;border-radius:0;background:none;box-shadow:none;padding:20px 0;margin:0;border-top:1px solid var(--line)}
+article h2{font-weight:750;letter-spacing:-.55px;font-size:21px}
+button,.btn,select,input,textarea{border-radius:7px}
+button.primary,.primary.wide,#rad{background:#243961;color:#fff}
+.loc{position:relative;z-index:1;background:#111d3a;color:white;padding:12px 18px 6px;margin:0 -16px}
+.loc h1{font-size:29px;letter-spacing:-1px;color:#fff}
+.loc small{color:#c7d1e7;font-size:11px}
+.loc button{font-size:0;background:none;color:#fff;padding:4px}
+.loc button:after{content:'↻';font-size:26px}
+.home{display:flex;flex-direction:column;gap:0}
+.home .sky,.home .sky.night{order:-5;margin:0 -16px;background:#111d3a;border:0;border-radius:0;box-shadow:none}
+.sky .top{min-height:0;height:clamp(212px,62vw,286px);padding:20px 18px 0}
+.sky .borderland{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.sky .top .row{display:block}
+.sky .top .cap{font:600 11px monospace;letter-spacing:1.6px;color:#ffd0ae;text-transform:uppercase}
+.sky #stamp{display:block;color:#e2e8ff;max-width:60%;font-size:11px}
+.sky .temp{font-size:clamp(66px,20vw,94px);line-height:1.05;letter-spacing:-5px;font-weight:450}
+.sky #feel{color:white;margin-top:6px;font-size:14px}
+.sky .stats,#next{background:#111d3a;padding:10px 18px}
+.sky .stats:empty,#next:empty{display:none}
+.sky button.wide{background:#111d3a;color:#ffbc93;padding:12px 18px 18px;text-align:left;border-radius:0}
+.home #monitor,.home #monitor.enabled{order:-4;background:var(--paper);padding:16px 16px 16px 41px;position:relative;border:0;margin:0 -16px;grid-template-columns:1fr auto}
+#monitor:before{content:'';position:absolute;top:23px;left:18px;width:10px;height:10px;background:#df6634;border-radius:50%;box-shadow:0 0 0 5px #fb893126}
+#monitor.enabled:before{background:#078564;box-shadow:0 0 0 5px #0daa7820}
+#monitor.enabled #start,#start{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px}
+.home #current,.home #current.has{order:-3;border:0;padding:20px 0}
+.home #current.has{order:-6;background:var(--paper);padding:16px;border-top:5px solid #ed4325;margin:0 -16px}
+#current .tag{display:none}
+#current .row:before{content:'';height:20px;width:5px;background:#f46f49;margin-right:10px}
+#current h2{margin:0 auto 0 0}
+#current .wide{background:none;border:1px solid var(--line);color:var(--ink)}
+.home #assistant{order:-2;background:#203254;color:#fff;padding:20px;margin:0 -16px 12px}
+#assistant p,#assistant small,#assistant #summary,#assistant strong{color:#edf3ff}
+#assistant .cap{font-size:17px;color:#ffbb90}
+#assistant button{background:#34496c;color:white;border:1px solid #ffffff22}
+#hours div{border-left:1px solid var(--line);border-radius:0}
+#map{height:50vh;border-radius:8px}
+#report label,#login label{font-weight:650}
+#prefs article article{padding:16px;background:var(--paper);border-radius:10px}
+footer{padding-bottom:124px}
+nav{position:fixed;bottom:0;top:auto;background:#111d3a;border:none;box-shadow:0 -4px 20px #10193420}
+nav #tabs{padding:0;gap:0;max-width:640px}
+nav #tabs button{border-radius:0;color:#bcc8df;background:none;font-size:11px;padding:12px 0 10px;border-top:3px solid transparent}
+nav #tabs button.active{border-top-color:#ff8962;color:#ffb08b;background:#1c2c4b}
+nav #tabs svg{display:block;margin:0 auto 4px;width:23px;height:23px}
+#note{bottom:86px}
+@media(min-width:640px){main,header>div{max-width:760px}.sky .top{height:330px}.sky .borderland{width:100%;object-fit:cover}.home .sky .top{min-height:0}}
+:root{scroll-behavior:smooth}
+header>div,main,footer,nav #tabs{max-width:1160px}
+header strong small{line-height:1.4}
+header #getApp{margin-left:auto;font-size:13px;padding:10px 14px;background:#ffac86;color:#152341;white-space:nowrap}
+header #account{margin-left:0}
+#tabs .find{order:3}
+#tabs button:nth-child(4){order:4}#tabs button:nth-child(5){order:5}
+nav #tabs button{font-size:clamp(9px,2.65vw,12px);flex:1;min-width:0;transition:background .18s}
+nav #tabs button:hover{background:#283a60}
+.home #current{order:-4}
+.home #current.has{order:-6}
+.home #busca20{order:-3;background:var(--paper);padding:20px;border-radius:16px;margin:0 0 18px;border:1px solid var(--line)}
+#busca20 .cap{font-size:11px;color:var(--accent);letter-spacing:1.4px}
+#busca20 h2{margin:5px 0}
+#busca20 a{display:inline-block;font-weight:700;color:var(--accent);padding:8px 0}
+#busca20 #pBrief{margin:4px 0;font-size:14px}
+.home #download{order:-2;background:#152644;color:#fff;margin:0 -16px;padding:24px 18px;border:0;scroll-margin-top:72px}
+#download h2{font-size:26px;margin:6px 0;letter-spacing:-1px;color:white}
+#download :is(p,small,li){color:#dae6fa;line-height:1.55;font-size:14px}
+#download .cap,#download summary{color:#ffbd99}
+#download details{padding-top:12px;margin-top:15px;border-top:1px solid #ffffff40}
+#download summary{cursor:pointer;font-weight:bold}
+#download a.btn{display:inline-block;padding:13px 17px;font-weight:700;text-decoration:none;border:1px solid #ffae89;color:#11203f;background:#ffae89;border-radius:9px;margin:5px 6px 5px 0}
+#download a#iosLink{background:transparent;color:white;border-color:#ffffff80}
+#download .scan img{width:155px;height:155px;padding:0;background:white;border-radius:8px}
+.home #assistant{order:-1;margin-top:14px}
+.sky .top{isolation:isolate}
+.sky .top .borderland{z-index:-1}
+.sky .borderland g:first-of-type{transform-origin:304px 148px;animation:halo 9s ease-in-out infinite}
+@keyframes halo{50%{transform:scale(1.09);opacity:.42}}
+.loc button.busy:after{display:inline-block;animation:turn .8s linear infinite}
+@keyframes turn{to{transform:rotate(360deg)}}
+#current .row{gap:0}
+#current #active{margin-top:14px;overflow-wrap:anywhere}
+#current.has h2{color:var(--accent)}
+#current #checked{font-size:13px}
+#current button.wide{text-align:left}
+#current button.wide:hover{background:var(--paper)}
+#current .row:before{flex:none}
+#tabs svg{stroke-linecap:round}
+#download:focus{outline:2px solid #ff9168;outline-offset:-3px}
+@media(min-width:900px){
+header>div{height:76px;padding:0 24px}
+header strong{font-size:22px}
+nav{position:sticky;top:0;background:#192b4d;z-index:1300}
+nav #tabs{padding:0 24px}
+nav #tabs button{display:flex;align-items:center;justify-content:center;gap:10px;padding:14px 8px;font-size:15px;border:0;border-bottom:3px solid transparent}
+nav #tabs button.active{border:0;border-bottom:3px solid #ff996d}
+nav #tabs svg{margin:0;width:21px;height:21px}
+main{padding:24px}
+.loc{margin:0 0 20px;background:none;padding:0}
+.loc h1{color:var(--ink);font-size:36px}
+.loc small{color:var(--muted);font-size:14px}
+.loc button{color:var(--ink);font-size:14px;display:flex;align-items:center;gap:6px}
+.loc button:after{font-size:19px}
+.home{display:grid;grid-template-columns:minmax(0,1.28fr) minmax(0,1fr);gap:20px;align-items:start}
+.home>*{min-width:0}
+.home .sky,.home .sky.night{grid-column:1;grid-row:1/3;margin:0;border-radius:20px;align-self:stretch;display:flex;flex-direction:column}
+.home .sky .top{height:auto;min-height:345px;flex:1;padding:30px}
+.sky .temp{font-size:100px}.sky #feel{font-size:18px}
+.sky button.wide{padding:18px 24px}
+.home #current,.home #current.has,.home #busca20{grid-column:2;margin:0;padding:22px;border-radius:18px;background:var(--paper);border:1px solid var(--line)}
+.home #current{grid-row:1;align-self:stretch}
+.home #current.has{border-top:5px solid #e65a34}
+.home #busca20{grid-row:2;align-self:stretch}
+.home #download{grid-column:1/-1;border-radius:18px;margin:0;padding:24px 32px}
+.home #assistant{grid-row:auto;margin:0;padding:24px;border-radius:16px}
+.home>article:not(.sky){padding:22px}
+section>h1{border-radius:12px;margin:0 0 22px}
+}
+@media(max-width:480px){header #getApp{font-size:11px;padding:9px}header #account{font-size:11px;padding:8px}header>div{gap:7px;padding-inline:12px}header strong{font-size:16px}header strong small{font-size:9px}}
+@media(max-width:365px){header img{width:29px;height:29px}header strong{font-size:14px}header>div{padding-inline:6px;gap:5px}header #getApp,header #account{padding:8px 5px}}
+@media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}.sky .borderland g:first-of-type,.loc button.busy:after{animation:none}}
 </style>
-<header><div><img src="marca.png" alt=""><strong>Alertas Juárez<small>Desarrollada por Grupo AVASA</small></strong><button id="account" onclick="go(4)">Llave Digital</button></div></header><nav><div id="tabs"></div></nav>
-<main><article id="busca20" style="border-left:5px solid #eb7752"><strong>Personas desaparecidas · Ciudad Juárez</strong><p>Consulta las fichas de búsqueda y cómo aportar información.</p><a class="btn primary" href="./pesquisas/">Ver pesquisas →</a></article><article id="iosLink" style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between"><div><strong>Alertas Juárez para iPhone</strong><p>Desde iOS 16.4, agrega la app a Inicio desde Safari. Abre el icono y activa los avisos para la pantalla bloqueada.</p></div><a class="btn primary" href="./ios/">Abrir en iPhone</a></article><article id="download" hidden><div class="installer"><div><div class="cap">Android 8 o posterior · Versión 2.0</div><h1>Alertas Juárez en tu celular</h1><p>Recibe avisos de AVASA, consulta el clima y reporta incidentes. Consulta observaciones de estaciones cercanas, pronóstico, radar y calidad del aire.</p><a class="btn primary" href="Alertas-Juarez-2.0.apk" download>Descargar APK 2.0</a><p style="margin-top:12px"><b>Nuevo en 2.0</b> · Consulta pesquisas, comparte la ficha vigente y solicita difusión desde tu cuenta.</p><p>¿Tienes la versión 1.2, 1.3, 1.4, 1.5 o 1.6? Instala la 2.0 sin desinstalar. Si Android rechaza la actualización desde 1.1 o anterior por cambio de firma, desinstala primero la versión anterior. Perderás los ajustes locales. Al abrir la 2.0, permite las notificaciones y activa el monitoreo. En Android, autoriza la instalación desde tu navegador solo para esta descarga.</p></div><div class="scan"><img width="172" height="172" src="qr-20.png" alt="Código QR para descargar Alertas Juárez 2.0"><br><small>Escanea para descargar</small></div></div>
-<details open><summary>Cómo activar las alarmas</summary><ol>
+<header><div><img src="marca.png" alt=""><strong>Alertas Juárez<small>Grupo AVASA</small></strong><button id="getApp" onclick="getApp()">Instalar</button><button id="account" onclick="go(4)">Llave Digital</button></div></header><nav><div id="tabs"></div></nav>
+<main><section><div class="loc"><div><h1>Ciudad Juárez</h1><small id="now">Chihuahua · Hora local</small></div><button aria-label="Actualizar avisos y clima" onclick="refresh()">Actualizar</button></div><div class="home"><article id="busca20"><div class="cap">Búsqueda de personas</div><h2>Pesquisas en Juárez</h2><p id="pBrief" role="status">Consultando fichas verificadas…</p><a href="./pesquisas/">Ver pesquisas y aportar información →</a></article>
+<article id="download" tabindex="-1"><div class="installer"><div><div class="cap">Grupo AVASA · Versión 2.0</div><h2>Alertas Juárez en tu celular</h2><p>Recibe avisos del tiempo y consulta fichas de búsqueda. Para Android 8 o posterior y iPhone con iOS 16.4 o posterior.</p><a class="btn primary" href="Alertas-Juarez-2.0.apk" download>Descargar APK 2.0</a><a id="iosLink" href="./ios/" class="btn">Abrir en iPhone ↗</a></div><div class="scan"><img src="qr-20.png" width="155" height="155" alt="Código QR para descargar Alertas Juárez 2.0 en Android"><br><small>Escanea para Android</small></div></div><details><summary>Android · Instalación y alarmas</summary><p>¿Tienes la versión 1.2, 1.3, 1.4, 1.5 o 1.6? Instala la 2.0 sin desinstalar. Si Android rechaza la actualización desde 1.1 o anterior por cambio de firma, desinstala primero la versión anterior. Perderás los ajustes locales. Al abrir la 2.0, permite las notificaciones y activa el monitoreo. En Android, autoriza la instalación desde tu navegador solo para esta descarga.</p><ol>
 <li>En <b>Inicio</b>, pulsa <b>Activar monitoreo</b> y permite las notificaciones. Mantén el celular conectado a internet.</li>
 <li>En <b>Perfil → Alarmas</b>, activa el sonido y verifica que Firebase indique <b>Suscripción confirmada</b>. En <b>Revisión de alarmas</b>, revisa los permisos y pulsa <b>Probar 5 segundos</b> para escuchar la sirena local.</li>
 <li>Si quieres pantalla completa y flash fijo, activa ambas opciones y concede los permisos que solicite Android.</li>
 <li>Pulsa <b>Probar alarma local</b>. La prueba dura hasta 30 segundos y puedes silenciarla. Solo suena en tu teléfono.</li></ol>
-<p>Con el celular apagado no suenan alarmas. Al encenderlo y desbloquearlo se intenta reanudar el monitoreo y recuperar los avisos de las últimas 24 horas. Evita «Forzar detención». Las restricciones de batería y de notificaciones pueden retrasar los avisos. Cada aviso recibido genera un acuse sin teléfono ni ubicación. Para añadir el widget, mantén pulsada la pantalla de inicio de Android y elige Widgets → AVASA Clima.</p></details></article><section><div class="loc"><div><h1>Ciudad Juárez</h1><small id="now">Chihuahua · Hora local</small></div><button onclick="refresh()">↻ Actualizar</button></div><div class="home"><article class="sky"><div class="top"><div class="row"><span class="cap">Estimación local</span><small id="stamp"></small></div>
-<svg class="landscape" viewBox="0 0 380 190" preserveAspectRatio="none" aria-hidden="true">
-<g class="sol"><circle cx="300" cy="69" r="57" fill="#fff8bd" opacity=".11"/><circle cx="300" cy="69" r="40" fill="#ffe191"/></g>
-<g class="luna" fill="#e4f5ff"><path d="M310 24a31 31 0 1 0 23 51A35 35 0 0 1 310 24"/><circle cx="230" cy="48" r="1.4"/><circle cx="354" cy="32" r="1"/><circle cx="265" cy="72" r="1.2"/><circle cx="214" cy="20" r="1"/><circle cx="178" cy="65" r="1.5"/></g>
-<path d="M0 162L65 141 106 152 161 130 189 137 221 118 236 120 259 96 283 109 321 80 350 105 380 95V190H0Z" fill="#5986a7" opacity=".8"/>
-<path d="M0 176L92 157 181 163 226 135 241 140 278 117 294 106 312 119 348 97 380 119V190H0Z" fill="#315b78"/>
-<path d="M0 184L67 161 92 168 137 157 174 168 212 151 244 154 281 133 318 143 380 119V190H0Z" fill="#18435c"/>
-<path d="M0 179H35V171H62V184H82V177H121V170H133V178H172V181H211V171H221V148H229V173H243V167H251V173H285V161H294V174H333V151H351V163H370V145H380V190H0Z" fill="#0c3048"/>
-<path d="M155 178Q218 176 225 143Q234 176 313 177M225 143V119" fill="none" stroke="#b3d6df" stroke-width="1.5"/>
-<path d="M21 182H147M220 182H372M303 171H352" stroke="#ffc47b" stroke-dasharray="3 6" stroke-width="2"/></svg>
-<div class="temp" id="degrees">—°</div><p id="feel">Consultando clima…</p></div><div class="stats" id="stats"></div><div id="next"></div><button class="wide" onclick="go(1)">Pronóstico de 14 días　→</button></article><article id="monitor"><h2 id="mode">Monitoreo</h2><p id="connection"></p><button class="primary wide" id="start"></button><small id="restored" style="grid-column:1/-1;font-size:12px"></small></article><article id="current"><div class="row"><h2>Avisos vigentes</h2><span class="tag">AVASA</span></div><div id="active">Consultando…</div><p id="checked"></p><button class="wide" onclick="go(2)">Mapa e historial</button></article><article><div class="cap">Estaciones meteorológicas</div><div id="stations"></div><p id="stationNote">Consultando observaciones…</p></article><article id="assistant"><div class="cap">AVASA Clima</div><div id="aqi"></div><p id="summary">Actualizando…</p><button onclick="consult()">Hoy</button><button onclick="consult('manana')">Mañana</button><button onclick="consult('viento')">Viento</button><button onclick="consult('aire')">Aire</button><p>Resumen automático · Open-Meteo y CAMS. Horario local.</p></article><article><h2>Sismos cercanos</h2><div id="seismic">Consultando USGS…</div><p>Registro posterior al evento · Radio de 250 km · Última hora.</p></article><article><h2>Fuentes oficiales</h2><p>Consulta los avisos originales. Esta aplicación es independiente de las autoridades.</p><button onclick="external('smn')">SMN · CONAGUA ↗</button> <button onclick="external('quake')">SSN ↗</button></article></div></section>
-<section hidden><h1>Clima en Juárez</h1><article><h2>Por hora</h2><small>Hora · temperatura · probabilidad de precipitación</small><div id="hours"></div></article><div class="grid"><article><h2>Condiciones actuales</h2><div id="details"></div></article><article><h2>Próximos 14 días</h2><div id="forecast"></div></article></div><article><h2>Avisos automáticos</h2><p id="criteria"></p><small>Datos de Open-Meteo, CAMS y USGS. No es un sistema de alerta sísmica anticipada. Criterios internos de AVASA.</small></article></section>
-<section hidden><h1>Mapa y avisos</h1><article><button id="rad" onclick="radarToggle()">Activar radar</button> <button onclick="locate()">Mi ubicación</button><div id="map"></div><p id="mapinfo">Centro de Juárez · Radar NEXRAD de cobertura parcial · Iowa State University. Rojo: incidentes revisados. Los círculos naranjas indican sismos registrados por USGS. Los avisos sin coordenadas se muestran en el historial.</p></article><article id="privateLog"><h2>Recibidos en este celular</h2><div id="mineLog"></div></article><article><h2>Últimas 24 horas · AVASA</h2><div id="historyList"></div></article></section>
-<section hidden><h1>Reportes ciudadanos</h1><div class="grid"><article><h2>¿Qué observaste?</h2><p>El equipo de AVASA revisa los reportes de forma privada. Si necesitas ayuda inmediata llama al 911.</p><button class="danger" onclick="external('call')">Llamar al 911</button>
+<p>Con el celular apagado no suenan alarmas. Al encenderlo y desbloquearlo se intenta reanudar el monitoreo y recuperar los avisos de las últimas 24 horas. Evita «Forzar detención». Las restricciones de batería y de notificaciones pueden retrasar los avisos. Cada aviso recibido genera un acuse sin teléfono ni ubicación. Para añadir el widget, mantén pulsada la pantalla de inicio de Android y elige Widgets → AVASA Clima.</p></details><details><summary>iPhone · Agregar a Inicio</summary><p>Abre la versión para iPhone en Safari, toca Compartir y selecciona Agregar a inicio. Abre el icono, entra con Llave Digital y activa los avisos.</p></details></article><article class="sky"><div class="top"><div class="row"><span class="cap">AVASA CLIMA</span><small id="stamp"></small></div>
+<svg class="borderland" viewBox="0 0 400 254" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+<defs><linearGradient id="dusk" x2="0" y2="1"><stop stop-color="#152345"/><stop offset=".47" stop-color="#625080"/><stop offset=".82" stop-color="#fc8162"/><stop offset="1" stop-color="#ffc783"/></linearGradient><linearGradient id="shade"><stop stop-color="#111d3e" stop-opacity=".95"/><stop offset=".7" stop-color="#191c3d" stop-opacity="0"/></linearGradient><pattern id="lights" width="14" height="9" patternUnits="userSpaceOnUse"><path d="M1 2h3m4 5h2" stroke="#ffc36f" stroke-width="1.4"/></pattern></defs>
+<rect width="400" height="254" fill="url(#dusk)"/>
+<g fill="none" stroke="#ffe7bf" opacity=".22"><circle cx="304" cy="148" r="82"/><circle cx="304" cy="148" r="105"/><circle cx="304" cy="148" r="128"/></g>
+<circle cx="304" cy="148" r="64" fill="#ffdd96"/>
+<path fill="#b06278" d="M0 170L74 130 117 157 141 149 204 180 234 163 252 170 283 148 324 168 383 125 400 139V254H0Z"/>
+<path fill="#633f69" d="M0 188L67 165 113 185 158 174 186 179 221 163 274 202 301 178 337 200 386 159 400 166V254H0Z"/>
+<path fill="#373057" d="M0 205L90 171 140 200 186 193 212 207 265 185 324 207 400 181V254H0Z"/>
+<path fill="#1e2344" d="M0 215H145v-13h15v7h25v-18h9v18h25v-8h14v6h32v-5h45v9h32v-15h13v12h12v-24h16v21h17v49H0Z"/>
+<path fill="url(#lights)" d="M0 216H400V235H0Z"/>
+<g transform="translate(312 146)"><path d="M-49 83L-14 0 -52 -72 -32 -78 0 -22 34 -78 51 -70 14 0 50 83 28 83 0 21 -29 83Z" fill="#902339"/><path d="M-32 -78L0 -22 34 -78 42 -74 8 0 42 83H28L0 21 -29 83H-41L-8 0 -42 -75Z" fill="#ed4130"/><path d="M-32 -78L0 -17 34 -78M0 21V-17M-29 83L0 21 28 83" fill="none" stroke="#ff9e61" stroke-width="2"/><ellipse rx="20" ry="14" fill="#ad2331"/><ellipse rx="18" ry="10" fill="#ed5031"/><path d="M-16 -4Q0 3 17 -5" stroke="#ffb067" fill="none"/></g>
+<path fill="#111d3a" d="M0 239L210 235 301 225 359 227 400 212V254H0Z"/><rect width="400" height="254" fill="url(#shade)"/>
+</svg>
+<div class="temp" id="degrees">—°</div><p id="feel">Consultando clima…</p></div><div class="stats" id="stats"></div><div id="next"></div><button class="wide" onclick="go(1)">Pronóstico de 14 días　→</button></article><article id="monitor"><h2 id="mode">Monitoreo</h2><p id="connection"></p><button class="primary wide" id="start"></button><small id="restored" style="grid-column:1/-1;font-size:12px"></small></article><article id="current"><div class="row"><h2>Avisos vigentes</h2><span class="tag">AVASA</span></div><div id="active">Consultando…</div><p id="checked"></p><button class="wide" onclick="go(2)">Mapa e historial →</button></article><article><div class="cap">Estaciones meteorológicas</div><div id="stations"></div><p id="stationNote">Consultando observaciones…</p></article><article id="assistant"><div class="cap">AVASA Clima</div><div id="aqi"></div><p id="summary">Actualizando…</p><button onclick="consult()">Hoy</button><button onclick="consult('manana')">Mañana</button><button onclick="consult('viento')">Viento</button><button onclick="consult('aire')">Aire</button><p>Resumen automático · Open-Meteo y CAMS. Horario local.</p></article><article><h2>Sismos cercanos</h2><div id="seismic">Consultando USGS…</div><p>Registro posterior al evento · Radio de 250 km · Última hora.</p></article><article><h2>Fuentes oficiales</h2><p>Consulta los avisos originales. Esta aplicación es independiente de las autoridades.</p><button onclick="external('smn')">SMN · CONAGUA ↗</button> <button onclick="external('quake')">SSN ↗</button></article></div></section>
+<section hidden><h1 data-head="AVASA CLIMA">Clima en Juárez</h1><article><h2>Por hora</h2><small>Hora · temperatura · probabilidad de precipitación</small><div id="hours"></div></article><div class="grid"><article><h2>Condiciones actuales</h2><div id="details"></div></article><article><h2>Próximos 14 días</h2><div id="forecast"></div></article></div><article><h2>Avisos automáticos</h2><p id="criteria"></p><small>Datos de Open-Meteo, CAMS y USGS. No es un sistema de alerta sísmica anticipada. Criterios internos de AVASA.</small></article></section>
+<section hidden><h1 data-head="TERRITORIO">Mapa y avisos</h1><article><button id="rad" onclick="radarToggle()">Activar radar</button> <button onclick="locate()">Mi ubicación</button><div id="map"></div><p id="mapinfo">Centro de Juárez · Radar NEXRAD de cobertura parcial · Iowa State University. Rojo: incidentes revisados. Los círculos naranjas indican sismos registrados por USGS. Los avisos sin coordenadas se muestran en el historial.</p></article><article id="privateLog"><h2>Recibidos en este celular</h2><div id="mineLog"></div></article><article><h2>Últimas 24 horas · AVASA</h2><div id="historyList"></div></article></section>
+<section hidden><h1 data-head="COMUNIDAD">Reportes ciudadanos</h1><div class="grid"><article><h2>¿Qué observaste?</h2><p>El equipo de AVASA revisa los reportes de forma privada. Si necesitas ayuda inmediata llama al 911.</p><button class="danger" onclick="external('call')">Llamar al 911</button>
 <form id="report"><label>Situación<select name="categoria"><option>Viento</option><option>Inundación</option><option>Incendio</option><option>Sismo</option><option>Otra</option></select></label><label>Zona o colonia<input name="zona" minlength="2" maxlength="70" required></label><label>Descripción<textarea name="detalle" required minlength="10" maxlength="500" placeholder="Sin datos personales ni domicilios particulares"></textarea></label><p>Tu cuenta se asociará al reporte para darle seguimiento. Máximo 5 por hora.</p><button class="primary wide">Enviar a revisión</button></form></article><article><h2>Mis reportes</h2><div id="mine"></div><button class="wide" onclick="go(4)">Mi cuenta</button></article></div></section>
-<section hidden><h1>Mi cuenta</h1><div class="grid"><div><article><h2>Llave Digital de AVASA</h2><p>El inicio de sesión es opcional. Úsalo para enviar y consultar reportes.</p><form id="login"><label>Usuario, correo o celular<input name="usuario" autocomplete="username" required maxlength="150"></label><label>Contraseña<input type="password" name="password" autocomplete="current-password" maxlength="128" required></label><button class="primary wide">Iniciar sesión</button><button type="button" class="wide" onclick="external('register')">Crear o recuperar cuenta ↗</button></form><button id="logout" hidden>Cerrar sesión en esta app</button></article>
+<section hidden><h1 data-head="ALERTAS JUÁREZ">Mi cuenta</h1><div class="grid"><div><article><h2>Llave Digital de AVASA</h2><p>El inicio de sesión es opcional. Úsalo para enviar y consultar reportes.</p><form id="login"><label>Usuario, correo o celular<input name="usuario" autocomplete="username" required maxlength="150"></label><label>Contraseña<input type="password" name="password" autocomplete="current-password" maxlength="128" required></label><button class="primary wide">Iniciar sesión</button><button type="button" class="wide" onclick="external('register')">Crear o recuperar cuenta ↗</button></form><button id="logout" hidden>Cerrar sesión en esta app</button></article>
 <article><h2>Aspecto</h2><select id="appearance" aria-label="Tema" onchange="localStorage.style10=this.value;theme10()"><option value="">Según el dispositivo</option><option value="dark">Oscuro</option><option value="light">Claro</option></select></article></div>
 <div id="prefs"><article><h2>Alarmas y notificaciones</h2><p>Cuando recibes un aviso de AVASA, la aplicación confirma la recepción con un código aleatorio distinto para cada aviso. No envía tu teléfono ni tu ubicación en el acuse.</p><p>Si apagas el celular, no sonará. Al volver a conectarte con el monitoreo habilitado, se revisan los avisos vigentes y los vencidos de las últimas 24 horas. Los vencidos solo generan un resumen silencioso.</p><p id="pushStatus"></p><div id="toggles"></div><div class="line"><label for="opt">Permitir compartir zona aproximada al usar Mi ubicación. Se pide confirmación antes de enviarla.</label><input id="opt" type="checkbox"></div><small>Con monitoreo activo se registra un identificador aleatorio de instalación para calcular cobertura y actividad.</small><p>Verde usa notificación. Amarillo dura 5 s, naranja 15 s, rojo y simulacro 30 s. El flash se mantiene fijo desde naranja y en simulacros. La pantalla completa y el flash dependen de los permisos y el dispositivo.</p><label>Colonia para avisos de AVASA<input id="zone" placeholder="Todas las colonias" maxlength="70"></label><p>Usa el nombre exacto. Los avisos generales siempre se incluyen. Para evitar avisos duplicados actualiza los equipos que aún tengan la beta.</p><button onclick="AJ.save($('zone').value,$('sound').checked);note('Zona guardada')">Guardar zona</button> <button onclick="AJ.action('settings')">Ajustes Android</button><button class="wide primary" onclick="if(confirm('¿Probar sonido durante 30 segundos en este teléfono?'))AJ.action('test')">Probar alarma local</button><button class="wide" onclick="if(confirm('¿Enviar un simulacro por Firebase solo a este teléfono en 45 segundos? Sonará durante 30 segundos.'))AJ.trial(token)">Prueba privada de Firebase</button><p id="qa"></p><details class="tools"><summary>Probar por nivel</summary><button onclick="if(confirm('¿Iniciar una prueba local de Verde?'))AJ.action('1')">Verde</button><button onclick="if(confirm('¿Iniciar una prueba local de Amarillo · 5 s?'))AJ.action('2')">Amarillo · 5 s</button><button onclick="if(confirm('¿Iniciar una prueba local de Naranja · 15 s?'))AJ.action('3')">Naranja · 15 s</button><button onclick="if(confirm('¿Iniciar una prueba local de Rojo · 30 s?'))AJ.action('4')">Rojo · 30 s</button><button onclick="if(confirm('¿Iniciar una prueba local de Simulacro · 30 s?'))AJ.action('5')">Simulacro · 30 s</button></details><button class="wide" onclick="AJ.action('share')">Compartir zona</button></article></div></div></section>
 </main><footer>Alertas Juárez · Versión 2.0 · Grupo AVASA<br>La cobertura puede interrumpirse. Sigue los canales oficiales de Protección Civil. <span id="adminLink"></span></footer><div id="note" hidden role="status"></div>
@@ -49,7 +184,8 @@ const paths=['M3 10 12 3 21 10V21H15V14H9V21H3Z','M6 18a4 4 0 0 1 0-8 6 6 0 0 1 
 ;['Inicio','Clima','Mapa','Reportar','Perfil'].forEach((name,i)=>{let b=document.createElement('button');b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="'+paths[i]+'"/></svg>'+name;b.onclick=()=>go(i);$('tabs').append(b)})
 function note(s){$('note').textContent=s;$('note').hidden=false;clearTimeout(timeout);timeout=setTimeout(()=>$('note').hidden=true,5000)}
 function external(k){if(native)return AJ.action(k);location.href={smn:'https://smn.conagua.gob.mx/',quake:'https://www.ssn.unam.mx/',register:'/digital/',call:'tel:911'}[k]}
-function go(n){$("busca20").hidden=n!==0;page=n;$('iosLink').style.display=n?'none':'flex';$('download').hidden=n!==0||native;document.querySelectorAll('section').forEach((s,i)=>{s.hidden=n!==i;$('tabs').children[i].classList.toggle('active',i===n)});scrollTo(0,0);if(n===2){drawMap();localHistory();updates()}if(n===3)mine();if(n===4)statusAJ()}
+let searchTab=document.createElement('button');searchTab.className='find';searchTab.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg>Pesquisas';searchTab.onclick=()=>location.href='./pesquisas/';$('tabs').append(searchTab)
+function go(n){$("busca20").hidden=n!==0;page=n;$('download').hidden=n!==0||native;document.querySelectorAll('section').forEach((s,i)=>{s.hidden=n!==i;$('tabs').children[i].classList.toggle('active',i===n)});scrollTo(0,0);if(n===2){drawMap();localHistory();updates()}if(n===3)mine();if(n===4)statusAJ()}
 function item(box,title,sub,tag){let el=document.createElement('div');el.className='item';for(let [name,v] of [['div',tag],['strong',title],['p',sub]])if(v){let c=document.createElement(name);c.textContent=v;if(name==='div')c.className='tag';el.append(c)}box.append(el)}
 function drawMap(){if(!window.L)return $('map').textContent='Mapa no disponible'
 if(!map){map=L.map('map').setView([31.69,-106.42],11);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);L.circleMarker([31.69,-106.42],{radius:8,fillOpacity:.9,color:'#006e80'}).addTo(map).bindTooltip('Ciudad Juárez')}
@@ -136,7 +272,11 @@ function localHistory(){
 function theme10(){document.body.classList.toggle('dark',localStorage.style10==='dark'||(!localStorage.style10&&matchMedia('(prefers-color-scheme: dark)').matches))}
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',theme10)
 
-function refresh(){updates();climate10()}
+function getApp(){go(0);requestAnimationFrame(()=>{$('download').focus({preventScroll:true});$('download').scrollIntoView({block:'start'})})}
+async function brief(){try{let d=await api('aj_pesquisas',{op:'lista'},false),n=d.items.length
+$('pBrief').textContent=n?n+' '+(n===1?'ficha disponible':'fichas disponibles')+' · Verifica la vigencia antes de compartir.':d.fuente.ok&&d.fuente.auto&&Date.parse(d.fuente.ok)>Date.now()-1200000?'Sin fichas locales en la última verificación.':'Sin verificación reciente de la Fiscalía. Consulta también el portal nacional.'}
+catch{$('pBrief').textContent='No se pudo actualizar la lista de fichas.'}}
+async function refresh(){let b=document.querySelector('.loc button');if(b.disabled)return;b.disabled=true;b.classList.add('busy');try{await Promise.allSettled([updates(),climate10(),brief()])}finally{b.disabled=false;b.classList.remove('busy')}}
 function observations(){
  const box=$('stations');box.replaceChildren()
  for(const m of (info.stations||[]).slice().sort((a,b)=>b.id.localeCompare(a.id))){
