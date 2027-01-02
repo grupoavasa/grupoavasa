@@ -1,132 +1,103 @@
-<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#092745"><meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self' 'unsafe-inline';style-src 'self' 'unsafe-inline';img-src 'self' https://mesonet.agron.iastate.edu data: https://tile.openstreetmap.org;connect-src https://qslrledujufeeltimwec.supabase.co https://earthquake.usgs.gov https://api.open-meteo.com;object-src 'none';base-uri 'none';form-action 'none'">
-<title>Pesquisas · Alertas Juárez</title><link rel="stylesheet" href="../leaflet.css">
-<style>
-*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--bg);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--ink:#102b43;--bg:#f1f5f6;--paper:white;--muted:#536c7c;--line:#dce6e9;--accent:#006b69}
-body.dark{--ink:#eaf5fc;--bg:#071b29;--paper:#102d40;--line:#24465b;--muted:#a2c1d1;--accent:#68decd;color-scheme:dark}
-header{background:#092745;color:white}header>div,main,footer,nav>div{max-width:1080px;margin:auto;padding:0 5%}header>div,.row,nav>div{display:flex;align-items:center;justify-content:space-between;gap:10px}header>div{height:76px}header img{width:49px;height:49px;border-radius:14px}header strong{font-size:20px;letter-spacing:-.6px;line-height:1.2;flex:1}header small{font-weight:400;font-size:11px;color:#bbd3e3;display:block;margin-top:4px}header button{background:#173d57;color:#c5f9ed;font-size:12px;padding:10px}
-main{padding-top:20px}section{animation:enter .2s ease}section[hidden],[hidden]{display:none!important}@keyframes enter{from{opacity:.4;transform:translateY(4px)}}article{background:var(--paper);border-radius:19px;padding:20px;margin-bottom:16px;border:1px solid var(--line);overflow:hidden}h1,h2,h3,p{margin:0 0 12px}h1{font-size:26px;letter-spacing:-.9px}h2{font-size:19px;letter-spacing:-.5px}h3{font-size:16px}p,small,label{font-size:14px;color:var(--muted);overflow-wrap:anywhere}p:last-child{margin:0}button,a.btn,input,textarea,select{font:inherit;border:0;border-radius:11px;padding:12px 15px}button,a.btn{display:inline-block;font-size:14px;font-weight:650;cursor:pointer;text-decoration:none;background:var(--bg);color:var(--accent)}button:disabled{opacity:.5}button:active{transform:scale(.98)}.primary{background:#006d68!important;color:white!important}.wide{width:100%;margin-top:10px}.danger{background:#a33232;color:white}input,select,textarea{display:block;width:100%;margin:6px 0 14px;border:1px solid var(--line);background:var(--paper);color:var(--ink)}input[type=checkbox]{width:21px;height:21px;margin:0;accent-color:#007d77}textarea{resize:vertical;min-height:108px}
-nav{position:fixed;bottom:0;background:var(--paper);width:100%;z-index:1200;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}nav>div{gap:0;padding:6px 2%}nav button{color:var(--muted);font-size:11px;background:none;flex:1;padding:7px 1px}nav button.active{color:var(--accent);background:var(--bg)}nav svg{display:block;width:23px;height:23px;margin:0 auto 4px}footer{padding-bottom:114px;padding-top:10px;font-size:12px;color:var(--muted)}a{color:var(--accent)}.cap{font-size:11px;font-weight:750;letter-spacing:1.6px;text-transform:uppercase}.sky{background:linear-gradient(145deg,#0b3559,#11587a);position:relative;color:white;border:none;padding:22px}.sky p,.sky small{color:#d4ecf9}.sky .row{align-items:flex-start}.sky button{background:#ffffff1c;color:white}.sky svg{position:absolute;width:48%;right:-2%;top:35px;pointer-events:none}.temp{font-size:68px;font-weight:520;letter-spacing:-4px;line-height:1.18;margin:14px 0 0}.stats{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid #ffffff45;margin-top:20px;padding-top:15px;gap:8px}.stats strong,.stats small{display:block;font-size:14px}.stats small{font-size:12px;margin-bottom:4px}.item{border-top:1px solid var(--line);padding:14px 0;overflow-wrap:anywhere}.item:last-child{padding-bottom:0}.item p{margin:5px 0}.item strong{display:block}.tag{font-weight:bold;font-size:11px;letter-spacing:1px;color:var(--accent)}.grid{display:grid;gap:0 18px}.grid>*{min-width:0}#map{height:49vh;min-height:320px;border-radius:15px;z-index:1;margin:12px 0}.line{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}.line label{flex:1}#note{position:fixed;bottom:90px;z-index:1400;left:5%;right:5%;max-width:560px;margin:auto;padding:14px;background:#132e46;color:white;border-radius:12px;box-shadow:0 4px 18px #0003}
-@media(min-width:760px){.grid{grid-template-columns:1fr 1fr}header>div,main,footer,nav>div{padding-inline:32px}nav{position:sticky;top:0}nav button{font-size:15px;padding:12px}nav svg{display:inline-block;vertical-align:middle;margin:0 8px 0 0}footer{padding-bottom:40px}article{padding:26px}.sky{min-height:288px}}
-#hours{display:flex;gap:9px;overflow:auto;padding:3px 0 12px}#hours div{flex:none;white-space:pre;text-align:center;line-height:1.9;border-radius:12px;background:var(--bg);padding:10px 15px;font-weight:600}.sky:after{content:"";pointer-events:none;position:absolute;inset:-40%;opacity:.32}.sky[data-wx=rain]:after{background:repeating-linear-gradient(113deg,transparent 0 16px,#a4dfff 17px,transparent 18px 37px);animation:fall 1.3s linear infinite}.sky[data-wx=snow]:after{background:radial-gradient(circle,white 2px,transparent 3px) 0 0/41px 47px;animation:fall 4s linear infinite}.sky[data-wx=wind]:after{background:repeating-linear-gradient(173deg,transparent 0 15px,#b2f1ee 16px,transparent 17px 42px);animation:fall 2s linear infinite}@keyframes fall{to{transform:translate(-41px,94px)}}@media(prefers-reduced-motion:reduce){.sky:after{animation:none!important}}#assistant{border-top:4px solid #11958e}#assistant button{margin:3px;padding:9px}.sky[data-wx=rain] svg,.sky[data-wx=snow] svg{opacity:.25}#aqi strong{font-size:23px}#summary{font-size:16px;color:var(--ink)}.tools button{margin:4px 2px}.installer{display:grid;grid-template-columns:1fr auto;align-items:center;gap:22px}.installer h1{margin-top:8px}.scan{text-align:center}.scan img{border-radius:12px;image-rendering:pixelated}details{margin-top:18px;border-top:1px solid var(--line);padding-top:15px}summary{font-weight:700;cursor:pointer}li{margin:8px 0}ol{padding-left:21px;font-size:15px}@media(max-width:620px){.installer{display:block}.scan{margin-top:14px}.scan img{width:136px;height:136px}}:root{--ocean:#093657}body{--bg:#edf2f5;--ink:#122c40;--muted:#496477;--accent:#086864;--line:#d4e2e8}
-header{background:#092745}header>div{height:70px}header img{width:44px;height:44px}header button{border:1px solid #ffffff25;border-radius:24px;background:#ffffff08}
-main{padding-top:16px}article{border:0;border-radius:21px;padding:18px;box-shadow:0 3px 16px #09274508}h2{font-size:18px;letter-spacing:-.6px}.cap{font-size:10px;letter-spacing:1.7px}
-.home{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:18px}.home>article{margin:0}.home #monitor{padding:13px 17px;border-left:4px solid #ee8545;display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 10px}.home #monitor.enabled{border-color:#0c9b7b}#monitor h2{margin:0;font-size:16px}#monitor p{font-size:12px;margin:0}#start{width:auto;margin:0;border-radius:40px;padding:10px 15px;grid-column:2;grid-row:1/3}#monitor.enabled #start{background:var(--bg)!important;color:var(--ink)!important}.home .sky{background:linear-gradient(160deg,#095180 5%,#167694 50%,#3b8592 85%);padding:0;isolation:isolate}.home .sky.night{background:linear-gradient(150deg,#081f43,#2b4877 53%,#855e7c)}.sky .top{padding:20px 21px 0;position:relative;min-height:205px;overflow:hidden}.sky .landscape{width:100%;height:185px;top:auto;right:0;bottom:-2px;z-index:-1;opacity:1!important}.night .sol,.sky:not(.night) .luna{display:none}.sky .temp{margin:8px 0 0;font-size:76px;font-weight:550;letter-spacing:-5px}.sky .stats{border:none;background:#0c3048;padding:15px 20px;margin:0;gap:8px}.sky .stats strong{font-size:15px;color:#fff}.sky .stats small{color:#acd1df;font-size:12px}.sky #feel{font-size:14px;color:#fff}.sky .top .cap{font-size:11px}.sky #stamp{font-size:12px}.sky:after{z-index:-1}
-#next{display:flex;justify-content:space-between;gap:8px;background:#09283e;padding:14px 20px;color:white;font-size:12px;overflow:auto}#next span{white-space:pre;line-height:1.65;text-align:center;color:#dceaf1}#next strong{font-size:15px;display:block;color:#fff}.sky button.wide{margin:0;background:#09283e;padding:0 18px 16px;border-radius:0;color:#81e5d2;font-weight:600}
-#stations .line{align-items:center;gap:9px}#stations .line strong{font-size:23px;letter-spacing:-.9px;white-space:nowrap}#stations .line span{font-size:14px;font-weight:650}#stations .line small{display:block;font-weight:400;font-size:12px}#stations .line:last-child{border:none}#stationNote{font-size:12px}#assistant{border-top:none}#assistant .cap{color:var(--accent)}#assistant .item{border:0;padding:12px 0 6px}#summary{padding-top:10px;font-size:15px}#aqi meter{height:11px}#active{font-size:14px}#checked{font-size:12px;margin:10px 0 0}
-.loc{display:flex;align-items:center;justify-content:space-between;margin:0 0 14px}.loc h1{margin:0;font-size:25px}.loc button{background:var(--paper);border-radius:22px;font-size:13px;padding:9px 12px}.loc small{font-size:12px}.home #current{border:1px solid var(--line)}#current.has{border-left:5px solid #db722e;order:-1}nav{box-shadow:0 -3px 20px #162d4310}nav button.active{background:var(--accent);color:var(--paper);border-radius:18px}nav button{font-weight:600}nav>div{gap:2px}
-@media(min-width:760px){.home{grid-template-columns:1.15fr 1fr;align-items:start}.home .sky{grid-row:span 2}.home .sky .top{min-height:242px}.home #assistant{grid-row:span 2}.home #current{order:0}.home .sky .landscape{height:220px}}
-body{--bg:#f6f3ec;--ink:#142342;--paper:#fffdf8;--muted:#515d71;--line:#dcdad5;--accent:#a6321c;font-family:system-ui,sans-serif}
-body.dark{--bg:#10172b;--paper:#1b2640;--accent:#ffab85;--line:#35415b}
-header,header>div{background:#111d3a;color:white}
-header>div{height:66px;padding:0 18px;gap:10px}
-header img{width:37px;height:37px;border-radius:11px}
-header strong{font-size:18px;letter-spacing:-.6px}
-header strong small{color:#ffb28c;font-size:10px;letter-spacing:1.7px;text-transform:uppercase}
-header #account{background:none;border:1px solid #ffffff50;color:#fff;font-size:12px;padding:9px;border-radius:6px}
-main{padding:0 16px}
-section>h1{background:#111d3a;color:white;margin:0 -16px 20px;padding:20px 20px 24px;font-size:32px;letter-spacing:-1.3px;border-bottom:5px solid #f56f4e}
-section>h1:before{content:attr(data-head);display:block;color:#ffb697;font:600 11px monospace;letter-spacing:2px;margin-bottom:8px}
-article,.home>article:not(.sky){border:0;border-radius:0;background:none;box-shadow:none;padding:20px 0;margin:0;border-top:1px solid var(--line)}
-article h2{font-weight:750;letter-spacing:-.55px;font-size:21px}
-button,.btn,select,input,textarea{border-radius:7px}
-button.primary,.primary.wide,#rad{background:#243961;color:#fff}
-.loc{position:relative;z-index:1;background:#111d3a;color:white;padding:12px 18px 6px;margin:0 -16px}
-.loc h1{font-size:29px;letter-spacing:-1px;color:#fff}
-.loc small{color:#c7d1e7;font-size:11px}
-.loc button{font-size:0;background:none;color:#fff;padding:4px}
-.loc button:after{content:'↻';font-size:26px}
-.home{display:flex;flex-direction:column;gap:0}
-.home .sky,.home .sky.night{order:-5;margin:0 -16px;background:#111d3a;border:0;border-radius:0;box-shadow:none}
-.sky .top{min-height:0;height:clamp(212px,62vw,286px);padding:20px 18px 0}
-.sky .borderland{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
-.sky .top .row{display:block}
-.sky .top .cap{font:600 11px monospace;letter-spacing:1.6px;color:#ffd0ae;text-transform:uppercase}
-.sky #stamp{display:block;color:#e2e8ff;max-width:60%;font-size:11px}
-.sky .temp{font-size:clamp(66px,20vw,94px);line-height:1.05;letter-spacing:-5px;font-weight:450}
-.sky #feel{color:white;margin-top:6px;font-size:14px}
-.sky .stats,#next{background:#111d3a;padding:10px 18px}
-.sky .stats:empty,#next:empty{display:none}
-.sky button.wide{background:#111d3a;color:#ffbc93;padding:12px 18px 18px;text-align:left;border-radius:0}
-.home #monitor,.home #monitor.enabled{order:-4;background:var(--paper);padding:16px 16px 16px 41px;position:relative;border:0;margin:0 -16px;grid-template-columns:1fr auto}
-#monitor:before{content:'';position:absolute;top:23px;left:18px;width:10px;height:10px;background:#df6634;border-radius:50%;box-shadow:0 0 0 5px #fb893126}
-#monitor.enabled:before{background:#078564;box-shadow:0 0 0 5px #0daa7820}
-#monitor.enabled #start,#start{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px}
-.home #current,.home #current.has{order:-3;border:0;padding:20px 0}
-.home #current.has{order:-6;background:var(--paper);padding:16px;border-top:5px solid #ed4325;margin:0 -16px}
-#current .tag{display:none}
-#current .row:before{content:'';height:20px;width:5px;background:#f46f49;margin-right:10px}
-#current h2{margin:0 auto 0 0}
-#current .wide{background:none;border:1px solid var(--line);color:var(--ink)}
-.home #assistant{order:-2;background:#203254;color:#fff;padding:20px;margin:0 -16px 12px}
-#assistant p,#assistant small,#assistant #summary,#assistant strong{color:#edf3ff}
-#assistant .cap{font-size:17px;color:#ffbb90}
-#assistant button{background:#34496c;color:white;border:1px solid #ffffff22}
-#hours div{border-left:1px solid var(--line);border-radius:0}
-#map{height:50vh;border-radius:8px}
-#report label,#login label{font-weight:650}
-#prefs article article{padding:16px;background:var(--paper);border-radius:10px}
-footer{padding-bottom:124px}
-nav{position:fixed;bottom:0;top:auto;background:#111d3a;border:none;box-shadow:0 -4px 20px #10193420}
-nav #tabs{padding:0;gap:0;max-width:640px}
-nav #tabs button{border-radius:0;color:#bcc8df;background:none;font-size:11px;padding:12px 0 10px;border-top:3px solid transparent}
-nav #tabs button.active{border-top-color:#ff8962;color:#ffb08b;background:#1c2c4b}
-nav #tabs svg{display:block;margin:0 auto 4px;width:23px;height:23px}
-#note{bottom:86px}
-@media(min-width:640px){main,header>div{max-width:760px}.sky .top{height:330px}.sky .borderland{width:100%;object-fit:cover}.home .sky .top{min-height:0}}
-#situaciones{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:16px 0}
-#situaciones button{padding:13px 0;font-size:13px;background:var(--paper);color:var(--ink);border:1px solid var(--line)}
-#situaciones svg{display:block;margin:0 auto 7px;width:26px;height:26px}
-#situaciones [aria-pressed=true],#profile16 [aria-pressed=true]{background:#253c66;color:white;border-color:#253c66}
-#profile16{display:flex;gap:6px;background:var(--paper);border-radius:10px;padding:5px;margin-bottom:12px}
-#profile16 button{flex:1;background:none;color:var(--ink)}
-#profile16+div{display:block}
-#profile16+div>div>article:first-child{border:none;padding-top:6px}
-body.dark #situaciones [aria-pressed=true],body.dark #profile16 [aria-pressed=true]{background:#ffb08b;color:#111d3a}
-#report button.primary,#login button.primary{background:#263e69}
-#report #situaciones button:last-child{grid-column:span 2}
-.sky.night .borderland{filter:hue-rotate(-18deg) brightness(.76)}
-@media(max-width:360px){header>div{padding:0 10px;gap:6px}header strong{font-size:16px}.loc h1{font-size:24px}#situaciones button{font-size:12px}}
-#pes .pCard{padding:18px;border-radius:12px;background:var(--paper);margin:14px 0;border:1px solid var(--line);overflow-wrap:anywhere}
-#pes button{padding:11px 12px;margin:5px 4px 4px 0;font-size:14px}
-#pes img{width:100%;max-height:650px;object-fit:contain}#pes small{display:block}#pes .pCard h2{margin:8px 0}#pes .pCard>small:first-child{color:var(--accent);font-weight:700;letter-spacing:1px}
-#pes summary{cursor:pointer;padding:15px 0;font-weight:700}#pes label{display:block;margin-top:14px}#pes input{width:100%}#pes{padding-bottom:80px}
-#tabs button:nth-child(4){order:4}#tabs button:nth-child(5){order:5}#tabs button:nth-child(6){order:3}
-nav #tabs button{min-width:0;font-size:clamp(9px,2.7vw,12px);flex:1}nav #tabs{grid-template-columns:repeat(6,minmax(0,1fr))}
-#poster{display:none}#pes{max-width:720px;margin:auto}header a{color:white;text-decoration:none}#plogin{padding:15px}#plogin input{width:100%}@media print{body>*:not(#poster){display:none!important}#poster{display:block;text-align:center;color:#112744}#poster img{display:block;max-width:90%;max-height:42vh;margin:1em auto}#poster img:last-of-type{width:180px}body{background:white}}
-#pes #pSource{padding:13px;border-left:4px solid #f08059;background:var(--paper);font-size:14px;margin:8px 0 15px}
-#pes .prlinks button:first-child{background:#203960;color:#fff}
-#pes .prlinks{margin:10px 0}
-#pes #pq{padding:14px;font-size:16px}
-#pes .pCard{scroll-margin-top:20px}
-#pes>details{border-top:1px solid var(--line);padding:12px 0}
-#pes .pCard>button{border:1px solid var(--line)}
-#pes .pCard>button:first-of-type{background:#213960;color:white}
-#pes #pResults:empty{display:none}
-#pes h1{margin:0 0 12px}
-#pes .pCard img{max-height:560px}
-#pes #pFeedback{font-weight:bold}
-@media(max-width:760px){#pes h1{margin:0 -16px 14px}}
-</style>
-<header><div><img src="../marca.png" alt=""><strong>Alertas Juárez<small>Grupo AVASA</small></strong><a href="../">← Inicio</a></div></header><main><section id="pes"><h1 data-head="CIUDAD JUÁREZ">Pesquisas</h1>
-<p>Difusión independiente de Grupo AVASA. Verifica la ficha original antes de compartir. No publiques avistamientos.</p>
-<div class="prlinks"><button onclick="pu('national')">Portal nacional ↗</button> <button onclick="pu('fge')">Fiscalía ↗</button> <button onclick="pu('089')">Denuncia anónima · 089</button> <button onclick="pu('911')">Emergencia · 911</button></div>
-<article><small id="pSource" role="status">Consultando…</small><label>Nombre, folio, edad o colonia<input id="pq" type="search" placeholder="Buscar en fichas vigentes"></label><button onclick="pLoad()">Actualizar</button>
-<div id="pResults"></div></article>
-<details><summary>Solicitar difusión de una ficha</summary><p>Se requiere Llave Digital. Envía solo el folio y la liga oficial de una pesquisa vigente de Juárez. El equipo revisará la solicitud en privado. Este formulario no inicia una denuncia.</p>
-<form id="plogin"><h2>Llave Digital</h2><label>Usuario<input required name="usuario" autocomplete="username"></label><label>Contraseña<input name="password" required type="password" autocomplete="current-password"></label><button>Entrar</button><p id="perr"></p></form><button id="pexit" hidden>Cerrar sesión</button><form id="pAsk" hidden><label>Folio oficial<input name="folio" minlength="2" maxlength="90" required></label><label>Enlace oficial de Fiscalía, Comisión de Búsqueda o AMBER<input name="url" type="url" maxlength="450" required></label><button>Enviar a revisión</button><p id="pFeedback" role="status"></p></form></details></section>
-</main><div id="poster"></div><script src="qr.js"></script><script>
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101f3c"><meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self' 'unsafe-inline';style-src 'self' 'unsafe-inline';img-src 'self' https://mesonet.agron.iastate.edu data: https://tile.openstreetmap.org;connect-src https://qslrledujufeeltimwec.supabase.co https://earthquake.usgs.gov https://api.open-meteo.com;object-src 'none';base-uri 'none';form-action 'none'">
+<title>Pesquisas · Alertas Juárez</title><style>*{box-sizing:border-box}body{margin:0;background:#f7f7f4;color:#142442;font:16px/1.5 system-ui,-apple-system,sans-serif;--navy:#101f3c;--line:#dde1e6;--muted:#526378;--orange:#ff9268}
+.wrap{width:min(1120px,91%);margin:auto}header{background:var(--navy);color:white;border-bottom:1px solid #ffffff22}
+.row,.brand,.tools,button,.btn,.phone,.eyebrow,.query,.search,.links a{display:flex;align-items:center;gap:10px}
+.row{justify-content:space-between}header .row{min-height:76px}.brand{line-height:1.2;font-size:19px;font-weight:750;letter-spacing:-.55px}.brand small{display:block;color:#ffad8e;letter-spacing:2px;font-size:10px;margin-top:5px;text-transform:uppercase}.brand img{width:42px;border-radius:10px}
+a{color:inherit;text-decoration:none}button,input,select{font:inherit;color:inherit}button,.btn{background:#203b67;color:white;border:none;cursor:pointer;border-radius:10px;font-weight:650;font-size:14px;padding:12px 17px;justify-content:center;transition:background .2s,transform .2s}button:hover,.btn:hover{transform:translateY(-1px);background:#345585}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #ef7951;outline-offset:3px}
+.tools{font-size:14px;font-weight:600;gap:26px}.tools button{background:#ffffff10;border:1px solid #ffffff52}.tools button:hover{background:#ffffff26}
+.ico{width:20px;height:20px;flex:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.hero{background:#111d3e;color:white;position:relative;isolation:isolate;overflow:hidden}
+.hero .scene{position:absolute;inset:0 0 0 auto;width:67%;z-index:-1;overflow:hidden}
+.scene svg{height:100%;width:100%}.scene:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#111d3e,transparent 53%)}
+.hero .wrap{padding:49px 0 87px}.eyebrow{font-size:12px;font-weight:700;letter-spacing:2px;color:#ffb092;text-transform:uppercase}.eyebrow svg{width:16px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(46px,6vw,78px);letter-spacing:-.056em;line-height:1.08;margin:13px 0 16px}h1 span{color:var(--orange)}
+.hero p{font-size:18px;color:#f1f4ff;max-width:470px;text-wrap:balance}
+.search{background:white;box-shadow:0 10px 34px #14284a16;border-radius:17px;position:relative;margin-top:-39px;padding:13px;gap:16px}
+.query{flex:1;padding-left:12px;color:#536785;min-width:0}.query svg{width:25px;height:25px}.query input{border:none;background:none;min-width:0;width:100%;padding:10px 4px;color:#172949}
+select{border:0;border-left:1px solid var(--line);background:white;font-size:14px;padding:11px 18px;border-radius:0}
+.search button{padding:15px 32px;background:#172e53}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,32%);gap:36px;align-items:start;padding:38px 0 54px}
+h2{font-size:22px;letter-spacing:-.65px;line-height:1.2}h3{letter-spacing:-.4px;font-size:19px}
+p,small{color:var(--muted)}p{font-size:15px;line-height:1.6}
+#reload{background:none;padding:8px 0;color:#38567d;font-size:13px}#reload svg{width:16px}
+#reload:disabled svg{animation:rotate 1s linear infinite}@keyframes rotate{to{transform:rotate(360deg)}}
+#pSource{font-size:13px;display:block;margin:6px 0 20px}
+aside>div,.pCard,.empty,dialog{background:white;border:1px solid var(--line);border-radius:18px;padding:24px}
+.help{background:#152747;color:white;border:none}.help p{color:#c9d5e8;margin:10px 0 18px;font-size:14px}
+.phone{border-top:1px solid #ffffff26;padding:15px 0;gap:12px;font-size:14px}.phone:last-child{padding-bottom:0}
+.phone b{font-size:23px;letter-spacing:.02em;color:#ffae8a}.phone svg:first-child{color:#ffae8a}.phone svg:last-child,.links svg{margin-left:auto;width:17px}
+.links{margin-top:18px}.links a{font-size:14px;font-weight:600;padding-top:15px;color:#284975}.links a:hover,.tools a:hover{text-decoration:underline}
+.empty{text-align:center;padding:34px 24px}.empty svg.art{width:145px;max-width:100%;margin-bottom:10px}
+.empty p{max-width:425px;margin:10px auto 21px}.empty .btn,.empty button{width:fit-content;margin:auto}
+#pResults{display:grid;gap:16px;margin-top:12px}.pCard{overflow-wrap:anywhere;scroll-margin:20px;border-top:4px solid #ef8058}.pCard small{display:block;font-size:13px;margin:8px 0}.pCard>small:first-child{font-size:11px;letter-spacing:1.4px;font-weight:750;color:#a7411a}
+.pCard img{display:block;max-width:100%;max-height:500px;margin:14px auto;border-radius:9px}.pCard button{display:inline-flex;margin:8px 6px 0 0}.pCard>button+button{background:#edf1f8;color:#203b62}
+dialog{width:min(92%,470px);max-height:90dvh;color:inherit}dialog::backdrop{background:#09142db5}dialog p{margin:15px 0}dialog h2{font-size:20px}dialog input{width:100%;padding:10px;border:1px solid #c0cad8;border-radius:8px;margin:6px 0 15px}dialog label{display:block;font-size:14px;margin-top:12px}
+#close{color:#162947;background:#f0f3f8;padding:10px}footer{border-top:1px solid var(--line);padding:23px 0;color:#5e697c;font-size:13px}footer a{color:#213e6c;font-weight:600}
+#poster,[hidden]{display:none!important}
+@media(max-width:840px){.grid{grid-template-columns:1fr;gap:22px}.hero p{max-width:52%}.hero .scene{width:77%}.tools{gap:14px}.search button{padding-inline:19px}}
+@media(max-width:610px){
+header .row{min-height:66px}.brand{font-size:15px;gap:6px}.brand img{width:32px}.brand small{font-size:8px}.tools>a{display:none}.tools button{padding:10px 11px;font-size:12px;gap:5px}.tools .ico{width:15px}
+.hero .wrap{padding:27px 0 83px}.hero .scene{width:100%;top:0;bottom:0}.scene:after{background:linear-gradient(90deg,#101d3e 0%,#101d3ea6 38%,transparent 81%)}.hero p{font-size:14px;max-width:63%;text-wrap:pretty}.eyebrow{font-size:10px;letter-spacing:1.4px;gap:5px}h1{font-size:clamp(35px,10vw,52px);margin:10px 0}
+.search{display:grid;grid-template-columns:1fr auto;padding:10px;gap:8px;margin-top:-55px}.query{grid-column:1/-1;padding:0 4px 5px;border-bottom:1px solid var(--line);gap:6px}.query svg{width:20px}.query input{font-size:16px}select{min-width:0;border:0;padding:10px 3px;font-size:14px}.search button{padding:11px 18px}
+.grid{padding:23px 0 35px}h2{font-size:19px}#reload{gap:5px;font-size:12px}.empty,.pCard,aside>div{padding:20px}.empty svg.art{width:101px}.empty h3{font-size:18px}.empty p{font-size:14px}footer .row{display:grid}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media print{body>*:not(#poster){display:none!important}body #poster{display:block!important;text-align:center}body{background:white}#poster img{display:block;margin:15px auto;max-width:90%;max-height:43vh}#poster img:last-of-type{width:190px}#poster h1{font-size:32px}}
+@media(min-width:841px){.hero .scene{width:min(65%,615px)}.scene:after{background:linear-gradient(90deg,#111d3e,transparent 45%)}}
+@media(max-width:610px){.hero .wrap{padding-bottom:93px}.hero .scene{bottom:21px}.hero:after{content:'';position:absolute;inset:auto 0 0;height:24px;background:linear-gradient(0deg,#111d3e,#111d3a)}}
+@media(min-width:1600px){.hero .scene{right:calc((100% - 1600px)/2);mask-image:linear-gradient(to left,transparent,#000 15%)}}
+</style><header><div class="wrap row"><a class="brand" href="../"><img src="../marca.png" alt=""><div>Alertas Juárez<small>Grupo AVASA</small></div></a><div class="tools"><a href="../">Inicio</a><button onclick="$('request').showModal()"><svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg> Solicitar difusión</button></div></div></header>
+<main id="pes">
+<div class="hero"><div class="scene"><svg class="borderland" viewBox="0 0 400 254" preserveAspectRatio="none" aria-hidden="true">
+<defs><linearGradient id="dusk" x2="0" y2="1"><stop stop-color="#152345"/><stop offset=".47" stop-color="#625080"/><stop offset=".82" stop-color="#fc8162"/><stop offset="1" stop-color="#ffc783"/></linearGradient><linearGradient id="shade"><stop stop-color="#111d3e" stop-opacity=".95"/><stop offset=".7" stop-color="#191c3d" stop-opacity="0"/></linearGradient><pattern id="lights" width="14" height="9" patternUnits="userSpaceOnUse"><path d="M1 2h3m4 5h2" stroke="#ffc36f" stroke-width="1.4"/></pattern></defs>
+<rect width="400" height="254" fill="url(#dusk)"/>
+<g fill="none" stroke="#ffe7bf" opacity=".22"><circle cx="302" cy="133" r="82"/><circle cx="302" cy="133" r="105"/><circle cx="302" cy="133" r="128"/></g>
+<circle cx="302" cy="133" r="64" fill="#ffdd96"/>
+<path fill="#b06278" d="M0 170L74 130 117 157 141 149 204 180 234 163 252 170 283 148 324 168 383 125 400 139V254H0Z"/>
+<path fill="#633f69" d="M0 188L67 165 113 185 158 174 186 179 221 163 274 202 301 178 337 200 386 159 400 166V254H0Z"/>
+<path fill="#373057" d="M0 205L90 171 140 200 186 193 212 207 265 185 324 207 400 181V254H0Z"/>
+<path fill="#1e2344" d="M0 215H145v-13h15v7h25v-18h9v18h25v-8h14v6h32v-5h45v9h32v-15h13v12h12v-24h16v21h17v49H0Z"/>
+<path fill="url(#lights)" d="M0 216H400V235H0Z"/>
+<g transform="translate(302 133) scale(.85)"><path d="M-49 83L-14 0 -52 -72 -32 -78 0 -22 34 -78 51 -70 14 0 50 83 28 83 0 21 -29 83Z" fill="#902339"/><path d="M-32 -78L0 -22 34 -78 42 -74 8 0 42 83H28L0 21 -29 83H-41L-8 0 -42 -75Z" fill="#ed4130"/><path d="M-32 -78L0 -17 34 -78M0 21V-17M-29 83L0 21 28 83" fill="none" stroke="#ff9e61" stroke-width="2"/><ellipse rx="20" ry="14" fill="#ad2331"/><ellipse rx="18" ry="10" fill="#ed5031"/><path d="M-16 -4Q0 3 17 -5" stroke="#ffb067" fill="none"/></g>
+<path fill="#111d3a" d="M0 239L210 235 301 225 359 227 400 212V254H0Z"/><rect width="400" height="254" fill="url(#shade)"/>
+</svg>
+</div><div class="wrap"><div class="eyebrow"><svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="M12 22S4 14 4 9a8 8 0 1 1 16 0c0 5-8 13-8 13ZM15 9a3 3 0 1 1-6 0 3 3 0 0 1 6 0"/></svg> Ciudad Juárez, Chihuahua</div><h1>Pesquisas<span>.</span></h1><p>Consulta fichas de personas desaparecidas y comparte información verificada.</p></div></div>
+<div class="wrap"><form class="search" id="search"><div class="query"><svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="M16 16l6 6M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0"/></svg><input id="pq" type="search" placeholder="Nombre, folio, edad o colonia" aria-label="Nombre, folio, edad o colonia"></div><select id="age" aria-label="Filtrar por edad"><option value="">Todas las edades</option><option value="minor">Menores de 18 años</option><option value="adult">De 18 a 59 años</option><option value="older">60 años o más</option></select><button>Buscar <svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button></form>
+<div class="grid"><section><div class="row"><h2 id="titleList">Fichas de búsqueda</h2><button id="reload" onclick="pLoad()"><svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="M4 10a8 8 0 0 1 14-4l2 3M20 4v5h-5M20 14a8 8 0 0 1-14 4l-2-3M4 20v-5h5"/></svg> Actualizar</button></div>
+<small id="pSource" role="status">Consultando fichas…</small><div id="pResults" aria-live="polite"></div></section>
+<aside><div class="help"><h2>¿Tienes información?</h2><p>Comunícate directamente con las autoridades. Evita publicar avistamientos en redes sociales.</p>
+<a class="phone" href="tel:089"><svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="M5 3h4l2 5-3 3q2 4 5 5l3-3 5 2v4q0 3-4 2C10 20 4 14 3 7q-1-4 2-4Z"/></svg><b>089</b> Denuncia anónima <svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+<a class="phone" href="tel:911"><svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="M5 3h4l2 5-3 3q2 4 5 5l3-3 5 2v4q0 3-4 2C10 20 4 14 3 7q-1-4 2-4Z"/></svg><b>911</b> Emergencias <svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div>
+<div class="links"><h3>Fuentes oficiales</h3><a href="https://fichasalertanacional.segob.gob.mx/" target="_blank" rel="noopener">Portal nacional de búsqueda <svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a><a href="https://fiscalia.chihuahua.gob.mx/category/pesquisas/" target="_blank" rel="noopener">Fiscalía de Chihuahua <svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div></aside></div></div>
+<dialog id="request" aria-labelledby="requestTitle"><div class="row"><h2 id="requestTitle">Solicitar difusión</h2><button aria-label="Cerrar" id="close" onclick="$('request').close()"><svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19L19 5"/></svg></button></div><p>Envía solo el folio y la liga oficial de una pesquisa vigente de Juárez. El equipo revisará la solicitud en privado. Este formulario no inicia una denuncia.</p>
+<form id="plogin"><h2>Llave Digital</h2><label>Usuario<input required name="usuario" autocomplete="username"></label><label>Contraseña<input name="password" required type="password" autocomplete="current-password"></label><button>Entrar</button><p id="perr"></p></form><button id="pexit" hidden>Cerrar sesión</button><form id="pAsk" hidden><label>Folio oficial<input name="folio" minlength="2" maxlength="90" required></label><label>Enlace oficial de Fiscalía, Comisión de Búsqueda o AMBER<input name="url" type="url" maxlength="450" required></label><button>Enviar a revisión</button><p id="pFeedback" role="status"></p></form></dialog></main>
+<footer><div class="wrap row"><span>Difusión independiente de Grupo AVASA · No sustituye una denuncia.</span><a href="../">Volver a Alertas Juárez →</a></div></footer>
+<template id="empty"><div class="empty">
+<svg aria-hidden="true" class="art" viewBox="0 0 160 102"><circle cx="80" cy="53" r="48" fill="#fff2e8"/><path d="M25 92H140M10 92H17M144 92H151" stroke="#c8d2df" stroke-width="2" stroke-linecap="round"/><g stroke="#29446d" stroke-linejoin="round" stroke-width="2.5"><rect x="43" y="20" width="52" height="69" rx="5" transform="rotate(-12 69 54)" fill="#c4d7f1"/><rect x="54" y="12" width="56" height="78" rx="5" fill="white"/><path d="M65 28H99M65 39H90M65 50H82M65 61H77" stroke="#91a9ca" stroke-linecap="round"/><path d="M115 73L132 90" stroke-width="9" stroke-linecap="round"/><circle cx="102" cy="60" r="22" fill="#ff956c"/><circle cx="102" cy="60" r="16" fill="#fff"/><path d="M93 59q1-7 8-8" fill="none" stroke="#aac1e3" stroke-linecap="round"/></g><path d="M126 26h12m-6-6v12M21 54h10m-5-5v10" stroke="#ed805a" stroke-width="2.5" stroke-linecap="round"/></svg>
+<h3></h3><p></p><a class="btn" href="https://fichasalertanacional.segob.gob.mx/" target="_blank" rel="noopener">Consultar portal nacional <svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a><button hidden>Limpiar búsqueda</button></div></template>
+<div id="poster"></div><script src="qr.js"></script><script>
 const $=id=>document.getElementById(id),native=false,base='https://qslrledujufeeltimwec.supabase.co',key="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFzbHJsZWR1anVmZWVsdGltd2VjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgxNjg3NzAsImV4cCI6MjExMzc0NDc3MH0.5b44wqfKeTmJa1srBTsppEpjWjfmdtOyj-Xyezbfi1Q"
 let token=''
-async function api(name,p,auth=true){let r=await fetch(base+'/rest/v1/rpc/'+name,{method:'POST',headers:{apikey:key,'Content-Type':'application/json',...(auth?{Authorization:'Bearer '+token}:{})},body:JSON.stringify({p})});if(!r.ok)throw Error('Verifica tu sesión y los datos enviados.');return r.json()}
+async function api(name,p,auth=true){let r=await fetch(base+'/rest/v1/rpc/'+name,{method:'POST',headers:{apikey:key,'Content-Type':'application/json',...(auth?{Authorization:'Bearer '+token}:{})},body:JSON.stringify({p}),signal:AbortSignal.timeout(16000)});if(!r.ok)throw Error('Verifica tu sesión y los datos enviados.');return r.json()}
 const pSite='https://grupoavasa.mx/alertasjuarez/pesquisas/',pLinks={national:'https://fichasalertanacional.segob.gob.mx/',fge:'https://fiscalia.chihuahua.gob.mx/category/pesquisas/','089':'tel:089','911':'tel:911'}
 function pu(x){let url=pLinks[x]||x;if(native)AJ.pesquisa(url);else if(url.startsWith('tel:'))location.href=url;else window.open(url,'_blank','noopener,noreferrer')}
 let pData=[],pFocus=location.hash.slice(1),pRun=0
 function pe(parent,tag,text,fn){let el=document.createElement(tag);el.textContent=text;if(fn)el.onclick=fn;parent.append(el);return el}
 function pn(t){return String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
+let unavailable=true
+function emptyView(q,missing=false){
+ const node=$('empty').content.cloneNode(true)
+ node.querySelector('h3').textContent=missing?'Esta ficha ya no está disponible':q?'Sin coincidencias':unavailable?'Consulta la búsqueda nacional':'No hay fichas vigentes en este portal'
+ node.querySelector('p').textContent=missing?'Evita difundir la ficha anterior. Verifica su situación con la autoridad.':q?'Prueba con otro nombre o folio, o cambia el filtro de edad.':unavailable?'No pudimos verificar las fichas de la Fiscalía de Chihuahua. Puedes continuar tu búsqueda en el portal oficial de México.':'También puedes revisar las publicaciones de la Comisión Nacional de Búsqueda.'
+ if(q&&!missing){node.querySelector('a').hidden=true;const b=node.querySelector('button');b.hidden=false;b.onclick=()=>{$('pq').value=$('age').value='';pDraw();$('pq').focus()}}
+ $('pResults').append(node)
+}
 function pDraw(){
  $("poster").replaceChildren()
  const box=$('pResults'),q=pn($('pq').value.trim());box.replaceChildren()
+ const age=$('age').value
  for(const r of pData){
+ if(age&&(r.edad==null||age!==(r.edad<18?'minor':r.edad<60?'adult':'older')))continue
  if(Date.parse(r.vence)<=Date.now()||!(q&&/^\d{1,3}$/.test(q)?String(r.edad)===q||pn(r.folio).includes(q):pn([r.nombre,r.edad,r.colonia,r.folio].join(' ')).includes(q)))continue
  const a=pe(box,'article','');a.className='pCard';const link=pSite+'#'+r.id
  pe(a,'small',r.auto?'FISCALÍA · PUBLICACIÓN OFICIAL':'FICHA REVISADA · GRUPO AVASA')
@@ -146,12 +117,26 @@ function pDraw(){
  const qr=qrcode(0,'M');qr.addData(link);qr.make();const poster=$('poster');poster.replaceChildren();pe(poster,'h1','Alertas Juárez · Pesquisa');pe(poster,'h2',r.nombre);pe(poster,'p',[r.folio,r.colonia,r.fecha].filter(Boolean).join(' · '));const src=fresh.foto||fresh.ficha;if(src&&src.startsWith('data:image/jpeg;base64,')){let img=pe(poster,'img','');img.src=src;await img.decode().catch(()=>{})}let code=pe(poster,'img','');pe(poster,'p','Escanea para comprobar la vigencia. Retira el cartel al concluir la búsqueda. Información al 089. Grupo AVASA · Difusión independiente.');code.onload=()=>{if(poster.contains(code)&&Date.parse(r.vence)>Date.now())window.print()};code.src=qr.createDataURL(5,4)})
  if(pFocus===r.id){open();a.scrollIntoView();pFocus=''}
  }
- if(pFocus){box.prepend(document.createTextNode('La ficha solicitada no está disponible. Evita seguir difundiéndola.'));pFocus=''}
- if(!box.childElementCount)pe(box,'p',q?'Sin coincidencias en las fichas disponibles.':'No hay fichas verificadas aquí. Consulta también el portal nacional.')
+ const n=box.childElementCount
+ $('titleList').textContent=(q||age)?'Resultados ('+n+')':'Fichas de búsqueda'
+ if(pFocus){emptyView(false,true);box.prepend(box.lastElementChild);pFocus=''}
+ else if(!n)emptyView(pData.length&&(q||age))
 }
-async function pLoad(){let run=++pRun;try{const d=await api('aj_pesquisas',{op:'lista'},false);if(run!==pRun)return
- const valid=d.items.filter(r=>Date.parse(r.vence)>Date.now());const changed=JSON.stringify(valid)!==JSON.stringify(pData);pData=valid;const f=d.fuente;$('pSource').textContent=(!f.auto?'Consulta automática pausada.':f.info)+(f.ok?' Última verificación '+new Date(f.ok).toLocaleString('es-MX'):' No hay una verificación automática reciente.');if(changed||pFocus||!$('pResults').childNodes.length)pDraw()
- }catch{if(run!==pRun)return;$('poster').replaceChildren();pData=[];$('pSource').textContent='Sin conexión. Revisa el portal nacional.';$('pResults').replaceChildren()}}
+async function pLoad(){
+ const run=++pRun;$('reload').disabled=true
+ try{
+ const d=await api('aj_pesquisas',{op:'lista'},false);if(run!==pRun)return
+ const valid=d.items.filter(r=>Date.parse(r.vence)>Date.now()),f=d.fuente,old=unavailable
+ unavailable=!f.auto||!f.ok||Date.now()-Date.parse(f.ok)>1200000
+ const changed=JSON.stringify(valid)!==JSON.stringify(pData);pData=valid
+ const when=t=>new Date(t).toLocaleString('es-MX',{timeZone:'America/Ciudad_Juarez',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})
+ $('pSource').textContent=unavailable?(!f.auto?'Sincronización pausada':'Sin actualización reciente de la Fiscalía')+(f.consulta?' · Último intento '+when(f.consulta):''):'Última verificación · '+when(f.ok)
+ if(changed||old!==unavailable||pFocus||!$('pResults').childNodes.length)pDraw()
+ }catch{if(run!==pRun)return;unavailable=true;pData=[];$('pSource').textContent='No se pudo conectar con Alertas Juárez.';pDraw()}
+ finally{if(run===pRun)$('reload').disabled=false}
+}
+$('search').onsubmit=e=>{e.preventDefault();pDraw();$('titleList').scrollIntoView({block:'nearest'})}
+$('age').onchange=pDraw
 $('pq').oninput=pDraw
 $('pAsk').onsubmit=async e=>{e.preventDefault();if(!token){if(native){go(4);profile16(1)}else location.href='https://grupoavasa.mx/alertasjuarez/ios/';return}
 try{await api('aj_pesquisas',{op:'solicitar',...Object.fromEntries(new FormData(e.target))});$('pAsk').reset();$('pFeedback').textContent='Solicitud recibida para revisión privada.'}catch{$('pFeedback').textContent='Revisa el enlace oficial, el folio y tu sesión. Máximo tres solicitudes por día.'}}
@@ -162,6 +147,6 @@ $('plogin').onsubmit=async e=>{e.preventDefault();let data=Object.fromEntries(ne
 const r=await fetch(base+'/functions/v1/avasa-central',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,op:'login',portal:''})}),a=await r.json();if(!r.ok||!a.token)throw Error();token=a.token;$('plogin').hidden=true;$('pexit').hidden=$('pAsk').hidden=false
 }catch{$('perr').textContent='No se pudo iniciar sesión.'}}
 $('pexit').onclick=()=>location.reload()
-window.addEventListener('hashchange',()=>{pFocus=location.hash.slice(1);$('pq').value='';pLoad()})
+window.addEventListener('hashchange',()=>{pFocus=location.hash.slice(1);$('pq').value=$('age').value='';pLoad()})
 pLoad()
 </script></html>
